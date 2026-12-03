@@ -1,0 +1,344 @@
+package pl.msoltysiak.deskclock
+
+import android.app.Activity
+import android.content.Context
+import android.os.Handler
+import android.os.Looper
+import com.google.android.exoplayer2.C
+import com.google.android.exoplayer2.ExoPlayer
+import com.google.android.exoplayer2.MediaItem
+import com.google.android.exoplayer2.PlaybackException
+import com.google.android.exoplayer2.Player
+import com.google.android.exoplayer2.audio.AudioAttributes
+import java.io.IOException
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
+
+/** Odtwarzacz żyje wyłącznie razem z MainActivity; nie ma usługi ani autowznawiania. */
+class RadioController(
+    context: Context,
+    private val onChanged: (State, RadioStation?, String) -> Unit
+) {
+    enum class State { IDLE, CONNECTING, PLAYING, PAUSED, RECONNECTING, ERROR }
+
+    private val appContext = context.applicationContext
+    private val handler = Handler(Looper.getMainLooper())
+    private val prefs = Prefs(appContext).sp
+    private var player: ExoPlayer? = null
+    private var retryCount = 0
+    private var released = false
+    private var state = State.IDLE
+    private var detail = ""
+    private var station: RadioStation? = null
+    private val retryRunnable = Runnable { reconnectNow() }
+
+    init {
+        RadioTls.installForLegacyIfNeeded()
+        publish()
+    }
+
+    private fun createPlayer(): ExoPlayer = ExoPlayer.Builder(appContext).build().apply {
+            val attributes = AudioAttributes.Builder()
+                .setUsage(C.USAGE_MEDIA)
+                .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
+                .build()
+            setAudioAttributes(attributes, true)
+            volume = savedVolume()
+            addListener(object : Player.Listener {
+                override fun onPlaybackStateChanged(playbackState: Int) {
+                    if (released || station == null) return
+                    when (playbackState) {
+                        Player.STATE_BUFFERING -> setState(if (retryCount > 0) State.RECONNECTING else State.CONNECTING)
+                        Player.STATE_READY -> updateReadyState()
+                        Player.STATE_ENDED -> scheduleReconnect("Strumień został zakończony")
+                    }
+                }
+
+                override fun onIsPlayingChanged(isPlaying: Boolean) {
+                    if (released || station == null) return
+                    if (isPlaying) {
+                        retryCount = 0
+                        setState(State.PLAYING)
+                    } else if (player?.playbackState == Player.STATE_READY && state != State.ERROR) {
+                        setState(State.PAUSED)
+                    }
+                }
+
+                override fun onPlayerError(error: PlaybackException) {
+                    if (!released && station != null) scheduleReconnect(error.message ?: "Błąd odtwarzania")
+                }
+            })
+    }
+
+    fun currentStation(): RadioStation? = station
+    fun currentState(): State = state
+    fun currentDetail(): String = detail
+    fun volumePercent(): Int = ((player?.volume ?: savedVolume()) * 100f).toInt().coerceIn(0, 100)
+    fun isActive(): Boolean = station != null && state != State.IDLE
+
+    fun toggle(station: RadioStation) {
+        val sameActive = this.station?.id == station.id && state in setOf(
+            State.CONNECTING, State.PLAYING, State.PAUSED, State.RECONNECTING
+        )
+        if (sameActive) stop() else play(station)
+    }
+
+    fun play(station: RadioStation) {
+        if (released) return
+        handler.removeCallbacks(retryRunnable)
+        this.station = station
+        retryCount = 0
+        detail = ""
+        try {
+            releasePlayer()
+            val activePlayer = createPlayer().also { player = it }
+            activePlayer.setMediaItem(MediaItem.fromUri(station.streamUrl))
+            activePlayer.prepare()
+            activePlayer.playWhenReady = true
+            setState(State.CONNECTING)
+        } catch (e: Exception) {
+            scheduleReconnect(e.message ?: e.javaClass.simpleName)
+        }
+    }
+
+    fun stop() {
+        if (released) return
+        handler.removeCallbacks(retryRunnable)
+        retryCount = 0
+        station = null
+        detail = ""
+        releasePlayer()
+        setState(State.IDLE)
+    }
+
+    fun setVolumePercent(value: Int) {
+        if (released) return
+        val normalized = value.coerceIn(0, 100) / 100f
+        player?.volume = normalized
+        prefs.edit().putFloat(VOLUME_KEY, normalized).apply()
+    }
+
+    fun release() {
+        if (released) return
+        stop()
+        released = true
+        handler.removeCallbacksAndMessages(null)
+    }
+
+    private fun updateReadyState() {
+        setState(if (player?.isPlaying == true) State.PLAYING else State.PAUSED)
+    }
+
+    private fun scheduleReconnect(reason: String) {
+        if (released || station == null) return
+        handler.removeCallbacks(retryRunnable)
+        detail = reason
+        if (retryCount >= RETRY_DELAYS_MS.size) {
+            setState(State.ERROR, reason)
+            return
+        }
+        val delay = RETRY_DELAYS_MS[retryCount]
+        retryCount++
+        setState(State.RECONNECTING, reason)
+        handler.postDelayed(retryRunnable, delay)
+    }
+
+    private fun reconnectNow() {
+        val current = station ?: return
+        if (released) return
+        try {
+            releasePlayer()
+            val activePlayer = createPlayer().also { player = it }
+            activePlayer.setMediaItem(MediaItem.fromUri(current.streamUrl))
+            activePlayer.prepare()
+            activePlayer.playWhenReady = true
+            setState(State.RECONNECTING, detail)
+        } catch (e: Exception) {
+            scheduleReconnect(e.message ?: e.javaClass.simpleName)
+        }
+    }
+
+    private fun setState(value: State, message: String = detail) {
+        val changed = state != value || detail != message
+        state = value
+        detail = message
+        if (changed) publish()
+    }
+
+    private fun publish() {
+        onChanged(state, station, detail)
+    }
+
+    private fun savedVolume(): Float = try {
+        prefs.getFloat(VOLUME_KEY, 1f).coerceIn(0f, 1f)
+    } catch (_: ClassCastException) {
+        1f
+    }
+
+    private fun releasePlayer() {
+        val old = player ?: return
+        player = null
+        try {
+            old.stop()
+            old.clearMediaItems()
+            old.release()
+        } catch (e: Exception) {
+            Diag.log("Zwalnianie radia: ${e.message}")
+        }
+    }
+
+    companion object {
+        private const val VOLUME_KEY = "radio_volume"
+        private val RETRY_DELAYS_MS = longArrayOf(2_000L, 5_000L, 12_000L, 30_000L, 60_000L)
+    }
+}
+
+/** Łączy odtwarzacz, panel i ikonę bez rozlewania logiki radia po MainActivity. */
+class RadioCoordinator(
+    private val activity: Activity,
+    private val face: ClockFaceView
+) : RemoteRadioControl {
+    private val repository = RadioStationRepository(activity)
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private var panel: RadioPanelDialog? = null
+    @Volatile private var remoteServer: RemoteRadioServer? = null
+    @Volatile private var remoteAddress: String? = null
+    private var remoteRequestedPort = 0
+    private val controller = RadioController(activity) { state, _, _ ->
+        face.radioPlaying = state == RadioController.State.PLAYING
+        face.invalidate()
+        panel?.onPlaybackChanged()
+    }
+
+    fun openPanel() {
+        panel?.dismiss()
+        panel = RadioPanelDialog(activity, repository, controller, { remoteAddress }) { panel = null }.also { it.show() }
+    }
+
+    /** Start po onResume; sam ServerSocket wiąże port poza wątkiem UI. */
+    fun startForForeground(enabled: Boolean, port: Int) {
+        if (!enabled) {
+            stopRemoteControl()
+            return
+        }
+        if (remoteServer != null && remoteRequestedPort == port) return
+        stopRemoteControl()
+        remoteRequestedPort = port
+        lateinit var server: RemoteRadioServer
+        server = RemoteRadioServer(
+            activity,
+            port,
+            this,
+            onStarted = { actualPort ->
+                mainHandler.post {
+                    if (remoteServer === server) {
+                        Prefs(activity).rememberRemoteRadioPort(actualPort)
+                        remoteAddress = RemoteNetworkAddress.controlUrl(activity, actualPort)
+                        panel?.onRemoteAddressChanged()
+                        Diag.log("Sterowanie radiem z sieci: port $actualPort")
+                    }
+                }
+            },
+            onFailed = { message ->
+                mainHandler.post {
+                    if (remoteServer === server) {
+                        remoteAddress = null
+                        remoteServer = null
+                        remoteRequestedPort = 0
+                        Prefs(activity).rememberRemoteRadioPort(null)
+                        panel?.onRemoteAddressChanged()
+                        Diag.log("Sterowanie radiem z sieci: $message")
+                    }
+                }
+            }
+        )
+        remoteServer = server
+        server.start()
+    }
+
+    /** Wyjście z widocznej aktywności oznacza ciszę — radio nie działa w tle. */
+    fun stopForBackground() {
+        stopRemoteControl()
+        panel?.dismiss()
+        panel = null
+        controller.stop()
+    }
+
+    fun release() {
+        stopRemoteControl()
+        panel?.dismiss()
+        panel = null
+        controller.release()
+    }
+
+    override fun snapshot(): RemoteRadioSnapshot = onMain {
+        RemoteRadioSnapshot(
+            stations = repository.load(),
+            currentStationId = controller.currentStation()?.id,
+            state = controller.currentState(),
+            detail = controller.currentDetail(),
+            volumePercent = controller.volumePercent()
+        )
+    }
+
+    override fun toggleStation(id: String): Boolean = onMain {
+        val station = repository.load().firstOrNull { it.id == id }
+        if (station == null) false else {
+            controller.toggle(station)
+            true
+        }
+    }
+
+    override fun stopPlayback() {
+        onMain {
+            controller.stop()
+            Unit
+        }
+    }
+
+    override fun setVolume(percent: Int) {
+        onMain {
+            controller.setVolumePercent(percent)
+            panel?.onPlaybackChanged()
+            Unit
+        }
+    }
+
+    override fun addValidatedStation(station: RadioStation): RadioStationRepository.AddResult {
+        val result = repository.addIfAbsent(station)
+        if (result == RadioStationRepository.AddResult.ADDED) {
+            mainHandler.post { panel?.onStationsChanged() }
+        }
+        return result
+    }
+
+    override fun reorderStations(ids: List<String>): Boolean {
+        val result = repository.reorder(ids)
+        if (result) mainHandler.post { panel?.onStationsChanged() }
+        return result
+    }
+
+    private fun stopRemoteControl() {
+        remoteServer?.stop()
+        remoteServer = null
+        remoteAddress = null
+        remoteRequestedPort = 0
+        panel?.onRemoteAddressChanged()
+    }
+
+    /** Wszystkie odwołania serwera do RadioController przechodzą przez główny Looper. */
+    private fun <T> onMain(block: () -> T): T {
+        if (Looper.myLooper() == Looper.getMainLooper()) return block()
+        val result = AtomicReference<T?>()
+        val failure = AtomicReference<Throwable?>()
+        val latch = CountDownLatch(1)
+        if (!mainHandler.post {
+                try { result.set(block()) } catch (e: Throwable) { failure.set(e) } finally { latch.countDown() }
+            }) throw IOException("Główny wątek aplikacji jest niedostępny")
+        if (!latch.await(4, TimeUnit.SECONDS)) throw IOException("Główny wątek aplikacji nie odpowiedział")
+        failure.get()?.let { throw it }
+        @Suppress("UNCHECKED_CAST")
+        return result.get() as T
+    }
+}

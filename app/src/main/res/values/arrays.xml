@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="day_short"><item>Sun.</item><item>Mon.</item><item>Tue.</item><item>Wed.</item><item>Thu.</item><item>Fri.</item><item>Sat.</item></string-array>
+    <string-array name="date_format_entries"><item>12 Apr 2023 Wednesday</item><item>12/04/2023 Wed.</item><item>Wednesday, 12 April 2023</item><item>12/04/2023</item><item>2023-04-12</item></string-array>
+    <string-array name="date_format_values" translatable="false"><item>d MMM yyyy EEEE</item><item>dd/MM/yyyy EEE</item><item>EEEE, d MMMM yyyy</item><item>dd/MM/yyyy</item><item>yyyy-MM-dd</item></string-array>
+    <string-array name="time_format_entries"><item>24-hour (10:48)</item><item>12-hour (10:48 AM)</item></string-array>
+    <string-array name="time_format_values" translatable="false"><item>24</item><item>12</item></string-array>
+    <string-array name="font_entries"><item>DeskClock Thin (current)</item><item>System Light</item><item>System Regular</item><item>System Medium</item><item>System Condensed</item><item>System Serif</item><item>System Monospace</item><item>STIX Elegant</item><item>STIX Display Bold</item><item>STIX Italic</item></string-array>
+    <string-array name="font_values" translatable="false"><item>deskclock_thin</item><item>system_light</item><item>system_regular</item><item>system_medium</item><item>system_condensed</item><item>system_serif</item><item>system_mono</item><item>stix_regular</item><item>stix_bold</item><item>stix_italic</item></string-array>
+    <string-array name="forecast_days_entries"><item>Hidden (0 days)</item><item>1 day</item><item>2 days</item><item>3 days</item></string-array>
+    <string-array name="forecast_days_values" translatable="false"><item>0</item><item>1</item><item>2</item><item>3</item></string-array>
+    <string-array name="landscape_entries"><item>Landscape – automatic 180° rotation</item><item>Landscape</item><item>Reverse landscape (180°)</item></string-array>
+    <string-array name="landscape_values" translatable="false"><item>sensor</item><item>normal</item><item>reverse</item></string-array>
+    <string-array name="icon_set_entries"><item>Photo</item><item>Classic</item></string-array>
+    <string-array name="icon_set_values" translatable="false"><item>photo</item><item>classic</item></string-array>
+    <string-array name="bg_mode_entries"><item>Black</item><item>Solid colour</item><item>Manual gradient</item><item>Day-cycle gradient</item><item>Image</item></string-array>
+    <string-array name="bg_mode_values" translatable="false"><item>black</item><item>solid</item><item>gradient</item><item>daycycle</item><item>image</item></string-array>
+    <string-array name="bg_dir_entries"><item>Vertical</item><item>Horizontal</item><item>Diagonal</item><item>Radial</item></string-array>
+    <string-array name="bg_dir_values" translatable="false"><item>vertical</item><item>horizontal</item><item>diagonal</item><item>radial</item></string-array>
+    <string-array name="bg_fit_entries"><item>Fill and crop</item><item>Fit entire image</item><item>Stretch</item></string-array>
+    <string-array name="bg_fit_values" translatable="false"><item>crop</item><item>fit</item><item>stretch</item></string-array>
+    <string-array name="weather_model_entries"><item>Automatic (best available)</item><item>ECMWF (European)</item><item>ICON (German DWD)</item></string-array>
+    <string-array name="weather_model_values" translatable="false"><item>best_match</item><item>ecmwf_ifs025</item><item>icon_seamless</item></string-array>
+    <string-array name="loc_mode_entries"><item>Selected city</item><item>Automatic (Wi-Fi / network)</item><item>Manual coordinates</item></string-array>
+    <string-array name="loc_mode_values" translatable="false"><item>city</item><item>auto</item><item>coords</item></string-array>
+    <string-array name="fx_entries"><item>Rain</item><item>Snow</item><item>Sleet</item><item>Storm</item><item>Clouds</item><item>Sun</item><item>Fog</item><item>Stars (night)</item></string-array>
+    <string-array name="fx_values" translatable="false"><item>rain</item><item>snow</item><item>sleet</item><item>storm</item><item>clouds</item><item>sun</item><item>fog</item><item>stars</item></string-array>
+    <string-array name="intensity_entries"><item>Low</item><item>Medium</item><item>High</item></string-array>
+    <string-array name="intensity_values" translatable="false"><item>low</item><item>medium</item><item>high</item></string-array>
+    <string-array name="bright_mode_entries"><item>Auto (light sensor)</item><item>Schedule</item><item>Fixed</item></string-array>
+    <string-array name="bright_mode_values" translatable="false"><item>auto</item><item>schedule</item><item>fixed</item></string-array>
+    <string-array name="update_channel_entries"><item>Stable (tablet and other users)</item><item>Beta (Pixel test device)</item></string-array>
+    <string-array name="update_channel_values" translatable="false"><item>stable</item><item>beta</item></string-array>
+    <string-array name="cal_sync_entries"><item>Off</item><item>Every 5 minutes</item><item>Every 15 minutes</item><item>Every 60 minutes</item></string-array>
+    <string-array name="cal_sync_values" translatable="false"><item>0</item><item>5</item><item>15</item><item>60</item></string-array>
+</resources>

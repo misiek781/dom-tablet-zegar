@@ -1,0 +1,28 @@
+# DeskClock — co nowego
+
+## 4.1.x — bieżąca paczka
+
+- Panel radia przewija teraz całą zawartość razem z nagłówkiem; przycisk ✕ pozostaje nieruchomy.
+- Stacje można układać metodą przeciągnij i upuść w aplikacji oraz przeciąganiem lub przyciskami ↑/↓ w panelu WWW. Oba interfejsy używają jednej kolejności.
+- Przy dodawaniu stacji z katalogu można wyświetlić listę dostępnych streamów i wybrać właściwy adres.
+- Długie przytrzymanie dowolnego pola poza zegarem otwiera edytor z zaznaczonym tym polem. Zegar nadal otwiera Ustawienia.
+- Edytor ma bezpośredni przycisk **⚙ Ustawienia**.
+- Każdy zapis layoutu automatycznie zachowuje lokalną kopię poprzedniej wersji; kopię można wczytać z historii.
+- Dodano eksport i import layoutu przez systemowe okno plików, z kontrolą kubełków proporcji **4:3 / 20:9 / inne**.
+- Wyeksportowany plik może zostać użyty w repo jako nowy domyślny layout świeżych instalacji.
+- Dodano wspólny cykl odświeżania liczony od startu aplikacji: co 5 minut zmienia się licznik `n=1,2,3`; pogoda i zaraz po niej ostrzeżenia IMGW są pobierane po 10 sekundach tylko dla `n=1`, kalendarz po 90 sekundach w każdym cyklu, a sprawdzanie OTA po 270 sekundach (**Beta** w każdym cyklu, **Stable** tylko dla `n=3`). Zadania sieciowe działają w tle z niskim priorytetem także podczas odtwarzania radia.
+- Dodano instrukcję przy pierwszym uruchomieniu oraz wejście **Instrukcja obsługi** w Ustawieniach. Treść jest pobierana z publicznego repozytorium wydań.
+- Po aktualizacji aplikacja pokazuje raz dla danej wersji okno **Co nowego**.
+- Błyski burzy mają osobne przełączniki dla dnia i nocy.
+- Krótkie dotknięcie zegara zeruje cykl odświeżania do `n=1`; pogoda rusza po 10 sekundach. Długie przytrzymanie nadal otwiera Ustawienia.
+- Etykieta **Aktualizacja** na ekranie głównym jest aktywna i otwiera Ustawienia bezpośrednio w sekcji Aktualizacje.
+- Automatyczne sprawdzanie OTA pobiera wyłącznie metadane wersji. APK jest pobierane dopiero po potwierdzeniu przez użytkownika.
+- Czas ostatniej aktualizacji na ekranie głównym oznacza ostatnie udane pobranie pogody.
+- Naprawiono otwieranie katalogu radia na starszych Androidach, wyszukiwanie krótkich nazw (np. „Eska”) oraz zapis stacji wybranej z listy streamów.
+
+## 4.0 — poprzednia wersja
+
+- Elastyczny edytor układu WYSIWYG.
+- Radio internetowe i sterowanie radiem z przeglądarki w sieci lokalnej.
+- Aktualizacje OTA Stable/Beta z weryfikacją APK.
+- Pogoda Open‑Meteo, kalendarz oraz ostrzeżenia IMGW.

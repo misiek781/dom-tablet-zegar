@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceScreen android:key="screen_appearance" android:title="@string/screen_appearance" android:summary="@string/screen_appearance_sum">
+        <ListPreference android:key="date_format" android:title="@string/p_date_format" android:entries="@array/date_format_entries" android:entryValues="@array/date_format_values" android:defaultValue="d MMM yyyy EEEE" android:summary="%s" />
+        <ListPreference android:key="time_format" android:title="@string/p_time_format" android:entries="@array/time_format_entries" android:entryValues="@array/time_format_values" android:defaultValue="24" android:summary="%s" />
+        <ListPreference android:key="landscape_mode" android:title="@string/p_landscape" android:entries="@array/landscape_entries" android:entryValues="@array/landscape_values" android:defaultValue="sensor" android:summary="%s" />
+        <pl.msoltysiak.deskclock.ColorPreference android:key="text_color" android:title="@string/p_text_color" android:defaultValue="#FFEAF0FF" />
+        <ListPreference android:key="global_font" android:title="@string/p_global_font" android:entries="@array/font_entries" android:entryValues="@array/font_values" android:defaultValue="deskclock_thin" android:summary="%s" />
+        <CheckBoxPreference android:key="show_wifi" android:title="@string/p_show_wifi" android:defaultValue="true" />
+        <ListPreference android:key="forecast_days" android:title="@string/p_forecast_days" android:entries="@array/forecast_days_entries" android:entryValues="@array/forecast_days_values" android:defaultValue="3" android:summary="%s" />
+        <CheckBoxPreference android:key="burn_in" android:title="@string/p_burn_in" android:summary="@string/p_burn_in_sum" android:defaultValue="true" />
+        <CheckBoxPreference android:key="temp_colors" android:title="@string/p_temp_colors" android:summary="@string/p_temp_colors_sum" android:defaultValue="false" />
+        <pl.msoltysiak.deskclock.SeekBarPreference android:key="outline_width" android:title="@string/p_outline_width" android:defaultValue="0" app:minValue="0" app:maxValue="8" app:unitSuffix=" pt" />
+        <pl.msoltysiak.deskclock.ColorPreference android:key="outline_color" android:title="@string/p_outline_color" android:defaultValue="#FF000000" />
+        <ListPreference android:key="icon_set" android:title="@string/p_icon_set" android:entries="@array/icon_set_entries" android:entryValues="@array/icon_set_values" android:defaultValue="photo" android:summary="%s" />
+        <pl.msoltysiak.deskclock.SeekBarPreference android:key="icon_opacity" android:title="@string/p_icon_opacity" android:defaultValue="55" app:minValue="0" app:maxValue="100" app:unitSuffix="%" />
+        <pl.msoltysiak.deskclock.SeekBarPreference android:key="icon_dim" android:title="@string/p_icon_dim" android:defaultValue="20" app:minValue="0" app:maxValue="80" app:unitSuffix="%" />
+        <CheckBoxPreference android:key="hide_icon_with_clouds" android:title="@string/p_hide_icon" android:defaultValue="false" />
+    </PreferenceScreen>
+
+    <PreferenceScreen android:key="screen_layout" android:title="@string/screen_layout" android:summary="@string/screen_layout_sum">
+        <Preference android:key="layout_editor" android:title="@string/p_layout_editor" android:summary="@string/p_layout_editor_sum" />
+        <pl.msoltysiak.deskclock.SeekBarPreference android:key="edge_percent" android:title="@string/p_edge_percent" android:defaultValue="4" app:minValue="0" app:maxValue="8" app:unitSuffix="%" />
+        <CheckBoxPreference android:key="avoid_camera" android:title="@string/p_avoid_camera" android:summary="@string/p_avoid_camera_sum" android:defaultValue="false" />
+    </PreferenceScreen>
+
+    <PreferenceScreen android:key="screen_background" android:title="@string/screen_background" android:summary="@string/screen_background_sum">
+        <ListPreference android:key="bg_mode" android:title="@string/p_bg_mode" android:entries="@array/bg_mode_entries" android:entryValues="@array/bg_mode_values" android:defaultValue="gradient" android:summary="%s" />
+        <pl.msoltysiak.deskclock.ColorPreference android:key="bg_color1" android:title="@string/p_bg_color1" android:defaultValue="#FF13284A" />
+        <pl.msoltysiak.deskclock.ColorPreference android:key="bg_color2" android:title="@string/p_bg_color2" android:defaultValue="#FF070D1C" />
+        <ListPreference android:key="bg_dir" android:title="@string/p_bg_dir" android:entries="@array/bg_dir_entries" android:entryValues="@array/bg_dir_values" android:defaultValue="vertical" android:summary="%s" />
+        <pl.msoltysiak.deskclock.SeekBarPreference android:key="day_intensity" android:title="@string/p_day_intensity" android:defaultValue="65" app:minValue="0" app:maxValue="100" app:unitSuffix="%" />
+        <Preference android:key="bg_image_pick" android:title="@string/p_bg_pick" />
+        <ListPreference android:key="bg_fit" android:title="@string/p_bg_fit" android:entries="@array/bg_fit_entries" android:entryValues="@array/bg_fit_values" android:defaultValue="crop" android:summary="%s" />
+        <pl.msoltysiak.deskclock.SeekBarPreference android:key="bg_image_dim" android:title="@string/p_bg_dim" android:defaultValue="40" app:minValue="0" app:maxValue="90" app:unitSuffix="%" />
+        <CheckBoxPreference android:key="bg_image_gradient" android:title="@string/p_bg_grad" android:summary="@string/p_bg_grad_sum" android:defaultValue="true" />
+        <pl.msoltysiak.deskclock.SeekBarPreference android:key="bg_image_blur" android:title="@string/p_bg_blur" android:defaultValue="0" app:minValue="0" app:maxValue="20" app:unitSuffix="" />
+    </PreferenceScreen>
+
+    <PreferenceScreen android:key="screen_weather" android:title="@string/screen_weather" android:summary="@string/screen_weather_sum">
+        <ListPreference android:key="weather_model" android:title="@string/p_weather_model" android:entries="@array/weather_model_entries" android:entryValues="@array/weather_model_values" android:defaultValue="best_match" android:summary="%s" />
+        <ListPreference android:key="loc_mode" android:title="@string/p_loc_mode" android:entries="@array/loc_mode_entries" android:entryValues="@array/loc_mode_values" android:defaultValue="city" android:summary="%s" />
+        <Preference android:key="city_search" android:title="@string/p_city" />
+        <EditTextPreference android:key="coord_lat" android:title="@string/p_lat" android:defaultValue="52.2297" android:inputType="numberDecimal|numberSigned" />
+        <EditTextPreference android:key="coord_lon" android:title="@string/p_lon" android:defaultValue="21.0122" android:inputType="numberDecimal|numberSigned" />
+        <CheckBoxPreference android:key="allow_http" android:title="@string/p_http_fallback" android:summary="@string/p_http_fallback_sum" android:defaultValue="true" />
+    </PreferenceScreen>
+
+    <PreferenceScreen android:key="screen_effects" android:title="@string/screen_effects" android:summary="@string/screen_effects_sum">
+        <CheckBoxPreference android:key="fx_enabled" android:title="@string/p_fx_enabled" android:defaultValue="true" />
+        <MultiSelectListPreference android:key="fx_types" android:title="@string/p_fx_types" android:entries="@array/fx_entries" android:entryValues="@array/fx_values" android:defaultValue="@array/fx_values" />
+        <ListPreference android:key="fx_intensity" android:title="@string/p_fx_intensity" android:entries="@array/intensity_entries" android:entryValues="@array/intensity_values" android:defaultValue="medium" android:summary="%s" />
+        <CheckBoxPreference android:key="day_flashes" android:title="@string/p_day_flashes" android:summary="@string/p_day_flashes_sum" android:defaultValue="true" />
+        <CheckBoxPreference android:key="night_flashes" android:title="@string/p_night_flashes" android:summary="@string/p_night_flashes_sum" android:defaultValue="false" />
+        <Preference android:key="fx_preview" android:title="@string/p_fx_preview" android:summary="@string/p_fx_preview_sum" />
+    </PreferenceScreen>
+
+    <PreferenceScreen android:key="screen_brightness" android:title="@string/screen_brightness" android:summary="@string/screen_brightness_sum">
+        <ListPreference android:key="bright_mode" android:title="@string/p_bright_mode" android:entries="@array/bright_mode_entries" android:entryValues="@array/bright_mode_values" android:defaultValue="auto" android:summary="%s" />
+        <pl.msoltysiak.deskclock.SeekBarPreference android:key="bright_min" android:title="@string/p_bright_min" android:defaultValue="5" app:minValue="1" app:maxValue="100" app:unitSuffix="%" />
+        <pl.msoltysiak.deskclock.SeekBarPreference android:key="bright_max" android:title="@string/p_bright_max" android:defaultValue="100" app:minValue="10" app:maxValue="100" app:unitSuffix="%" />
+        <pl.msoltysiak.deskclock.SeekBarPreference android:key="bright_fixed" android:title="@string/p_bright_fixed" android:defaultValue="70" app:minValue="1" app:maxValue="100" app:unitSuffix="%" />
+        <pl.msoltysiak.deskclock.TimePreference android:key="night_from" android:title="@string/p_night_from" android:defaultValue="1350" />
+        <pl.msoltysiak.deskclock.TimePreference android:key="night_to" android:title="@string/p_night_to" android:defaultValue="390" />
+        <pl.msoltysiak.deskclock.SeekBarPreference android:key="night_level" android:title="@string/p_night_level" android:defaultValue="5" app:minValue="1" app:maxValue="100" app:unitSuffix="%" />
+        <CheckBoxPreference android:key="night_cap" android:title="@string/p_night_cap" android:summary="@string/p_night_cap_sum" android:defaultValue="true" />
+        <pl.msoltysiak.deskclock.SeekBarPreference android:key="extra_dim" android:title="@string/p_extra_dim" android:defaultValue="30" app:minValue="0" app:maxValue="80" app:unitSuffix="%" />
+        <pl.msoltysiak.deskclock.SeekBarPreference android:key="lux_dark" android:title="@string/p_lux_dark" android:defaultValue="5" app:minValue="1" app:maxValue="50" app:unitSuffix=" lx" />
+        <pl.msoltysiak.deskclock.SeekBarPreference android:key="lux_bright" android:title="@string/p_lux_bright" android:defaultValue="300" app:minValue="50" app:maxValue="1000" app:unitSuffix=" lx" />
+        <Preference android:key="sensor_info" android:title="@string/p_sensor_info" />
+    </PreferenceScreen>
+
+    <PreferenceScreen android:key="screen_calendar" android:title="@string/screen_calendar" android:summary="@string/screen_calendar_sum">
+        <CheckBoxPreference android:key="cal_enabled" android:title="@string/p_cal_enabled" android:summary="@string/p_cal_enabled_sum" android:defaultValue="true" />
+        <Preference android:key="cal_select" android:title="@string/p_cal_select" />
+        <pl.msoltysiak.deskclock.CalendarSyncPreference android:key="cal_sync_minutes" android:title="@string/p_cal_sync" android:summary="%s" android:entries="@array/cal_sync_entries" android:entryValues="@array/cal_sync_values" android:defaultValue="5" />
+        <pl.msoltysiak.deskclock.SeekBarPreference android:key="calendar_font_percent" android:title="@string/p_calendar_font_percent" android:defaultValue="78" app:minValue="40" app:maxValue="100" app:unitSuffix="%" />
+    </PreferenceScreen>
+
+    <PreferenceScreen android:key="screen_imgw" android:title="@string/screen_imgw" android:summary="@string/screen_imgw_sum">
+        <!-- TYMCZASOWE DLA TESTÓW: przed dystrybucją stabilną zmienić true na false,
+             usunąć domyślne kody 14/1465/1465048 i pozostawić URL do świadomego wpisania. -->
+        <CheckBoxPreference android:key="imgw_enabled" android:title="@string/p_imgw_enabled" android:defaultValue="true" />
+        <EditTextPreference android:key="imgw_api_url" android:title="@string/p_imgw_api_url" android:summary="@string/p_imgw_api_url_sum" android:defaultValue="https://danepubliczne.imgw.pl/api/data/warningsmeteo" android:inputType="textUri" />
+        <ListPreference android:key="imgw_province" android:title="@string/p_imgw_province" android:defaultValue="14" />
+        <ListPreference android:key="imgw_county" android:title="@string/p_imgw_county" android:defaultValue="1465" />
+        <ListPreference android:key="imgw_municipality" android:title="@string/p_imgw_municipality" android:defaultValue="1465048" />
+        <pl.msoltysiak.deskclock.SeekBarPreference android:key="warning_font_percent" android:title="@string/p_warning_font_percent" android:defaultValue="78" app:minValue="40" app:maxValue="100" app:unitSuffix="%" />
+        <Preference android:key="imgw_terms" android:title="@string/p_imgw_source" android:summary="@string/p_imgw_terms" android:selectable="false" />
+    </PreferenceScreen>
+
+    <PreferenceScreen android:key="screen_remote_radio" android:title="@string/remote_radio_settings" android:summary="@string/remote_radio_settings_summary">
+        <!-- TYMCZASOWE DLA WERSJI TESTOWEJ: po testach zmienić true na false.
+             Identyczna wartość domyślna znajduje się w Prefs.remoteRadioEnabled. -->
+        <CheckBoxPreference android:key="remote_radio_enabled" android:title="@string/remote_radio_enabled" android:summary="@string/remote_radio_enabled_summary" android:defaultValue="true" />
+        <EditTextPreference android:key="remote_radio_port" android:title="@string/remote_radio_port" android:defaultValue="8080" android:inputType="number" />
+        <Preference android:key="remote_radio_address" android:title="@string/remote_radio_address" android:selectable="false" />
+        <Preference android:key="remote_radio_security" android:title="@string/remote_radio_security" android:summary="@string/remote_radio_security_summary" android:selectable="false" />
+    </PreferenceScreen>
+
+    <PreferenceScreen android:key="screen_updates" android:title="@string/screen_updates" android:summary="@string/screen_updates_sum">
+        <ListPreference android:key="update_channel" android:title="@string/p_update_channel" android:entries="@array/update_channel_entries" android:entryValues="@array/update_channel_values" android:defaultValue="stable" android:summary="%s" />
+        <Preference android:key="update_status" android:title="@string/p_update_status" android:selectable="false" />
+        <Preference android:key="check_updates" android:title="@string/p_check_updates" android:summary="@string/p_check_updates_sum" />
+        <Preference android:key="install_update" android:title="@string/p_install_update" android:summary="@string/p_install_update_none" android:enabled="false" />
+    </PreferenceScreen>
+
+    <PreferenceScreen android:key="screen_system" android:title="@string/screen_system" android:summary="@string/screen_system_sum">
+        <Preference android:key="user_manual" android:title="@string/p_user_manual" android:summary="@string/p_user_manual_sum" />
+        <CheckBoxPreference android:key="wifi_reconnect_enabled" android:title="@string/p_wifi_reconnect" android:summary="@string/p_wifi_reconnect_sum" android:defaultValue="true" />
+        <pl.msoltysiak.deskclock.SeekBarPreference android:key="wifi_reconnect_minutes" android:title="@string/p_wifi_reconnect_minutes" android:defaultValue="3" app:minValue="1" app:maxValue="15" app:unitSuffix=" min" />
+        <CheckBoxPreference android:key="autostart" android:title="@string/p_autostart" android:summary="@string/p_autostart_sum" android:defaultValue="true" />
+        <CheckBoxPreference android:key="launcher_mode" android:title="@string/p_launcher" android:summary="@string/p_launcher_sum" android:defaultValue="false" />
+        <CheckBoxPreference android:key="daily_restart" android:title="@string/p_daily_restart" android:defaultValue="true" />
+        <pl.msoltysiak.deskclock.TimePreference android:key="daily_restart_time" android:title="@string/p_daily_restart_time" android:defaultValue="210" />
+        <CheckBoxPreference android:key="crash_restart" android:title="@string/p_crash_restart" android:defaultValue="true" />
+        <Preference android:key="diagnostics" android:title="@string/p_diag" android:summary="@string/p_diag_sum" />
+        <Preference android:key="about" android:title="@string/p_about" />
+    </PreferenceScreen>
+</PreferenceScreen>

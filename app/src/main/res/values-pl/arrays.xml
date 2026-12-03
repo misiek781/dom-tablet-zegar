@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="day_short"><item>Nd.</item><item>Pon.</item><item>Wt.</item><item>Śr.</item><item>Czw.</item><item>Pt.</item><item>Sob.</item></string-array>
+    <string-array name="date_format_entries"><item>12 kwi 2023 środa</item><item>12.04.2023 śr.</item><item>środa, 12 kwietnia 2023</item><item>12.04.2023</item><item>2023-04-12</item></string-array>
+    <string-array name="date_format_values" translatable="false"><item>d MMM yyyy EEEE</item><item>dd.MM.yyyy EEE</item><item>EEEE, d MMMM yyyy</item><item>dd.MM.yyyy</item><item>yyyy-MM-dd</item></string-array>
+    <string-array name="time_format_entries"><item>24-godzinny (10:48)</item><item>12-godzinny (10:48 AM)</item></string-array>
+    <string-array name="time_format_values" translatable="false"><item>24</item><item>12</item></string-array>
+    <string-array name="font_entries"><item>DeskClock Thin (obecny)</item><item>Systemowy Light</item><item>Systemowy Regular</item><item>Systemowy Medium</item><item>Systemowy Condensed</item><item>Systemowy Serif</item><item>Systemowy Monospace</item><item>STIX Elegant</item><item>STIX Display Bold</item><item>STIX Italic</item></string-array>
+    <string-array name="font_values" translatable="false"><item>deskclock_thin</item><item>system_light</item><item>system_regular</item><item>system_medium</item><item>system_condensed</item><item>system_serif</item><item>system_mono</item><item>stix_regular</item><item>stix_bold</item><item>stix_italic</item></string-array>
+    <string-array name="forecast_days_entries"><item>Ukryta (0 dni)</item><item>1 dzień</item><item>2 dni</item><item>3 dni</item></string-array>
+    <string-array name="forecast_days_values" translatable="false"><item>0</item><item>1</item><item>2</item><item>3</item></string-array>
+    <string-array name="landscape_entries"><item>Pozioma – automatyczny obrót o 180°</item><item>Pozioma</item><item>Pozioma odwrócona (180°)</item></string-array>
+    <string-array name="landscape_values" translatable="false"><item>sensor</item><item>normal</item><item>reverse</item></string-array>
+    <string-array name="icon_set_entries"><item>Photo</item><item>Klasyczne</item></string-array>
+    <string-array name="icon_set_values" translatable="false"><item>photo</item><item>classic</item></string-array>
+    <string-array name="bg_mode_entries"><item>Czarne</item><item>Jednolity kolor</item><item>Gradient ręczny</item><item>Gradient dobowy</item><item>Obraz</item></string-array>
+    <string-array name="bg_mode_values" translatable="false"><item>black</item><item>solid</item><item>gradient</item><item>daycycle</item><item>image</item></string-array>
+    <string-array name="bg_dir_entries"><item>Pionowy</item><item>Poziomy</item><item>Ukośny</item><item>Radialny</item></string-array>
+    <string-array name="bg_dir_values" translatable="false"><item>vertical</item><item>horizontal</item><item>diagonal</item><item>radial</item></string-array>
+    <string-array name="bg_fit_entries"><item>Wypełnij i przytnij</item><item>Zmieść całość</item><item>Rozciągnij</item></string-array>
+    <string-array name="bg_fit_values" translatable="false"><item>crop</item><item>fit</item><item>stretch</item></string-array>
+    <string-array name="weather_model_entries"><item>Automatyczny (najlepszy dostępny)</item><item>ECMWF (europejski)</item><item>ICON (niemiecki DWD)</item></string-array>
+    <string-array name="weather_model_values" translatable="false"><item>best_match</item><item>ecmwf_ifs025</item><item>icon_seamless</item></string-array>
+    <string-array name="loc_mode_entries"><item>Wybrane miasto</item><item>Automatycznie (Wi-Fi / sieć)</item><item>Współrzędne ręcznie</item></string-array>
+    <string-array name="loc_mode_values" translatable="false"><item>city</item><item>auto</item><item>coords</item></string-array>
+    <string-array name="fx_entries"><item>Deszcz</item><item>Śnieg</item><item>Deszcz ze śniegiem</item><item>Burza</item><item>Chmury</item><item>Słońce</item><item>Mgła</item><item>Gwiazdy (noc)</item></string-array>
+    <string-array name="fx_values" translatable="false"><item>rain</item><item>snow</item><item>sleet</item><item>storm</item><item>clouds</item><item>sun</item><item>fog</item><item>stars</item></string-array>
+    <string-array name="intensity_entries"><item>Niska</item><item>Średnia</item><item>Wysoka</item></string-array>
+    <string-array name="intensity_values" translatable="false"><item>low</item><item>medium</item><item>high</item></string-array>
+    <string-array name="bright_mode_entries"><item>Auto (czujnik światła)</item><item>Harmonogram</item><item>Stała</item></string-array>
+    <string-array name="bright_mode_values" translatable="false"><item>auto</item><item>schedule</item><item>fixed</item></string-array>
+    <string-array name="update_channel_entries"><item>Stabilny (tablet i inni użytkownicy)</item><item>Beta (urządzenie testowe Pixel)</item></string-array>
+    <string-array name="update_channel_values" translatable="false"><item>stable</item><item>beta</item></string-array>
+    <string-array name="cal_sync_entries"><item>Wyłączona</item><item>Co 5 minut</item><item>Co 15 minut</item><item>Co 60 minut</item></string-array>
+    <string-array name="cal_sync_values" translatable="false"><item>0</item><item>5</item><item>15</item><item>60</item></string-array>
+</resources>

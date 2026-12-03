@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="element_radio">Internet radio</string>
+    <string name="radio_title">Internet radio</string>
+    <string name="radio_idle">Choose a station</string>
+    <string name="radio_connecting">Connecting: %1$s</string>
+    <string name="radio_playing">Playing: %1$s</string>
+    <string name="radio_paused">Paused: %1$s</string>
+    <string name="radio_reconnecting">Reconnecting: %1$s</string>
+    <string name="radio_error">Playback error: %1$s</string>
+    <string name="radio_stop">Stop</string>
+    <string name="radio_volume">Volume</string>
+    <string name="radio_add_new">Add new</string>
+    <string name="radio_search_catalog">Search the Radio Browser directory</string>
+    <string name="radio_add_manual">Enter a station manually</string>
+    <string name="radio_remove_title">Remove station?</string>
+    <string name="radio_remove_message">Remove “%1$s” from the list?</string>
+    <string name="radio_remove">Remove</string>
+    <string name="radio_search_hint">Station name</string>
+    <string name="radio_search_button">Search</string>
+    <string name="radio_query_too_short">Enter at least 2 characters.</string>
+    <string name="radio_searching">Searching…</string>
+    <string name="radio_no_results">No matching working stations were found.</string>
+    <string name="radio_choose_result">Choose a station to see its available streams.</string>
+    <string name="radio_catalog_error">The directory is unavailable: %1$s</string>
+    <string name="radio_station_name">Station name</string>
+    <string name="radio_stream_url">Stream URL (http:// or https://)</string>
+    <string name="radio_save">Check and save</string>
+    <string name="radio_manual_invalid">Enter a name and a valid HTTP/HTTPS address.</string>
+    <string name="radio_validating">Checking the stream…</string>
+    <string name="radio_validation_failed">The stream could not be validated: %1$s</string>
+    <string name="radio_already_added">This station is already on the list.</string>
+    <string name="radio_added">Station added</string>
+    <string name="radio_loading_streams">Loading available streams…</string>
+    <string name="radio_streams_title">Streams: %1$s</string>
+    <string name="radio_choose_stream">Choose the stream to save.</string>
+    <string name="radio_one_stream">One stream is available.</string>
+</resources>

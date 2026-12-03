@@ -1,0 +1,132 @@
+{
+  "format": "DeskClockLayout",
+  "version": 1,
+  "bucket": "other",
+  "createdAt": 1796129058863,
+  "layout": {
+    "version": 2,
+    "items": [
+      {
+        "id": "weather_icon",
+        "x": 0.30000001192092896,
+        "y": 0.02500000037252903,
+        "w": 0.4000000059604645,
+        "h": 0.41999998688697815,
+        "visible": true,
+        "z": 0,
+        "horizontalAlign": "center",
+        "verticalAlign": "center"
+      },
+      {
+        "id": "clock",
+        "x": 0,
+        "y": 0,
+        "w": 1,
+        "h": 0.6800000071525574,
+        "visible": true,
+        "z": 1,
+        "horizontalAlign": "center",
+        "verticalAlign": "center"
+      },
+      {
+        "id": "date",
+        "x": 0.47999998927116394,
+        "y": 0,
+        "w": 0.5199999809265137,
+        "h": 0.11709769070148468,
+        "visible": true,
+        "z": 2,
+        "horizontalAlign": "right",
+        "verticalAlign": "center"
+      },
+      {
+        "id": "calendar",
+        "x": 0,
+        "y": 0,
+        "w": 0.48000001907348633,
+        "h": 0.11709769070148468,
+        "visible": true,
+        "z": 3,
+        "horizontalAlign": "left",
+        "verticalAlign": "center"
+      },
+      {
+        "id": "warning",
+        "x": 0,
+        "y": 0.5541176795959473,
+        "w": 0.7300000190734863,
+        "h": 0.1258823275566101,
+        "visible": true,
+        "z": 4,
+        "horizontalAlign": "center",
+        "verticalAlign": "center"
+      },
+      {
+        "id": "min_max",
+        "x": 0,
+        "y": 0.6800000071525574,
+        "w": 0.20000000298023224,
+        "h": 0.30000001192092896,
+        "visible": true,
+        "z": 5,
+        "horizontalAlign": "center",
+        "verticalAlign": "center"
+      },
+      {
+        "id": "forecast",
+        "x": 0.20000000298023224,
+        "y": 0.6800000071525574,
+        "w": 0.5299999713897705,
+        "h": 0.22499999403953552,
+        "visible": true,
+        "z": 6,
+        "horizontalAlign": "center",
+        "verticalAlign": "center"
+      },
+      {
+        "id": "status",
+        "x": 0.20000000298023224,
+        "y": 0.9100000262260437,
+        "w": 0.2800000011920929,
+        "h": 0.07500000298023224,
+        "visible": true,
+        "z": 7,
+        "horizontalAlign": "center",
+        "verticalAlign": "center"
+      },
+      {
+        "id": "pressure",
+        "x": 0.47999998927116394,
+        "y": 0.9100000262260437,
+        "w": 0.25,
+        "h": 0.07500000298023224,
+        "visible": true,
+        "z": 8,
+        "horizontalAlign": "center",
+        "verticalAlign": "center"
+      },
+      {
+        "id": "temperature",
+        "x": 0.7400000095367432,
+        "y": 0.49000000953674316,
+        "w": 0.25999999046325684,
+        "h": 0.4950000047683716,
+        "visible": true,
+        "z": 9,
+        "horizontalAlign": "center",
+        "verticalAlign": "center"
+      },
+      {
+        "id": "radio",
+        "x": 0,
+        "y": 0.16249999403953552,
+        "w": 0.07000000029802322,
+        "h": 0.125,
+        "visible": true,
+        "z": 10,
+        "horizontalAlign": "center",
+        "verticalAlign": "center"
+      }
+    ]
+  }
+}

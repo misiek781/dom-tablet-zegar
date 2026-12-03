@@ -1,0 +1,77 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+def otaVersionCode = (System.getenv("VERSION_CODE") ?: "400000").toInteger()
+def otaVersionName = System.getenv("VERSION_NAME") ?: "4.0"
+def releaseKeystore = System.getenv("KEYSTORE_FILE")
+def releaseStorePassword = System.getenv("KEYSTORE_PASSWORD")
+def releaseKeyAlias = System.getenv("KEY_ALIAS")
+def releaseKeyPassword = System.getenv("KEY_PASSWORD")
+def hasReleaseSigning = [releaseKeystore, releaseStorePassword, releaseKeyAlias, releaseKeyPassword].every { it != null && !it.isBlank() }
+
+android {
+    namespace 'pl.msoltysiak.deskclock'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "pl.msoltysiak.deskclock"
+        minSdk 19          // Android 4.4
+        targetSdk 34       // wymagane przez nowe Androidy (Pixel 9 Pro)
+        versionCode otaVersionCode
+        versionName otaVersionName
+    }
+
+    // Klucz i hasła przychodzą wyłącznie z sekretów GitHub Actions / zmiennych środowiskowych.
+    signingConfigs {
+        if (hasReleaseSigning) {
+            releaseOta {
+                storeFile file(releaseKeystore)
+                storePassword releaseStorePassword
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPassword
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (hasReleaseSigning) signingConfig signingConfigs.releaseOta
+        }
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+tasks.configureEach { task ->
+    if (task.name == "validateSigningRelease" && !hasReleaseSigning) {
+        task.doFirst {
+            throw new GradleException("Brak zmiennych KEYSTORE_FILE, KEYSTORE_PASSWORD, KEY_ALIAS lub KEY_PASSWORD")
+        }
+    }
+}
+
+dependencies {
+    implementation "org.jetbrains.kotlin:kotlin-stdlib:1.9.24"
+    implementation "androidx.core:core:1.13.1"
+    // Ostatnia stabilna linia ExoPlayer 2.x obsługuje minSdk 19.
+    // Dodajemy tylko rdzeń i HLS, bez modułu UI i pozostałych formatów.
+    implementation "com.google.android.exoplayer:exoplayer-core:2.19.1"
+    implementation "com.google.android.exoplayer:exoplayer-hls:2.19.1"
+}

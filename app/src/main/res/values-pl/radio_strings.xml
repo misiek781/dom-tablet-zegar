@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="element_radio">Radio internetowe</string>
+    <string name="radio_title">Radio internetowe</string>
+    <string name="radio_idle">Wybierz rozgłośnię</string>
+    <string name="radio_connecting">Łączenie: %1$s</string>
+    <string name="radio_playing">Gra: %1$s</string>
+    <string name="radio_paused">Wstrzymane: %1$s</string>
+    <string name="radio_reconnecting">Ponowne łączenie: %1$s</string>
+    <string name="radio_error">Błąd odtwarzania: %1$s</string>
+    <string name="radio_stop">Stop</string>
+    <string name="radio_volume">Głośność</string>
+    <string name="radio_add_new">Dodaj nową</string>
+    <string name="radio_search_catalog">Wyszukaj w katalogu Radio Browser</string>
+    <string name="radio_add_manual">Wpisz stację ręcznie</string>
+    <string name="radio_remove_title">Usunąć rozgłośnię?</string>
+    <string name="radio_remove_message">Usunąć „%1$s” z listy?</string>
+    <string name="radio_remove">Usuń</string>
+    <string name="radio_search_hint">Nazwa rozgłośni</string>
+    <string name="radio_search_button">Szukaj</string>
+    <string name="radio_query_too_short">Wpisz co najmniej 2 znaki.</string>
+    <string name="radio_searching">Wyszukiwanie…</string>
+    <string name="radio_no_results">Nie znaleziono pasujących, działających stacji.</string>
+    <string name="radio_choose_result">Wybierz stację, aby zobaczyć dostępne streamy.</string>
+    <string name="radio_catalog_error">Katalog jest niedostępny: %1$s</string>
+    <string name="radio_station_name">Nazwa rozgłośni</string>
+    <string name="radio_stream_url">Adres strumienia (http:// lub https://)</string>
+    <string name="radio_save">Sprawdź i zapisz</string>
+    <string name="radio_manual_invalid">Wpisz nazwę i prawidłowy adres HTTP/HTTPS.</string>
+    <string name="radio_validating">Sprawdzanie strumienia…</string>
+    <string name="radio_validation_failed">Nie udało się potwierdzić strumienia: %1$s</string>
+    <string name="radio_already_added">Ta stacja jest już na liście.</string>
+    <string name="radio_added">Dodano rozgłośnię</string>
+    <string name="radio_loading_streams">Pobieranie dostępnych streamów…</string>
+    <string name="radio_streams_title">Streamy: %1$s</string>
+    <string name="radio_choose_stream">Wybierz stream, który ma zostać zapisany.</string>
+    <string name="radio_one_stream">Dostępny jest jeden stream.</string>
+</resources>

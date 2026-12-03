@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_radio_settings">Radio — network control</string>
+    <string name="remote_radio_settings_summary">Control the radio from a browser on the same local network</string>
+    <string name="remote_radio_enabled">Radio control over the network</string>
+    <string name="remote_radio_enabled_summary">Start the local web page while the main DeskClock screen is visible</string>
+    <string name="remote_radio_port">Starting HTTP port</string>
+    <string name="remote_radio_port_summary">Configured port: %1$d. If it is occupied, DeskClock will try the next few ports.</string>
+    <string name="remote_radio_address">Control page address</string>
+    <string name="remote_radio_address_value">%1$s</string>
+    <string name="remote_radio_address_off">Network control is disabled</string>
+    <string name="remote_radio_address_unavailable">No current Wi-Fi/Ethernet address. Return to the main screen after connecting to the network.</string>
+    <string name="remote_radio_qr_tap_hint">Tap to display the QR code</string>
+    <string name="remote_radio_qr_title">Scan to control the radio</string>
+    <string name="remote_radio_qr_description">QR code with the radio control page address</string>
+    <string name="remote_radio_qr_error">The QR code could not be generated.</string>
+    <string name="remote_radio_security">No PIN — local network only</string>
+    <string name="remote_radio_security_summary">Anyone on this Wi-Fi/Ethernet network can control the radio and add stations. Disable “Radio control over the network” to block access.</string>
+    <string name="remote_radio_panel_address">Control from another device: %1$s</string>
+    <string name="remote_radio_save_failed">The station could not be saved.</string>
+</resources>

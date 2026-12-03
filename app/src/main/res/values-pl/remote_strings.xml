@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_radio_settings">Radio — sterowanie z sieci</string>
+    <string name="remote_radio_settings_summary">Steruj radiem z przeglądarki w tej samej sieci lokalnej</string>
+    <string name="remote_radio_enabled">Sterowanie radiem z sieci</string>
+    <string name="remote_radio_enabled_summary">Uruchamiaj lokalną stronę WWW, gdy główny ekran DeskClock jest widoczny</string>
+    <string name="remote_radio_port">Początkowy port HTTP</string>
+    <string name="remote_radio_port_summary">Ustawiony port: %1$d. Jeśli jest zajęty, DeskClock spróbuje kolejnych kilku.</string>
+    <string name="remote_radio_address">Adres strony sterowania</string>
+    <string name="remote_radio_address_value">%1$s</string>
+    <string name="remote_radio_address_off">Sterowanie z sieci jest wyłączone</string>
+    <string name="remote_radio_address_unavailable">Brak aktualnego adresu Wi-Fi/Ethernet. Połącz sieć i wróć do głównego ekranu.</string>
+    <string name="remote_radio_qr_tap_hint">Dotknij, aby wyświetlić kod QR</string>
+    <string name="remote_radio_qr_title">Zeskanuj, aby sterować radiem</string>
+    <string name="remote_radio_qr_description">Kod QR z adresem strony sterowania radiem</string>
+    <string name="remote_radio_qr_error">Nie udało się wygenerować kodu QR.</string>
+    <string name="remote_radio_security">Bez PIN-u — tylko sieć lokalna</string>
+    <string name="remote_radio_security_summary">Każdy w tej sieci Wi-Fi/Ethernet może sterować radiem i dodawać stacje. Aby zablokować dostęp, wyłącz „Sterowanie radiem z sieci”.</string>
+    <string name="remote_radio_panel_address">Sterowanie z innego urządzenia: %1$s</string>
+    <string name="remote_radio_save_failed">Nie udało się zapisać stacji.</string>
+</resources>

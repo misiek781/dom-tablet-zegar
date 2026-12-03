@@ -1,0 +1,22 @@
+{
+  "format": "DeskClockLayout",
+  "version": 1,
+  "bucket": "20:9",
+  "createdAt": 0,
+  "layout": {
+    "version": 2,
+    "items": [
+      {"id":"weather_icon","x":0.30,"y":0.025,"w":0.40,"h":0.42,"visible":true,"z":0,"horizontalAlign":"center","verticalAlign":"center"},
+      {"id":"clock","x":0.00,"y":0.00,"w":1.00,"h":0.45,"visible":true,"z":1,"horizontalAlign":"center","verticalAlign":"center"},
+      {"id":"date","x":0.00,"y":0.46,"w":0.73,"h":0.065,"visible":true,"z":2,"horizontalAlign":"left","verticalAlign":"center"},
+      {"id":"calendar","x":0.00,"y":0.53,"w":0.73,"h":0.065,"visible":true,"z":3,"horizontalAlign":"left","verticalAlign":"center"},
+      {"id":"warning","x":0.00,"y":0.605,"w":0.73,"h":0.055,"visible":true,"z":4,"horizontalAlign":"center","verticalAlign":"center"},
+      {"id":"min_max","x":0.00,"y":0.68,"w":0.20,"h":0.30,"visible":true,"z":5,"horizontalAlign":"center","verticalAlign":"center"},
+      {"id":"forecast","x":0.20,"y":0.68,"w":0.53,"h":0.225,"visible":true,"z":6,"horizontalAlign":"center","verticalAlign":"center"},
+      {"id":"status","x":0.20,"y":0.91,"w":0.28,"h":0.075,"visible":true,"z":7,"horizontalAlign":"center","verticalAlign":"center"},
+      {"id":"pressure","x":0.48,"y":0.91,"w":0.25,"h":0.075,"visible":true,"z":8,"horizontalAlign":"center","verticalAlign":"center"},
+      {"id":"temperature","x":0.74,"y":0.49,"w":0.26,"h":0.495,"visible":true,"z":9,"horizontalAlign":"center","verticalAlign":"center"},
+      {"id":"radio","x":0.00,"y":0.1625,"w":0.07,"h":0.125,"visible":true,"z":10,"horizontalAlign":"center","verticalAlign":"center"}
+    ]
+  }
+}
