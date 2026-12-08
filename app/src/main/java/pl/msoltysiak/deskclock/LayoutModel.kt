@@ -16,8 +16,9 @@ object LayoutElementId {
     const val PRESSURE = "pressure"
     const val WEATHER_ICON = "weather_icon"
     const val RADIO = "radio"
+    const val NOW_PLAYING = "now_playing"
 
-    val ALL = listOf(CLOCK, DATE, CALENDAR, WARNING, MIN_MAX, FORECAST, TEMPERATURE, STATUS, PRESSURE, WEATHER_ICON, RADIO)
+    val ALL = listOf(CLOCK, DATE, CALENDAR, WARNING, MIN_MAX, FORECAST, TEMPERATURE, STATUS, PRESSURE, WEATHER_ICON, RADIO, NOW_PLAYING)
 }
 
 object HorizontalAlignment {
@@ -127,7 +128,11 @@ class ClockLayout(val items: MutableList<LayoutItem>) {
             // Środek: y=0,225, czyli połowa domyślnego pola zegara (0..0,45).
             // Wymiary dają prawie kwadratowy obszar na typowych ekranach poziomych.
             LayoutItem(LayoutElementId.RADIO,        0.00f, 0.1625f, 0.07f, 0.125f, true, 10,
-                HorizontalAlignment.CENTER, VerticalAlignment.CENTER)
+                HorizontalAlignment.CENTER, VerticalAlignment.CENTER),
+            // „Teraz gra” jest domyślnie ukryty, żeby nie zasłonił istniejących układów;
+            // włącza się go w edytorze.
+            LayoutItem(LayoutElementId.NOW_PLAYING,  0.50f, 0.46f,  0.24f, 0.20f, false, 11,
+                HorizontalAlignment.LEFT, VerticalAlignment.CENTER)
         ))
 
         fun fromJson(json: String?): ClockLayout {

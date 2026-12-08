@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="element_now_playing">Now playing</string>
+    <string name="p_now_playing_access">Access to playing music</string>
+    <string name="now_playing_access_on">Granted. The “Now playing” tile shows music from other apps. DeskClock does not read notification contents and sends nothing over the network.</string>
+    <string name="now_playing_access_off">Not granted – tap to allow. Required so the “Now playing” tile can see what other apps are playing. DeskClock does not read notification contents and sends nothing over the network.</string>
+    <string name="now_playing_access_unsupported">Requires Android 5.0 or newer</string>
+    <string name="now_playing_no_access">Now playing: tap to grant access</string>
+    <string name="now_playing_placeholder_title">Song title</string>
+    <string name="now_playing_placeholder_artist">Artist</string>
+</resources>

@@ -102,6 +102,7 @@
 
     <PreferenceScreen android:key="screen_system" android:title="@string/screen_system" android:summary="@string/screen_system_sum">
         <Preference android:key="user_manual" android:title="@string/p_user_manual" android:summary="@string/p_user_manual_sum" />
+        <Preference android:key="now_playing_access" android:title="@string/p_now_playing_access" android:summary="@string/now_playing_access_off" />
         <CheckBoxPreference android:key="wifi_reconnect_enabled" android:title="@string/p_wifi_reconnect" android:summary="@string/p_wifi_reconnect_sum" android:defaultValue="true" />
         <pl.msoltysiak.deskclock.SeekBarPreference android:key="wifi_reconnect_minutes" android:title="@string/p_wifi_reconnect_minutes" android:defaultValue="3" app:minValue="1" app:maxValue="15" app:unitSuffix=" min" />
         <CheckBoxPreference android:key="autostart" android:title="@string/p_autostart" android:summary="@string/p_autostart_sum" android:defaultValue="true" />

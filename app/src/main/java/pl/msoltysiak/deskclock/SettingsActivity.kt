@@ -61,6 +61,7 @@ class SettingsFragment : PreferenceFragment(), SharedPreferences.OnSharedPrefere
         click("bg_image_pick") { pickImage() }
         click("layout_editor") { startActivity(Intent(activity, LayoutEditorActivity::class.java)) }
         click("user_manual") { activity?.let { AppDocuments.showManual(it) } }
+        click("now_playing_access") { activity?.let { NowPlaying.openAccessSettings(it) } }
         findPreference("remote_radio_address")?.isSelectable = true
         click("remote_radio_address") { showRemoteRadioQr() }
         setupTerytPreferences()
@@ -183,6 +184,14 @@ class SettingsFragment : PreferenceFragment(), SharedPreferences.OnSharedPrefere
 
     private fun updateSummaries() {
         val act = activity ?: return
+        findPreference("now_playing_access")?.let { pref ->
+            pref.isEnabled = NowPlaying.isSupported()
+            pref.summary = getString(when {
+                !NowPlaying.isSupported() -> R.string.now_playing_access_unsupported
+                NowPlaying.hasAccess(act) -> R.string.now_playing_access_on
+                else -> R.string.now_playing_access_off
+            })
+        }
         listOf("date_format", "time_format", "landscape_mode", "global_font", "forecast_days", "loc_mode",
             "fx_intensity", "bright_mode", "bg_mode", "bg_dir", "bg_fit", "icon_set",
             "imgw_province", "imgw_county", "imgw_municipality").forEach { k ->
