@@ -74,6 +74,17 @@
             android:screenOrientation="sensorLandscape"
             android:theme="@style/ClockTheme" />
 
+        <!-- Kafelek „Teraz gra”: dostęp do systemowych sesji multimediów (bez czytania powiadomień). -->
+        <service
+            android:name=".NowPlayingListenerService"
+            android:exported="true"
+            android:label="@string/element_now_playing"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
         <receiver
             android:name=".CalendarSyncReceiver"
             android:exported="false" />

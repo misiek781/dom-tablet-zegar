@@ -174,6 +174,7 @@ class LayoutEditorActivity : Activity() {
         face.calendarFontPercent = prefs.calendarFontPercent
         face.warningFontPercent = prefs.warningFontPercent
         face.showHiddenRadioInEditor = true
+        face.showNowPlayingPlaceholder = true
         face.shiftX = 0f
         face.shiftY = 0f
     }
@@ -435,6 +436,7 @@ class LayoutEditorActivity : Activity() {
         LayoutElementId.STATUS -> R.string.element_status
         LayoutElementId.PRESSURE -> R.string.element_pressure
         LayoutElementId.RADIO -> R.string.element_radio
+        LayoutElementId.NOW_PLAYING -> R.string.element_now_playing
         else -> R.string.element_weather_icon
     })
 
@@ -824,6 +826,7 @@ class LayoutEditorView(context: Context) : ClockFaceView(context) {
         LayoutElementId.STATUS -> R.string.element_status
         LayoutElementId.PRESSURE -> R.string.element_pressure
         LayoutElementId.RADIO -> R.string.element_radio
+        LayoutElementId.NOW_PLAYING -> R.string.element_now_playing
         else -> R.string.element_weather_icon
     })
 }

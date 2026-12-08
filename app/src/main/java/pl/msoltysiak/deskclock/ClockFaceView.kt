@@ -11,6 +11,8 @@ import android.graphics.Path
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Typeface
+import android.text.TextPaint
+import android.text.TextUtils
 import android.os.SystemClock
 import android.view.View
 import kotlin.math.cos
@@ -49,6 +51,11 @@ open class ClockFaceView(context: Context) : View(context) {
     var radioPlaying = false
     /** Edytor pokazuje pozycję radia także wtedy, gdy element jest wyłączony. */
     var showHiddenRadioInEditor = false
+    /** Kafelek „Teraz gra”: dane z systemowej sesji multimediów. */
+    var nowPlaying: NowPlayingInfo? = null
+    var nowPlayingState = NowPlayingState.HIDDEN
+    /** Edytor pokazuje przykładową treść kafelka „Teraz gra”, nawet gdy nic nie gra. */
+    var showNowPlayingPlaceholder = false
     var forecast: List<FcItem> = emptyList()
     var forecastDays = 3
     var shiftX = 0f
@@ -91,6 +98,13 @@ open class ClockFaceView(context: Context) : View(context) {
     }
     private val pIcon = Paint(Paint.ANTI_ALIAS_FLAG)
     private val iconBounds = RectF()
+    private val pNpBg = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val pNpText = TextPaint(Paint.ANTI_ALIAS_FLAG)
+    private val pNpIcon = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val pNpArt = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    private val npPath = Path()
+    /** Obszary dotyku przycisków kafelka „Teraz gra” (współrzędne ekranu). */
+    private val npButtonRects = Array(3) { RectF() }
     private val tmpRect = RectF()
     private val path = Path()
     private var calLast = ""
@@ -147,6 +161,7 @@ open class ClockFaceView(context: Context) : View(context) {
     override fun onDraw(c: Canvas) {
         super.onDraw(c)
         clockRect.setEmpty()
+        npButtonRects.forEach { it.setEmpty() }
         val content = contentRectOnScreen(RectF())
         if (content.width() <= 1f || content.height() <= 1f) return
 
@@ -155,6 +170,7 @@ open class ClockFaceView(context: Context) : View(context) {
                 if (!item.visible && !(showHiddenRadioInEditor && item.id == LayoutElementId.RADIO)) return@forEach
                 if (item.id == LayoutElementId.FORECAST && forecastDays <= 0) return@forEach
                 if (item.id == LayoutElementId.WARNING && warningText.isBlank()) return@forEach
+                if (item.id == LayoutElementId.NOW_PLAYING && !nowPlayingShown()) return@forEach
                 val r = elementRectOnScreen(item.id, RectF()) ?: return@forEach
                 if (r.width() < 2f || r.height() < 2f) return@forEach
                 when (item.id) {
@@ -169,6 +185,7 @@ open class ClockFaceView(context: Context) : View(context) {
                     LayoutElementId.STATUS -> drawStatus(c, r, item)
                     LayoutElementId.PRESSURE -> drawFittedLine(c, pressureText, r, pSmall, dimmed(textColor), item)
                     LayoutElementId.RADIO -> if (RadioIcon.draw(c, r, item, textColor, radioPlaying)) postInvalidateDelayed(80L)
+                    LayoutElementId.NOW_PLAYING -> drawNowPlaying(c, r)
                 }
             }
         if (refreshing) postInvalidateDelayed(40L)
@@ -180,6 +197,7 @@ open class ClockFaceView(context: Context) : View(context) {
         .filter { it.visible }
         .filter { it.id != LayoutElementId.WARNING || warningText.isNotBlank() }
         .filter { it.id != LayoutElementId.FORECAST || forecastDays > 0 }
+        .filter { it.id != LayoutElementId.NOW_PLAYING || nowPlayingShown() }
         .sortedByDescending { it.z }
         .firstOrNull { elementRectOnScreen(it.id, RectF())?.contains(x, y) == true }
         ?.id
@@ -486,6 +504,163 @@ open class ClockFaceView(context: Context) : View(context) {
             pIcon.colorFilter = null
         }
         c.restore()
+    }
+
+    // ---------------------------------------------------------------- Teraz gra
+    private fun nowPlayingShown(): Boolean =
+        showNowPlayingPlaceholder || nowPlayingState != NowPlayingState.HIDDEN
+
+    /** Przycisk kafelka „Teraz gra” pod punktem albo null. */
+    fun nowPlayingActionAt(x: Float, y: Float): NowPlayingAction? = when {
+        npButtonRects[0].contains(x, y) -> NowPlayingAction.PREV
+        npButtonRects[1].contains(x, y) -> NowPlayingAction.PLAY_PAUSE
+        npButtonRects[2].contains(x, y) -> NowPlayingAction.NEXT
+        else -> null
+    }
+
+    private fun drawNowPlaying(c: Canvas, r: RectF) {
+        val placeholder = showNowPlayingPlaceholder &&
+            (nowPlayingState != NowPlayingState.ACTIVE || nowPlaying == null)
+        val pad = min(r.width(), r.height()) * 0.07f
+        val radius = min(r.width(), r.height()) * 0.08f
+        pNpBg.color = 0x66000000
+        c.save()
+        c.clipRect(r)
+        c.drawRoundRect(r, radius, radius, pNpBg)
+        val inner = RectF(r.left + pad, r.top + pad, r.right - pad, r.bottom - pad)
+        if (inner.width() < 4f || inner.height() < 4f) { c.restore(); return }
+
+        if (!placeholder && nowPlayingState == NowPlayingState.NO_ACCESS) {
+            drawNpText(c, context.getString(R.string.now_playing_no_access), inner.left, inner.right,
+                inner.centerY(), inner.height() * 0.30f, textColor, maxLines = 2, maxHeight = inner.height())
+            c.restore()
+            return
+        }
+
+        val info = if (placeholder) NowPlayingInfo(
+            context.getString(R.string.now_playing_placeholder_title),
+            context.getString(R.string.now_playing_placeholder_artist),
+            null, playing = false, canPrev = true, canNext = true
+        ) else nowPlaying ?: run { c.restore(); return }
+
+        val artSize = min(inner.height(), inner.width() * 0.38f)
+        val art = RectF(inner.left, inner.centerY() - artSize / 2f, inner.left + artSize, inner.centerY() + artSize / 2f)
+        drawNpArt(c, art, info)
+
+        val textLeft = art.right + pad
+        val textRight = inner.right
+        if (textRight - textLeft < 8f) { c.restore(); return }
+        val titleH = inner.height() * 0.30f
+        val artistH = inner.height() * 0.22f
+        val buttonsTop = inner.top + titleH + artistH + inner.height() * 0.08f
+        val buttonsH = inner.bottom - buttonsTop
+        drawNpText(c, info.title.ifBlank { "—" }, textLeft, textRight, inner.top + titleH / 2f, titleH * 0.80f, textColor)
+        if (info.artist.isNotBlank()) {
+            drawNpText(c, info.artist, textLeft, textRight, inner.top + titleH + artistH / 2f, artistH * 0.80f, dimmed(textColor))
+        }
+
+        val cellW = (textRight - textLeft) / 3f
+        val iconSize = min(cellW, buttonsH) * 0.55f
+        for (i in 0..2) {
+            val cell = RectF(textLeft + cellW * i, buttonsTop, textLeft + cellW * (i + 1), inner.bottom)
+            val enabled = when (i) { 0 -> info.canPrev; 2 -> info.canNext; else -> true }
+            pNpIcon.color = if (enabled) textColor else (textColor and 0x00FFFFFF) or 0x55000000
+            pNpIcon.style = Paint.Style.FILL
+            drawNpButton(c, i, info.playing, cell.centerX(), cell.centerY(), iconSize)
+            if (enabled && !placeholder) npButtonRects[i].set(cell)
+        }
+        c.restore()
+    }
+
+    private fun drawNpText(
+        c: Canvas, text: String, left: Float, right: Float, centerY: Float, size: Float, color: Int,
+        maxLines: Int = 1, maxHeight: Float = size
+    ) {
+        val width = right - left
+        if (width <= 1f || size <= 1f) return
+        pNpText.typeface = baseTypeface
+        pNpText.color = color
+        pNpText.textSize = size
+        if (maxLines > 1 && pNpText.measureText(text) > width) {
+            // Dwa wiersze: komunikat o braku dostępu ma być czytelny także w wąskim kafelku.
+            pNpText.textSize = min(size, maxHeight * 0.38f)
+            val words = text.split(' ')
+            var first = ""
+            var index = 0
+            while (index < words.size) {
+                val candidate = if (first.isEmpty()) words[index] else "$first ${words[index]}"
+                if (pNpText.measureText(candidate) > width && first.isNotEmpty()) break
+                first = candidate
+                index++
+            }
+            val second = words.drop(index).joinToString(" ")
+            val lineH = pNpText.fontSpacing
+            drawNpLine(c, first, left, width, centerY - lineH / 2f)
+            if (second.isNotEmpty()) drawNpLine(c, second, left, width, centerY + lineH / 2f)
+            return
+        }
+        drawNpLine(c, text, left, width, centerY)
+    }
+
+    private fun drawNpLine(c: Canvas, text: String, left: Float, width: Float, centerY: Float) {
+        val shown = TextUtils.ellipsize(text, pNpText, width, TextUtils.TruncateAt.END).toString()
+        val fm = pNpText.fontMetrics
+        c.drawText(shown, left, centerY - (fm.ascent + fm.descent) / 2f, pNpText)
+    }
+
+    private fun drawNpArt(c: Canvas, art: RectF, info: NowPlayingInfo) {
+        val bitmap = info.art
+        if (bitmap != null && !bitmap.isRecycled && bitmap.width > 0 && bitmap.height > 0) {
+            val scale = min(art.width() / bitmap.width, art.height() / bitmap.height)
+            val w = bitmap.width * scale
+            val h = bitmap.height * scale
+            val dst = RectF(art.centerX() - w / 2f, art.centerY() - h / 2f, art.centerX() + w / 2f, art.centerY() + h / 2f)
+            c.drawBitmap(bitmap, null, dst, pNpArt)
+            return
+        }
+        // Brak okładki: przygaszona ikona nuty.
+        pNpBg.color = 0x33FFFFFF
+        c.drawRect(art, pNpBg)
+        pNpIcon.color = dimmed(textColor)
+        pNpIcon.style = Paint.Style.FILL
+        val s = art.width()
+        val headR = s * 0.12f
+        val stemX = art.left + s * 0.58f
+        c.drawCircle(stemX - headR, art.top + s * 0.70f, headR, pNpIcon)
+        c.drawRect(stemX - s * 0.035f, art.top + s * 0.22f, stemX + s * 0.01f, art.top + s * 0.70f, pNpIcon)
+        npPath.reset()
+        npPath.moveTo(stemX, art.top + s * 0.22f)
+        npPath.lineTo(stemX + s * 0.20f, art.top + s * 0.32f)
+        npPath.lineTo(stemX + s * 0.20f, art.top + s * 0.40f)
+        npPath.lineTo(stemX, art.top + s * 0.31f)
+        npPath.close()
+        c.drawPath(npPath, pNpIcon)
+    }
+
+    /** 0 = poprzedni, 1 = odtwórz/pauza, 2 = następny. */
+    private fun drawNpButton(c: Canvas, index: Int, playing: Boolean, cx: Float, cy: Float, size: Float) {
+        val h = size / 2f
+        val bar = size * 0.14f
+        npPath.reset()
+        when (index) {
+            0 -> {
+                c.drawRect(cx - h, cy - h, cx - h + bar, cy + h, pNpIcon)
+                npPath.moveTo(cx + h, cy - h); npPath.lineTo(cx - h + bar, cy); npPath.lineTo(cx + h, cy + h); npPath.close()
+                c.drawPath(npPath, pNpIcon)
+            }
+            1 -> if (playing) {
+                c.drawRect(cx - h * 0.8f, cy - h, cx - h * 0.8f + size * 0.28f, cy + h, pNpIcon)
+                c.drawRect(cx + h * 0.8f - size * 0.28f, cy - h, cx + h * 0.8f, cy + h, pNpIcon)
+            } else {
+                npPath.moveTo(cx - h * 0.8f, cy - h); npPath.lineTo(cx + h, cy); npPath.lineTo(cx - h * 0.8f, cy + h); npPath.close()
+                c.drawPath(npPath, pNpIcon)
+            }
+            else -> {
+                c.drawRect(cx + h - bar, cy - h, cx + h, cy + h, pNpIcon)
+                npPath.moveTo(cx - h, cy - h); npPath.lineTo(cx + h - bar, cy); npPath.lineTo(cx - h, cy + h); npPath.close()
+                c.drawPath(npPath, pNpIcon)
+            }
+        }
     }
 
     private fun drawFittedLine(c: Canvas, text: String, r: RectF, p: Paint, color: Int, item: LayoutItem) {

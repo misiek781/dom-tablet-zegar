@@ -193,9 +193,11 @@ class MainActivity : Activity() {
         frontFx.setRunning(true)
         handler.removeCallbacks(tick)
         handler.post(tick)
+        startNowPlaying()
     }
 
     override fun onPause() {
+        NowPlaying.stop()
         handler.removeCallbacks(tick)
         unregisterCalendarObserver()
         brightness.stop()
@@ -308,6 +310,7 @@ class MainActivity : Activity() {
                     LayoutElementId.WARNING -> currentWarning?.let { showWarningDetails(it) }
                     LayoutElementId.RADIO -> radio.openPanel()
                     LayoutElementId.CLOCK -> restartRefreshCycle()
+                    LayoutElementId.NOW_PLAYING -> onNowPlayingTap(e.x, e.y)
                 }
                 hideSystemUi()
                 return true
@@ -324,6 +327,31 @@ class MainActivity : Activity() {
             }
         })
         root.setOnTouchListener { _, ev -> gd.onTouchEvent(ev); true }
+    }
+
+    // ================================================================ Teraz gra
+    /** Lokalny odczyt sesji multimediów; tylko gdy kafelek jest włączony w układzie. */
+    private fun startNowPlaying() {
+        if (face.layout.item(LayoutElementId.NOW_PLAYING)?.visible != true) {
+            NowPlaying.stop()
+            face.nowPlayingState = NowPlayingState.HIDDEN
+            face.nowPlaying = null
+            return
+        }
+        NowPlaying.start(this) { state, info ->
+            if (isFinishing) return@start
+            face.nowPlayingState = state
+            face.nowPlaying = info
+            face.invalidate()
+        }
+    }
+
+    private fun onNowPlayingTap(x: Float, y: Float) {
+        if (face.nowPlayingState == NowPlayingState.NO_ACCESS) {
+            NowPlaying.openAccessSettings(this)
+            return
+        }
+        face.nowPlayingActionAt(x, y)?.let { NowPlaying.perform(it) }
     }
 
     /**

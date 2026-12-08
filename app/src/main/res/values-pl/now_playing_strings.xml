@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="element_now_playing">Teraz gra</string>
+    <string name="p_now_playing_access">Dostęp do odtwarzanej muzyki</string>
+    <string name="now_playing_access_on">Nadany. Kafelek „Teraz gra” pokazuje muzykę z innych aplikacji. DeskClock nie czyta treści powiadomień i nic nie wysyła do sieci.</string>
+    <string name="now_playing_access_off">Brak – dotknij, aby nadać. Potrzebne, by kafelek „Teraz gra” widział, co odtwarzają inne aplikacje. DeskClock nie czyta treści powiadomień i nic nie wysyła do sieci.</string>
+    <string name="now_playing_access_unsupported">Wymaga Androida 5.0 lub nowszego</string>
+    <string name="now_playing_no_access">Teraz gra: dotknij, aby nadać dostęp</string>
+    <string name="now_playing_placeholder_title">Tytuł utworu</string>
+    <string name="now_playing_placeholder_artist">Wykonawca</string>
+</resources>

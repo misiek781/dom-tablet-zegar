@@ -64,6 +64,18 @@ Strona WWW pozwala:
 
 Aplikacja i strona WWW korzystają z jednej wspólnej kolejności stacji.
 
+## Teraz gra
+
+Kafelek **Teraz gra** pokazuje muzykę odtwarzaną przez inne aplikacje, np. Spotify, Apple Music czy aplikacje radiowe: okładkę, tytuł, wykonawcę oraz przyciski **poprzedni**, **odtwórz/pauza** i **następny**.
+
+- Kafelek jest domyślnie wyłączony. Włącz go w edytorze układu (pole **Teraz gra** na liście elementów), a następnie ustaw jego położenie i rozmiar.
+- Android wymaga zgody na dostęp do powiadomień, aby aplikacja widziała systemowe sesje multimediów. Nadaj ją w **Ustawienia → System → Dostęp do odtwarzanej muzyki** albo dotykając kafelka z komunikatem o braku dostępu. DeskClock nie czyta treści powiadomień i nie łączy się z siecią na potrzeby tej funkcji.
+- Gdy żadna aplikacja nie odtwarza muzyki ani nie ma wstrzymanego utworu, kafelek się chowa.
+- Okładka pojawia się, jeśli aplikacja ją udostępnia. W przeciwnym razie widać ikonę nuty.
+- Przyciski, których aplikacja nie obsługuje, są przygaszone.
+- Wbudowane radio internetowe DeskClock nie pojawia się w tym kafelku; ma własną ikonę radia.
+- Funkcja wymaga Androida 5.0 lub nowszego.
+
 ## Pogoda, efekty i jasność
 
 Pogoda jest pobierana z Open‑Meteo co 15 minut, zgodnie z lokalizacją i modelem wybranym w Ustawieniach. Godzina obok ikony odświeżania na ekranie głównym oznacza czas ostatniego udanego pobrania pogody. Ostrzeżenia IMGW korzystają z ustawionej lokalizacji TERYT i źródła danych IMGW‑PIB.
