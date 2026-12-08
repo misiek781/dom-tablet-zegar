@@ -5,11 +5,14 @@ import android.app.AlertDialog
 import android.view.ViewGroup
 import android.widget.ScrollView
 import android.widget.TextView
+import java.nio.charset.Charset
 import java.util.concurrent.atomic.AtomicBoolean
 
-/** Instrukcja i „Co nowego” są publikowane obok kanału OTA w publicznym repo. */
-object RemoteDocuments {
-    private const val RELEASE_BASE = "https://raw.githubusercontent.com/panZaba/DeskClock-releases/main"
+/**
+ * Instrukcja i „Co nowego” wbudowane w APK (assets: MANUAL_PL.md, WHATS_NEW_PL.md,
+ * kopiowane podczas budowania z katalogu docs/). Aplikacja nie pobiera ich z sieci.
+ */
+object AppDocuments {
     private const val KEY_VERSION_SEEN = "documents_version_seen"
     private const val KEY_MANUAL_SHOWN = "manual_first_run_shown"
     private const val KEY_CHANGELOG_VERSION = "whats_new_version_shown"
@@ -57,15 +60,15 @@ object RemoteDocuments {
     private fun fetch(activity: Activity, document: Document, done: (String, String) -> Unit) {
         val app = activity.applicationContext
         Thread {
-            val channel = UpdateManager.channel(app)
-            val url = "$RELEASE_BASE/$channel/${document.fileName}"
-            val remote = try {
-                UpdateNetwork.getDocumentText(app, url).takeIf { it.isNotBlank() }
+            val bundled = try {
+                app.assets.open(document.fileName).use { input ->
+                    input.readBytes().toString(Charset.forName("UTF-8"))
+                }.takeIf { it.isNotBlank() }
             } catch (e: Exception) {
                 Diag.log("Dokument ${document.fileName}: ${e.message}")
                 null
             }
-            val source = remote ?: activity.getString(document.fallback)
+            val source = bundled ?: activity.getString(document.fallback)
             val selected = if (document == Document.CHANGELOG) currentVersionSection(source) else source
             val title = if (document == Document.MANUAL) activity.getString(R.string.manual_title)
                 else activity.getString(R.string.whats_new_title, BuildConfig.VERSION_NAME)

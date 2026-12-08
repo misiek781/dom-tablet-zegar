@@ -100,13 +100,6 @@
         <Preference android:key="remote_radio_security" android:title="@string/remote_radio_security" android:summary="@string/remote_radio_security_summary" android:selectable="false" />
     </PreferenceScreen>
 
-    <PreferenceScreen android:key="screen_updates" android:title="@string/screen_updates" android:summary="@string/screen_updates_sum">
-        <ListPreference android:key="update_channel" android:title="@string/p_update_channel" android:entries="@array/update_channel_entries" android:entryValues="@array/update_channel_values" android:defaultValue="stable" android:summary="%s" />
-        <Preference android:key="update_status" android:title="@string/p_update_status" android:selectable="false" />
-        <Preference android:key="check_updates" android:title="@string/p_check_updates" android:summary="@string/p_check_updates_sum" />
-        <Preference android:key="install_update" android:title="@string/p_install_update" android:summary="@string/p_install_update_none" android:enabled="false" />
-    </PreferenceScreen>
-
     <PreferenceScreen android:key="screen_system" android:title="@string/screen_system" android:summary="@string/screen_system_sum">
         <Preference android:key="user_manual" android:title="@string/p_user_manual" android:summary="@string/p_user_manual_sum" />
         <CheckBoxPreference android:key="wifi_reconnect_enabled" android:title="@string/p_wifi_reconnect" android:summary="@string/p_wifi_reconnect_sum" android:defaultValue="true" />
