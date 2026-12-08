@@ -5,7 +5,6 @@ package pl.msoltysiak.deskclock
 import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
-import android.app.ProgressDialog
 import android.content.ComponentName
 import android.content.Intent
 import android.content.SharedPreferences
@@ -32,20 +31,10 @@ import java.util.Date
 import java.util.Locale
 
 class SettingsActivity : Activity() {
-    companion object {
-        const val EXTRA_OPEN_SCREEN = "open_screen"
-        const val SCREEN_UPDATES = "screen_updates"
-    }
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) {
-            val fragment = SettingsFragment().apply {
-                arguments = Bundle().apply {
-                    putString(EXTRA_OPEN_SCREEN, intent.getStringExtra(EXTRA_OPEN_SCREEN))
-                }
-            }
-            fragmentManager.beginTransaction().replace(android.R.id.content, fragment).commit()
+            fragmentManager.beginTransaction().replace(android.R.id.content, SettingsFragment()).commit()
         }
     }
 }
@@ -62,8 +51,7 @@ class SettingsFragment : PreferenceFragment(), SharedPreferences.OnSharedPrefere
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val updatesOnly = arguments?.getString(SettingsActivity.EXTRA_OPEN_SCREEN) == SettingsActivity.SCREEN_UPDATES
-        addPreferencesFromResource(if (updatesOnly) R.xml.preferences_updates else R.xml.preferences)
+        addPreferencesFromResource(R.xml.preferences)
         prefs = Prefs(activity)
 
         click("city_search") { showCitySearch() }
@@ -72,9 +60,7 @@ class SettingsFragment : PreferenceFragment(), SharedPreferences.OnSharedPrefere
         click("cal_select") { showCalendarChooser() }
         click("bg_image_pick") { pickImage() }
         click("layout_editor") { startActivity(Intent(activity, LayoutEditorActivity::class.java)) }
-        click("check_updates") { checkUpdatesManually() }
-        click("install_update") { showCachedUpdate() }
-        click("user_manual") { activity?.let { RemoteDocuments.showManual(it) } }
+        click("user_manual") { activity?.let { AppDocuments.showManual(it) } }
         findPreference("remote_radio_address")?.isSelectable = true
         click("remote_radio_address") { showRemoteRadioQr() }
         setupTerytPreferences()
@@ -108,9 +94,6 @@ class SettingsFragment : PreferenceFragment(), SharedPreferences.OnSharedPrefere
             "loc_mode" -> if (prefs.locMode == "auto") askLocationPermission()
             "show_wifi" -> if (prefs.showWifi) askLocationPermission()
             "cal_enabled" -> if (prefs.calEnabled) askCalendarPermission()
-            "update_channel" -> activity?.let {
-                UpdateManager.clearCached(it)
-            }
             "remote_radio_port" -> prefs.rememberRemoteRadioPort(null)
             "imgw_province" -> {
                 prefs.sp.edit().remove("imgw_county").remove("imgw_municipality").remove("warning_cache").apply()
@@ -201,7 +184,7 @@ class SettingsFragment : PreferenceFragment(), SharedPreferences.OnSharedPrefere
     private fun updateSummaries() {
         val act = activity ?: return
         listOf("date_format", "time_format", "landscape_mode", "global_font", "forecast_days", "loc_mode",
-            "fx_intensity", "bright_mode", "bg_mode", "bg_dir", "bg_fit", "icon_set", "update_channel",
+            "fx_intensity", "bright_mode", "bg_mode", "bg_dir", "bg_fit", "icon_set",
             "imgw_province", "imgw_county", "imgw_municipality").forEach { k ->
             (findPreference(k) as? ListPreference)?.let { it.summary = it.entry ?: "" }
         }
@@ -287,7 +270,6 @@ class SettingsFragment : PreferenceFragment(), SharedPreferences.OnSharedPrefere
                 }
             }.start()
         }
-        updateUpdateSummary()
     }
 
     private fun currentRemoteRadioUrl(): String? {
@@ -332,115 +314,6 @@ class SettingsFragment : PreferenceFragment(), SharedPreferences.OnSharedPrefere
             .setView(box)
             .setPositiveButton(R.string.close, null)
             .show()
-    }
-
-    // ---------------------------------------------------------------- aktualizacje OTA
-    private fun updateUpdateSummary() {
-        val act = activity ?: return
-        val status = findPreference("update_status")
-        val install = findPreference("install_update")
-        val available = UpdateManager.cachedUpdate(act)
-        val lastCheck = UpdateManager.lastCheck(act)
-        val lastError = UpdateManager.lastError(act)
-        status?.summary = when {
-            available != null -> getString(R.string.update_available_summary, available.versionName, available.versionCode)
-            lastError.isNotBlank() -> getString(R.string.update_status_error, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE, lastError)
-            lastCheck > 0L -> {
-                val text = SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.getDefault()).format(Date(lastCheck))
-                getString(R.string.update_status_checked, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE, text)
-            }
-            else -> getString(R.string.update_status_never, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE)
-        }
-        install?.isEnabled = available != null
-        install?.summary = if (available == null) {
-            getString(R.string.p_install_update_none)
-        } else {
-            getString(R.string.update_available_summary, available.versionName, available.versionCode)
-        }
-    }
-
-    private fun checkUpdatesManually() {
-        val act = activity ?: return
-        val pref = findPreference("check_updates")
-        pref?.isEnabled = false
-        pref?.summary = getString(R.string.update_checking)
-        UpdateManager.check(act) { result ->
-            if (!isAdded) return@check
-            pref?.isEnabled = true
-            pref?.summary = getString(R.string.p_check_updates_sum)
-            updateUpdateSummary()
-            when (result) {
-                is UpdateCheckResult.Available -> showUpdateDialog(result.info)
-                UpdateCheckResult.UpToDate -> Toast.makeText(act, R.string.update_up_to_date, Toast.LENGTH_LONG).show()
-                is UpdateCheckResult.Error -> Toast.makeText(act, getString(R.string.update_check_failed, result.message), Toast.LENGTH_LONG).show()
-                UpdateCheckResult.Skipped -> Unit
-            }
-        }
-    }
-
-    private fun showCachedUpdate() {
-        val act = activity ?: return
-        val info = UpdateManager.cachedUpdate(act) ?: run {
-            Toast.makeText(act, R.string.p_install_update_none, Toast.LENGTH_SHORT).show()
-            updateUpdateSummary()
-            return
-        }
-        showUpdateDialog(info)
-    }
-
-    private fun showUpdateDialog(info: UpdateInfo) {
-        val act = activity ?: return
-        val notes = info.changelog.ifBlank { "—" }
-        val message = getString(R.string.update_download_confirm, info.versionName) + "\n\n" +
-            getString(R.string.update_changelog, notes)
-        AlertDialog.Builder(act)
-            .setTitle(R.string.p_install_update)
-            .setMessage(message)
-            .setPositiveButton(R.string.update_download_install) { _, _ -> prepareInstall(info) }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
-    }
-
-    private fun prepareInstall(info: UpdateInfo) {
-        val act = activity ?: return
-        if (!UpdateManager.installationAllowed(act)) {
-            AlertDialog.Builder(act)
-                .setTitle(R.string.update_install_permission_title)
-                .setMessage(if (Build.VERSION.SDK_INT >= 26) R.string.update_install_permission_o else R.string.update_install_permission_legacy)
-                .setPositiveButton(R.string.update_open_settings) { _, _ -> UpdateManager.openInstallationSettings(act) }
-                .setNegativeButton(android.R.string.cancel, null)
-                .show()
-            return
-        }
-        val progress = ProgressDialog(act).apply {
-            setTitle(R.string.p_install_update)
-            setMessage(getString(R.string.update_downloading))
-            setProgressStyle(ProgressDialog.STYLE_HORIZONTAL)
-            max = 100
-            isIndeterminate = true
-            setCancelable(false)
-            show()
-        }
-        UpdateManager.downloadAndInstall(
-            act,
-            info,
-            onProgress = { percent ->
-                if (percent >= 0) {
-                    progress.isIndeterminate = false
-                    progress.progress = percent
-                    progress.setMessage(getString(R.string.update_progress, percent))
-                }
-                if (percent >= 100 && progress.isShowing) progress.dismiss()
-            },
-            onError = { message ->
-                if (progress.isShowing) progress.dismiss()
-                AlertDialog.Builder(act)
-                    .setTitle(R.string.p_install_update)
-                    .setMessage(getString(R.string.update_download_failed, message))
-                    .setPositiveButton(android.R.string.ok, null)
-                    .show()
-            }
-        )
     }
 
     private fun hasLightSensor(): Boolean {

@@ -33,8 +33,6 @@
     <string name="screen_brightness_sum">Czujnik światła, harmonogram i przyciemnienie</string>
     <string name="screen_calendar">Kalendarz</string>
     <string name="screen_calendar_sum">Kalendarze Google zsynchronizowane z urządzeniem</string>
-    <string name="screen_updates">Aktualizacje</string>
-    <string name="screen_updates_sum">Kanał stabilny/beta, sprawdzanie, pobieranie i instalacja</string>
     <string name="screen_system">System</string>
     <string name="screen_system_sum">Wi-Fi, autostart, restart, diagnostyka i informacje</string>
 
@@ -187,30 +185,6 @@
     <string name="layout_align_bottom">Wyrównaj do dołu</string>
     <string name="layout_reset_title">Przywrócić domyślny układ?</string>
     <string name="layout_reset_message">Bieżące zmiany w edytorze zostaną zastąpione układem domyślnym.</string>
-    <string name="p_update_channel">Kanał aktualizacji</string>
-    <string name="p_update_status">Stan aktualizacji</string>
-    <string name="p_check_updates">Sprawdź aktualizacje</string>
-    <string name="p_check_updates_sum">Łączy się z publicznym repozytorium wydań DeskClock</string>
-    <string name="p_install_update">Pobierz i zainstaluj aktualizację</string>
-    <string name="p_install_update_none">Nie znaleziono nowszej wersji</string>
-    <string name="update_status_never">Zainstalowana: %1$s (%2$d). Jeszcze nie sprawdzano.</string>
-    <string name="update_status_checked">Zainstalowana: %1$s (%2$d). Ostatnie sprawdzenie: %3$s.</string>
-    <string name="update_status_error">Zainstalowana: %1$s (%2$d). Ostatni błąd: %3$s</string>
-    <string name="update_available_summary">Dostępna wersja %1$s (%2$d)</string>
-    <string name="update_checking">Sprawdzanie aktualizacji…</string>
-    <string name="update_up_to_date">Masz najnowszą wersję dla tego kanału.</string>
-    <string name="update_check_failed">Nie udało się sprawdzić aktualizacji: %1$s</string>
-    <string name="update_changelog">Zmiany:\n%1$s</string>
-    <string name="update_download_confirm">Pobrać wersję %1$s i otworzyć systemowy instalator?</string>
-    <string name="update_download_install">Pobierz i zainstaluj</string>
-    <string name="update_downloading">Pobieranie i weryfikacja APK…</string>
-    <string name="update_progress">Pobrano: %1$d%%</string>
-    <string name="update_install_permission_title">Najpierw zezwól na instalację</string>
-    <string name="update_install_permission_o">Android musi zezwolić aplikacji DeskClock na instalowanie nieznanych aplikacji. Otwórz właściwy ekran ustawień, włącz zgodę, wróć tutaj i ponownie wybierz „Pobierz i zainstaluj”.</string>
-    <string name="update_install_permission_legacy">Włącz „Nieznane źródła” w ustawieniach zabezpieczeń Androida, wróć tutaj i ponownie wybierz „Pobierz i zainstaluj”.</string>
-    <string name="update_open_settings">Otwórz ustawienia</string>
-    <string name="update_download_failed">Nie udało się pobrać lub zweryfikować aktualizacji: %1$s</string>
-    <string name="update_badge">AKTUALIZACJA</string>
     <string name="element_clock">Zegar</string>
     <string name="element_date">Data</string>
     <string name="element_calendar">Linia kalendarza</string>
@@ -267,10 +241,10 @@
     <string name="layout_import_wrong_bucket_title">Niezgodne proporcje ekranu</string>
     <string name="layout_import_wrong_bucket">Ten plik jest przeznaczony dla ekranów %1$s, a to urządzenie należy do grupy %2$s.</string>
     <string name="p_user_manual">Instrukcja obsługi</string>
-    <string name="p_user_manual_sum">Otwórz aktualną instrukcję z publicznego repozytorium wydań</string>
+    <string name="p_user_manual_sum">Otwórz instrukcję wbudowaną w aplikację</string>
     <string name="manual_title">Witaj w DeskClock</string>
     <string name="whats_new_title">Co nowego w DeskClock %1$s</string>
     <string name="document_understood">Rozumiem</string>
-    <string name="manual_fallback">DeskClock wyświetla zegar, pogodę, kalendarz, ostrzeżenia i radio internetowe. Przytrzymaj zegar, aby otworzyć Ustawienia. Przytrzymaj dowolne inne widoczne pole, aby otworzyć edytor układu z zaznaczonym tym polem. W edytorze przesuń lub zmień rozmiar pól, a następnie wybierz Zapisz. Dotknij ikony radia, aby otworzyć sterowanie. Pełna aktualna instrukcja jest normalnie pobierana z publicznego repozytorium wydań DeskClock.</string>
+    <string name="manual_fallback">DeskClock wyświetla zegar, pogodę, kalendarz, ostrzeżenia i radio internetowe. Przytrzymaj zegar, aby otworzyć Ustawienia. Przytrzymaj dowolne inne widoczne pole, aby otworzyć edytor układu z zaznaczonym tym polem. W edytorze przesuń lub zmień rozmiar pól, a następnie wybierz Zapisz. Dotknij ikony radia, aby otworzyć sterowanie.</string>
     <string name="whats_new_fallback">Ta wersja dodaje przewijanie panelu radia i zmianę kolejności stacji, wybór streamów, bezpośrednie otwieranie edytora, automatyczne kopie układu, import i eksport layoutu, nowe częstotliwości OTA, pomoc z repo oraz osobne ustawienia błysków burzy w dzień i w nocy.</string>
 </resources>

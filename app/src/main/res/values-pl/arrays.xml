@@ -29,8 +29,6 @@
     <string-array name="intensity_values" translatable="false"><item>low</item><item>medium</item><item>high</item></string-array>
     <string-array name="bright_mode_entries"><item>Auto (czujnik światła)</item><item>Harmonogram</item><item>Stała</item></string-array>
     <string-array name="bright_mode_values" translatable="false"><item>auto</item><item>schedule</item><item>fixed</item></string-array>
-    <string-array name="update_channel_entries"><item>Stabilny (tablet i inni użytkownicy)</item><item>Beta (urządzenie testowe Pixel)</item></string-array>
-    <string-array name="update_channel_values" translatable="false"><item>stable</item><item>beta</item></string-array>
     <string-array name="cal_sync_entries"><item>Wyłączona</item><item>Co 5 minut</item><item>Co 15 minut</item><item>Co 60 minut</item></string-array>
     <string-array name="cal_sync_values" translatable="false"><item>0</item><item>5</item><item>15</item><item>60</item></string-array>
 </resources>

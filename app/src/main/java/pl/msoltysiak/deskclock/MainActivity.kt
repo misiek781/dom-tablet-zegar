@@ -106,7 +106,6 @@ class MainActivity : Activity() {
         private const val REFRESH_CYCLE_MS = 300_000L
         private const val WEATHER_OFFSET_MS = 10_000L
         private const val CALENDAR_OFFSET_MS = 90_000L
-        private const val UPDATE_OFFSET_MS = 270_000L
         private const val WEATHER_INTERVAL_MS = 15L * 60L * 1000L
 
         /** Ustaw false, aby jutrzejszy komunikat kończył się na „Jutro …; 80%”. */
@@ -146,7 +145,7 @@ class MainActivity : Activity() {
         warnings = WeatherWarningCache.fromJson(prefs.warningJson)
         weather?.let { Status.lastFetch = it.fetchedAt; Status.lastTransport = it.transport }
         Diag.log("Start aplikacji ${BuildConfig.VERSION_NAME} (Android ${Build.VERSION.RELEASE}, API ${Build.VERSION.SDK_INT})")
-        handler.postDelayed({ if (!isFinishing) RemoteDocuments.maybeShowStartup(this) }, 700L)
+        handler.postDelayed({ if (!isFinishing) AppDocuments.maybeShowStartup(this) }, 700L)
         restartRefreshCycle()
     }
 
@@ -168,6 +167,16 @@ class MainActivity : Activity() {
         if (!sp.contains("city_country_code")) {
             val inPoland = prefs.cityLat in 49.0..54.9 && prefs.cityLon in 14.0..24.3
             sp.edit().putString("city_country_code", if (inPoland) "PL" else "").apply()
+        }
+        if (!sp.getBoolean("migr_no_ota", false)) {
+            // Fork bez aktualizacji OTA: usuń pozostałości po kanale aktualizacji.
+            sp.edit()
+                .remove("update_channel")
+                .remove("ota_last_check")
+                .remove("ota_last_error")
+                .remove("ota_cached_update")
+                .putBoolean("migr_no_ota", true)
+                .apply()
         }
     }
 
@@ -295,16 +304,10 @@ class MainActivity : Activity() {
             override fun onDown(e: MotionEvent): Boolean = true
 
             override fun onSingleTapUp(e: MotionEvent): Boolean {
-                if (face.isUpdateBadgeAt(e.x, e.y)) {
-                    startActivity(Intent(this@MainActivity, SettingsActivity::class.java).apply {
-                        putExtra(SettingsActivity.EXTRA_OPEN_SCREEN, SettingsActivity.SCREEN_UPDATES)
-                    })
-                } else {
-                    when (face.topmostElementAt(e.x, e.y)) {
-                        LayoutElementId.WARNING -> currentWarning?.let { showWarningDetails(it) }
-                        LayoutElementId.RADIO -> radio.openPanel()
-                        LayoutElementId.CLOCK -> restartRefreshCycle()
-                    }
+                when (face.topmostElementAt(e.x, e.y)) {
+                    LayoutElementId.WARNING -> currentWarning?.let { showWarningDetails(it) }
+                    LayoutElementId.RADIO -> radio.openPanel()
+                    LayoutElementId.CLOCK -> restartRefreshCycle()
                 }
                 hideSystemUi()
                 return true
@@ -343,21 +346,6 @@ class MainActivity : Activity() {
         if (!isFinishing) refreshCalendar()
     }
 
-    private val updateCycleTask = Runnable {
-        if (isFinishing) return@Runnable
-        val channel = UpdateManager.channel(applicationContext)
-        if (channel == UpdateManager.CHANNEL_BETA || refreshCycleNumber == 3) {
-            UpdateManager.check(applicationContext) { result ->
-                when (result) {
-                    is UpdateCheckResult.Available -> Diag.log("OTA $channel: dostępna wersja ${result.info.versionName}")
-                    is UpdateCheckResult.Error -> Diag.log("OTA $channel: ${result.message}")
-                    UpdateCheckResult.UpToDate -> Diag.log("OTA $channel: brak nowszej wersji")
-                    UpdateCheckResult.Skipped -> Unit
-                }
-            }
-        }
-    }
-
     private val nextRefreshCycleTask = Runnable {
         if (isFinishing) return@Runnable
         refreshCycleNumber = if (refreshCycleNumber >= 3) 1 else refreshCycleNumber + 1
@@ -369,14 +357,12 @@ class MainActivity : Activity() {
     private fun scheduleRefreshCycle(startAt: Long) {
         if (refreshCycleNumber == 1) handler.postAtTime(weatherCycleTask, startAt + WEATHER_OFFSET_MS)
         handler.postAtTime(calendarCycleTask, startAt + CALENDAR_OFFSET_MS)
-        handler.postAtTime(updateCycleTask, startAt + UPDATE_OFFSET_MS)
         handler.postAtTime(nextRefreshCycleTask, startAt + REFRESH_CYCLE_MS)
     }
 
     private fun removeRefreshCycleCallbacks() {
         handler.removeCallbacks(weatherCycleTask)
         handler.removeCallbacks(calendarCycleTask)
-        handler.removeCallbacks(updateCycleTask)
         handler.removeCallbacks(nextRefreshCycleTask)
     }
 

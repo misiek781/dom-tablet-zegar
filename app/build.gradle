@@ -68,6 +68,37 @@ android {
     }
 }
 
+// Instrukcja i „Co nowego” są wbudowane w APK. Do assets trafiają wyłącznie
+// te dwa pliki z docs/, a nie cały katalog.
+abstract class CopyDocsAssetsTask extends DefaultTask {
+    @InputFiles
+    @PathSensitive(PathSensitivity.NAME_ONLY)
+    abstract ConfigurableFileCollection getDocs()
+
+    @OutputDirectory
+    abstract DirectoryProperty getOutputDir()
+
+    @TaskAction
+    void copyDocs() {
+        def out = outputDir.get().asFile
+        out.deleteDir()
+        out.mkdirs()
+        docs.files.each { File doc ->
+            if (!doc.isFile()) throw new GradleException("Brak pliku dokumentacji: ${doc}")
+            new File(out, doc.name).bytes = doc.bytes
+        }
+    }
+}
+
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        def copyDocs = tasks.register("copy${variant.name.capitalize()}DocsAssets", CopyDocsAssetsTask) {
+            docs.from(rootProject.file("docs/MANUAL_PL.md"), rootProject.file("docs/WHATS_NEW_PL.md"))
+        }
+        variant.sources.assets.addGeneratedSourceDirectory(copyDocs, { it.outputDir })
+    }
+}
+
 tasks.configureEach { task ->
     if (task.name == "validateSigningRelease" && !hasReleaseSigning) {
         task.doFirst {

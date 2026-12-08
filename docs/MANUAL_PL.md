@@ -1,6 +1,6 @@
 # DeskClock — instrukcja obsługi
 
-Instrukcja dotyczy bieżącej wersji aplikacji publikowanej w repozytorium `panZaba/DeskClock-releases`.
+Instrukcja dotyczy bieżącej wersji aplikacji i jest wbudowana w APK.
 
 ## Ekran główny
 
@@ -11,15 +11,13 @@ DeskClock pracuje w orientacji poziomej i wyświetla konfigurowalne pola: zegar,
 - Długie przytrzymanie dowolnego innego widocznego pola otwiera edytor układu i od razu zaznacza to pole.
 - Krótkie dotknięcie ikony radia otwiera panel radia.
 - Krótkie dotknięcie ostrzeżenia otwiera jego szczegóły.
-- Jeżeli pojawi się etykieta **Aktualizacja**, jej dotknięcie otwiera Ustawienia od razu w sekcji **Aktualizacje**.
 
 ### Cykl odświeżania
 
 Od startu aplikacji DeskClock pracuje w cyklu 5-minutowym. Licznik przyjmuje kolejno `n=1`, `n=2`, `n=3`, a potem wraca do `n=1`.
 
 - `+10 s` — pogoda i bezpośrednio po niej ostrzeżenia IMGW, tylko dla `n=1` (co 15 minut),
-- `+90 s` — kalendarz w każdym cyklu,
-- `+270 s` — sprawdzenie aktualizacji: kanał **Beta** w każdym cyklu, kanał **Stable** tylko dla `n=3`.
+- `+90 s` — kalendarz w każdym cyklu.
 
 Odtwarzanie radia nie wstrzymuje harmonogramu. Operacje sieciowe są wykonywane poza głównym wątkiem, z niskim priorytetem.
 
@@ -77,22 +75,15 @@ W **Ustawienia → Efekty** można niezależnie włączyć błyski burzy:
 
 Pozostałe elementy burzy i logika rozpoznawania pogody nie zmieniają się.
 
-## Aktualizacje OTA
-
-W **Ustawienia → Aktualizacje** wybierz kanał:
-
-- **Stable** — sprawdzanie przy `n=3`, czyli co 15 minut,
-- **Beta** — sprawdzanie w każdym cyklu, czyli co 5 minut.
-
-Sprawdzanie automatyczne i ręczne pobiera tylko mały plik z informacją o wersji. APK nie jest pobierane w tle — pobieranie rozpoczyna się dopiero po dotknięciu opcji instalacji i potwierdzeniu przez użytkownika. Przed uruchomieniem instalatora aplikacja weryfikuje sumę SHA‑256.
-
 ## Instrukcja i „Co nowego”
 
 - Po pierwszym uruchomieniu świeżej instalacji pojawia się ta instrukcja.
 - Instrukcję można ponownie otworzyć w **Ustawienia → Instrukcja obsługi**.
 - Po pierwszym uruchomieniu nowej wersji pojawia się okno **Co nowego**, tylko raz dla danego numeru wersji.
-- Treść obu okien jest pobierana z publicznego repozytorium wydań. Brak internetu nie blokuje startu — aplikacja ma krótką treść awaryjną.
+- Treść obu okien jest wbudowana w aplikację, więc działa także bez internetu.
+
+Aplikacja nie ma wbudowanych aktualizacji OTA. Nowe wersje instaluje się ręcznie z pliku APK zbudowanego w GitHub Actions.
 
 ## Diagnostyka
 
-W **Ustawienia → System → Diagnostyka** znajdują się informacje o wersji, urządzeniu, sieci, pogodzie, kalendarzu, czujnikach i ostatnich błędach. W razie problemów z pogodą, radiem lub OTA zacznij od tego ekranu.
+W **Ustawienia → System → Diagnostyka** znajdują się informacje o wersji, urządzeniu, sieci, pogodzie, kalendarzu, czujnikach i ostatnich błędach. W razie problemów z pogodą lub radiem zacznij od tego ekranu.

@@ -75,7 +75,6 @@ open class ClockFaceView(context: Context) : View(context) {
 
     /** Rzeczywisty obszar dotyku zegara, razem z ochroną przed wypalaniem. */
     val clockRect = RectF()
-    private val updateBadgeRect = RectF()
 
     private val warnColor = 0xFFFFB25C.toInt()
     private var baseTypeface: Typeface = FontCatalog.resolve(context, FontCatalog.CURRENT)
@@ -91,12 +90,6 @@ open class ClockFaceView(context: Context) : View(context) {
         strokeJoin = Paint.Join.ROUND
     }
     private val pIcon = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val pUpdateBadge = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xDDC65A16.toInt() }
-    private val pUpdateBadgeText = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.WHITE
-        typeface = Typeface.DEFAULT_BOLD
-        textAlign = Paint.Align.CENTER
-    }
     private val iconBounds = RectF()
     private val tmpRect = RectF()
     private val path = Path()
@@ -154,7 +147,6 @@ open class ClockFaceView(context: Context) : View(context) {
     override fun onDraw(c: Canvas) {
         super.onDraw(c)
         clockRect.setEmpty()
-        updateBadgeRect.setEmpty()
         val content = contentRectOnScreen(RectF())
         if (content.width() <= 1f || content.height() <= 1f) return
 
@@ -179,7 +171,6 @@ open class ClockFaceView(context: Context) : View(context) {
                     LayoutElementId.RADIO -> if (RadioIcon.draw(c, r, item, textColor, radioPlaying)) postInvalidateDelayed(80L)
                 }
             }
-        if (UpdateManager.isUpdateAvailable(context)) drawUpdateBadge(c, content)
         if (refreshing) postInvalidateDelayed(40L)
     }
 
@@ -193,25 +184,6 @@ open class ClockFaceView(context: Context) : View(context) {
         .firstOrNull { elementRectOnScreen(it.id, RectF())?.contains(x, y) == true }
         ?.id
 
-    /** Etykieta aktualizacji leży nad układem pól, więc ma własny obszar dotyku. */
-    fun isUpdateBadgeAt(x: Float, y: Float): Boolean =
-        UpdateManager.isUpdateAvailable(context) && updateBadgeRect.contains(x, y)
-
-    private fun drawUpdateBadge(c: Canvas, content: RectF) {
-        val density = resources.displayMetrics.density
-        val text = context.getString(R.string.update_badge)
-        pUpdateBadgeText.textSize = (12f * density).coerceAtMost(content.height() * 0.035f).coerceAtLeast(9f)
-        val paddingX = 7f * density
-        val paddingY = 4f * density
-        val fm = pUpdateBadgeText.fontMetrics
-        val width = pUpdateBadgeText.measureText(text) + paddingX * 2f
-        val height = fm.descent - fm.ascent + paddingY * 2f
-        val badge = RectF(content.right - width, content.top, content.right, content.top + height)
-        updateBadgeRect.set(badge)
-        c.drawRoundRect(badge, height * 0.28f, height * 0.28f, pUpdateBadge)
-        val baseline = badge.centerY() - (fm.ascent + fm.descent) / 2f
-        c.drawText(text, badge.centerX(), baseline, pUpdateBadgeText)
-    }
 
     private fun drawClock(c: Canvas, r: RectF, item: LayoutItem) {
         if (timeText.isEmpty()) return

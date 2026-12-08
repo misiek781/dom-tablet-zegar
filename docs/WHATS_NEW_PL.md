@@ -1,5 +1,11 @@
 # DeskClock — co nowego
 
+## 4.2.x — wersja na tablet domowy
+
+- Usunięto wbudowane aktualizacje OTA: sekcję **Ustawienia → Aktualizacje**, etykietę **Aktualizacja** na ekranie głównym i sprawdzanie nowych wersji w cyklu odświeżania. Aplikacja nie łączy się już z repozytorium wydań autora.
+- Instrukcja i okno **Co nowego** są wbudowane w aplikację i działają bez internetu.
+- Nowe wersje instaluje się ręcznie z pliku APK zbudowanego w GitHub Actions.
+
 ## 4.1.x — bieżąca paczka
 
 - Panel radia przewija teraz całą zawartość razem z nagłówkiem; przycisk ✕ pozostaje nieruchomy.
