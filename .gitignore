@@ -1,0 +1,13 @@
+# Wyniki budowania i pliki lokalne
+build/
+.gradle/
+local.properties
+*.iml
+.idea/
+
+# Klucze podpisu NIE trafiają do repozytorium...
+*.jks
+*.keystore
+*.p12
+# ...z jedynym wyjątkiem: publiczny klucz debug (patrz CLAUDE.md / AGENTS.md)
+!app/debug.keystore
