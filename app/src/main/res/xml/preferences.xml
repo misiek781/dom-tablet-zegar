@@ -9,6 +9,7 @@
         <pl.msoltysiak.deskclock.ColorPreference android:key="text_color" android:title="@string/p_text_color" android:defaultValue="#FFEAF0FF" />
         <ListPreference android:key="global_font" android:title="@string/p_global_font" android:entries="@array/font_entries" android:entryValues="@array/font_values" android:defaultValue="deskclock_thin" android:summary="%s" />
         <CheckBoxPreference android:key="show_wifi" android:title="@string/p_show_wifi" android:defaultValue="true" />
+        <CheckBoxPreference android:key="rds_enabled" android:title="@string/p_rds" android:summary="@string/p_rds_sum" android:defaultValue="true" />
         <ListPreference android:key="forecast_days" android:title="@string/p_forecast_days" android:entries="@array/forecast_days_entries" android:entryValues="@array/forecast_days_values" android:defaultValue="3" android:summary="%s" />
         <CheckBoxPreference android:key="burn_in" android:title="@string/p_burn_in" android:summary="@string/p_burn_in_sum" android:defaultValue="true" />
         <CheckBoxPreference android:key="temp_colors" android:title="@string/p_temp_colors" android:summary="@string/p_temp_colors_sum" android:defaultValue="false" />

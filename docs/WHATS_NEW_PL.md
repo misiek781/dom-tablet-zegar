@@ -2,6 +2,7 @@
 
 ## 4.2.x — wersja na tablet domowy
 
+- **Radio:** nowy katalog z listą polskich stacji filtrowaną podczas pisania i wyszukiwaniem na całym świecie, wyłącznik czasowy (30/60/90 minut) i korektor (**Bas**, **Mowa**) w panelu radia oraz **RDS**, czyli tytuł utworu w polu daty.
 - Usunięto wbudowane aktualizacje OTA: sekcję **Ustawienia → Aktualizacje**, etykietę **Aktualizacja** na ekranie głównym i sprawdzanie nowych wersji w cyklu odświeżania. Aplikacja nie łączy się już z repozytorium wydań autora.
 - Instrukcja i okno **Co nowego** są wbudowane w aplikację i działają bez internetu.
 - Nowe wersje są publikowane jako wydania na stronie **github.com/misiek781/dom-tablet-zegar/releases**. Można je pobrać przeglądarką albo przez Obtainium.

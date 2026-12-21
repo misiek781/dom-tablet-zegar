@@ -16,12 +16,7 @@
     <string name="radio_remove_title">Usunąć rozgłośnię?</string>
     <string name="radio_remove_message">Usunąć „%1$s” z listy?</string>
     <string name="radio_remove">Usuń</string>
-    <string name="radio_search_hint">Nazwa rozgłośni</string>
-    <string name="radio_search_button">Szukaj</string>
     <string name="radio_query_too_short">Wpisz co najmniej 2 znaki.</string>
-    <string name="radio_searching">Wyszukiwanie…</string>
-    <string name="radio_no_results">Nie znaleziono pasujących, działających stacji.</string>
-    <string name="radio_choose_result">Wybierz stację, aby zobaczyć dostępne streamy.</string>
     <string name="radio_catalog_error">Katalog jest niedostępny: %1$s</string>
     <string name="radio_station_name">Nazwa rozgłośni</string>
     <string name="radio_stream_url">Adres strumienia (http:// lub https://)</string>
@@ -31,8 +26,6 @@
     <string name="radio_validation_failed">Nie udało się potwierdzić strumienia: %1$s</string>
     <string name="radio_already_added">Ta stacja jest już na liście.</string>
     <string name="radio_added">Dodano rozgłośnię</string>
-    <string name="radio_loading_streams">Pobieranie dostępnych streamów…</string>
     <string name="radio_streams_title">Streamy: %1$s</string>
     <string name="radio_choose_stream">Wybierz stream, który ma zostać zapisany.</string>
-    <string name="radio_one_stream">Dostępny jest jeden stream.</string>
 </resources>

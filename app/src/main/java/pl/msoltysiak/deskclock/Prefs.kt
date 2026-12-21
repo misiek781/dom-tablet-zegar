@@ -141,6 +141,8 @@ class Prefs(context: Context) {
     val remoteRadioEnabled get() = bool("remote_radio_enabled", true)
     val remoteRadioPort get() = str("remote_radio_port", "8080").toIntOrNull()?.coerceIn(1024, 65528) ?: 8080
     val remoteRadioActualPort get() = int("remote_radio_actual_port", 0).takeIf { it in 1..65535 }
+    /** RDS: tytuł utworu z radia w polu daty. */
+    val rdsEnabled get() = bool("rds_enabled", true)
 
     fun rememberWifi(networkId: Int, ssid: String) {
         sp.edit().putInt("wifi_last_network_id", networkId).putString("wifi_last_ssid", ssid).apply()
