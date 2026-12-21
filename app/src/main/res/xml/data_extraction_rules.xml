@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Obraz tła użytkownika nie trafia do kopii zapasowej na koncie Google. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="file" path="background.jpg" />
+    </cloud-backup>
+</data-extraction-rules>

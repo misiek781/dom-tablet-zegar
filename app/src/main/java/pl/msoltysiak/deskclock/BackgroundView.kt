@@ -17,7 +17,7 @@ import java.io.FileOutputStream
 import kotlin.math.max
 import kotlin.math.min
 
-/** Tło: czarne, jednolite, gradient lub obraz z maską (przyciemnienie, ciemniejszy dół, rozmycie). */
+/** Tło: czarne, jednolite, gradient, obraz lub ramka na zdjęcia z maską (przyciemnienie, ciemniejszy dół, rozmycie). */
 class BackgroundView(context: Context) : View(context) {
 
     private var mode = "gradient"
@@ -42,6 +42,15 @@ class BackgroundView(context: Context) : View(context) {
     private val pMask = Paint()
     private val dst = RectF()
 
+    // Ramka na zdjęcia
+    private var frameBmp: Bitmap? = null
+    private var frameState = FrameFolder.State.OK
+    private var frameLoading = false
+    private val pHint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = 0xCCFFFFFF.toInt()
+        textAlign = Paint.Align.CENTER
+    }
+
     fun configure(p: Prefs, weather: WeatherData? = null) {
         mode = p.bgMode
         c1 = p.bgColor1
@@ -59,6 +68,7 @@ class BackgroundView(context: Context) : View(context) {
         shader = null
         maskShader = null
         if (mode == "image") ensureImage() else freeImage()
+        if (mode == "frame") startFrame(p) else stopFrame()
         invalidate()
     }
 
@@ -75,6 +85,45 @@ class BackgroundView(context: Context) : View(context) {
         loadedKey = ""
     }
 
+    private var slideshow: PhotoSlideshow? = null
+
+    private fun startFrame(p: Prefs) {
+        val metrics = resources.displayMetrics
+        val show = slideshow ?: PhotoSlideshow(
+            context,
+            process = { source -> blurred(source, blur) },
+            onResult = { bitmap, state ->
+                // Poprzedniego zdjęcia nie zwalniamy ręcznie: może być jeszcze rysowane.
+                frameBmp = bitmap
+                frameState = state
+                frameLoading = false
+                invalidate()
+            }
+        ).also { slideshow = it }
+        if (frameBmp == null) frameLoading = true
+        show.start(
+            p.frameFolder, p.frameOrder, p.frameIntervalMinutes, blur.toString(),
+            if (width > 0) width else metrics.widthPixels.coerceAtLeast(1),
+            if (height > 0) height else metrics.heightPixels.coerceAtLeast(1)
+        )
+    }
+
+    private fun stopFrame() {
+        slideshow?.stop()
+        slideshow = null
+        frameBmp = null
+    }
+
+    /** Ekran niewidoczny: zdjęcia się nie zmieniają. Pokaz wznawia [configure]. */
+    fun pauseFrame() {
+        slideshow?.pause()
+    }
+
+    override fun onDetachedFromWindow() {
+        stopFrame()
+        super.onDetachedFromWindow()
+    }
+
     private fun ensureImage() {
         val key = "$ver|$blur"
         if (key == loadedKey && bmp != null) return
@@ -85,14 +134,7 @@ class BackgroundView(context: Context) : View(context) {
             val o = BitmapFactory.Options()
             o.inPreferredConfig = Bitmap.Config.ARGB_8888
             var b = BitmapFactory.decodeFile(f.absolutePath, o) ?: return
-            if (blur > 0) {
-                val factor = 1f + blur * 0.5f
-                val w = max(8, (b.width / factor).toInt())
-                val h = max(8, (b.height / factor).toInt())
-                val small = Bitmap.createScaledBitmap(b, w, h, true)
-                if (small != b) b.recycle()
-                b = boxBlur(boxBlur(small, 2), 2)
-            }
+            b = blurred(b, blur)
             bmp = b
             loadedKey = key
         } catch (e: Throwable) {
@@ -118,9 +160,31 @@ class BackgroundView(context: Context) : View(context) {
                 val b = bmp
                 if (b == null) drawGradient(c, w, h) else drawImage(c, b, w, h)
             }
+            "frame" -> {
+                val b = frameBmp
+                if (b != null) drawImage(c, b, w, h)
+                else {
+                    drawGradient(c, w, h)
+                    if (!frameLoading) drawFrameHint(c, w, h)
+                }
+            }
             "daycycle" -> drawDayCycle(c, w, h)
             else -> drawGradient(c, w, h)
         }
+    }
+
+    /** Dlaczego nie widać zdjęcia i co z tym zrobić. */
+    private fun drawFrameHint(c: Canvas, w: Float, h: Float) {
+        val text = context.getString(when (frameState) {
+            FrameFolder.State.NO_FOLDER -> R.string.frame_hint_no_folder
+            FrameFolder.State.NO_ACCESS -> R.string.frame_hint_no_access
+            FrameFolder.State.OK -> R.string.frame_hint_empty
+        })
+        pHint.textSize = h * 0.03f
+        val limit = w * 0.92f
+        val measured = pHint.measureText(text)
+        if (measured > limit) pHint.textSize *= limit / measured
+        c.drawText(text, w / 2f, h - pHint.textSize, pHint)
     }
 
     private fun drawDayCycle(c: Canvas, w: Float, h: Float) {
@@ -212,6 +276,16 @@ class BackgroundView(context: Context) : View(context) {
                 Diag.log("Tło – import obrazu: ${e.message}")
                 false
             }
+        }
+
+        private fun blurred(source: Bitmap, amount: Int): Bitmap {
+            if (amount <= 0) return source
+            val factor = 1f + amount * 0.5f
+            val w = max(8, (source.width / factor).toInt())
+            val h = max(8, (source.height / factor).toInt())
+            val small = Bitmap.createScaledBitmap(source, w, h, true)
+            if (small != source) source.recycle()
+            return boxBlur(boxBlur(small, 2), 2)
         }
 
         private fun boxBlur(src: Bitmap, r: Int): Bitmap {

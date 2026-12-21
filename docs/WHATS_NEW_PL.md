@@ -4,6 +4,7 @@
 
 - **Radio:** nowy katalog z listą polskich stacji filtrowaną podczas pisania i wyszukiwaniem na całym świecie, wyłącznik czasowy (30/60/90 minut) i korektor (**Bas**, **Mowa**) w panelu radia oraz **RDS**, czyli tytuł utworu w polu daty.
 - Usunięto wbudowane aktualizacje OTA: sekcję **Ustawienia → Aktualizacje**, etykietę **Aktualizacja** na ekranie głównym i sprawdzanie nowych wersji w cyklu odświeżania. Aplikacja nie łączy się już z repozytorium wydań autora.
+- **Ramka na zdjęcia:** tłem może być pokaz do 300 zdjęć z folderu wybranego na tablecie, zmieniany co 3–30 minut (**Ustawienia → Tło**). Bez uprawnienia do zdjęć i bez wysyłania ich gdziekolwiek.
 - Instrukcja i okno **Co nowego** są wbudowane w aplikację i działają bez internetu.
 - Nowe wersje są publikowane jako wydania na stronie **github.com/misiek781/dom-tablet-zegar/releases**. Można je pobrać przeglądarką albo przez Obtainium.
 - Nowy kafelek **Teraz gra**: okładka, tytuł i wykonawca muzyki odtwarzanej w innych aplikacjach oraz przyciski poprzedni / odtwórz-pauza / następny. Włącza się go w edytorze układu; wymaga dostępu do powiadomień (**Ustawienia → System → Dostęp do odtwarzanej muzyki**) i Androida 5.0+.

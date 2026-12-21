@@ -16,6 +16,7 @@ Aplikacja sama nie sprawdza ani nie pobiera aktualizacji. Instrukcja i lista zmi
 ## Co potrafi
 
 - zegar, pogoda i wydarzenia z kalendarza
+- ramka na zdjęcia: pokaz do 300 zdjęć z folderu wybranego na tablecie, zmiana co 3–30 minut
 - efekty pogodowe, w tym burza, którą można osobno wyłączyć w dzień i w nocy
 - ostrzeżenia meteorologiczne IMGW
 - radio internetowe z katalogiem stacji, wyłącznikiem czasowym, korektorem i tytułem utworu (RDS), sterowane z telefonu przez przeglądarkę (adres `IP:port`, kod QR)
@@ -38,7 +39,7 @@ Minimalna wersja Androida: 4.4 (API 19). Najlepiej sprawdzone na Androidzie 7.1.
 | Ustawienia dźwięku | korektor radia (bez pytania użytkownika) |
 | Bluetooth | obecnie tylko diagnostyka (sprawdzenie BLE) |
 
-Aplikacja nie prosi o dostęp do mikrofonu, aparatu, kontaktów ani zdjęć.
+Aplikacja nie prosi o dostęp do mikrofonu, aparatu, kontaktów ani zdjęć. Ramka na zdjęcia widzi tylko folder, który wskażesz w systemowym oknie, i nigdzie zdjęć nie wysyła.
 
 ## Sterowanie radiem przez WWW
 

@@ -13,8 +13,8 @@
     <string-array name="landscape_values" translatable="false"><item>sensor</item><item>normal</item><item>reverse</item></string-array>
     <string-array name="icon_set_entries"><item>Photo</item><item>Classic</item></string-array>
     <string-array name="icon_set_values" translatable="false"><item>photo</item><item>classic</item></string-array>
-    <string-array name="bg_mode_entries"><item>Black</item><item>Solid colour</item><item>Manual gradient</item><item>Day-cycle gradient</item><item>Image</item></string-array>
-    <string-array name="bg_mode_values" translatable="false"><item>black</item><item>solid</item><item>gradient</item><item>daycycle</item><item>image</item></string-array>
+    <string-array name="bg_mode_entries"><item>Black</item><item>Solid colour</item><item>Manual gradient</item><item>Day-cycle gradient</item><item>Image</item><item>Photo frame</item></string-array>
+    <string-array name="bg_mode_values" translatable="false"><item>black</item><item>solid</item><item>gradient</item><item>daycycle</item><item>image</item><item>frame</item></string-array>
     <string-array name="bg_dir_entries"><item>Vertical</item><item>Horizontal</item><item>Diagonal</item><item>Radial</item></string-array>
     <string-array name="bg_dir_values" translatable="false"><item>vertical</item><item>horizontal</item><item>diagonal</item><item>radial</item></string-array>
     <string-array name="bg_fit_entries"><item>Fill and crop</item><item>Fit entire image</item><item>Stretch</item></string-array>
