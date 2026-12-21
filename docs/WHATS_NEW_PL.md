@@ -4,7 +4,7 @@
 
 - Usunięto wbudowane aktualizacje OTA: sekcję **Ustawienia → Aktualizacje**, etykietę **Aktualizacja** na ekranie głównym i sprawdzanie nowych wersji w cyklu odświeżania. Aplikacja nie łączy się już z repozytorium wydań autora.
 - Instrukcja i okno **Co nowego** są wbudowane w aplikację i działają bez internetu.
-- Nowe wersje instaluje się ręcznie z pliku APK zbudowanego w GitHub Actions.
+- Nowe wersje są publikowane jako wydania na stronie **github.com/misiek781/dom-tablet-zegar/releases**. Można je pobrać przeglądarką albo przez Obtainium.
 - Nowy kafelek **Teraz gra**: okładka, tytuł i wykonawca muzyki odtwarzanej w innych aplikacjach oraz przyciski poprzedni / odtwórz-pauza / następny. Włącza się go w edytorze układu; wymaga dostępu do powiadomień (**Ustawienia → System → Dostęp do odtwarzanej muzyki**) i Androida 5.0+.
 - **Starsze Androidy (przed 7.1.1), w tym Android 6:** katalog stacji i część strumieni HTTPS nie działały z błędem „Trust anchor for certification path not found”. Aplikacja dołącza teraz brakujące, zaufane certyfikaty główne (m.in. Let's Encrypt). Weryfikacja certyfikatów pozostaje włączona.
 

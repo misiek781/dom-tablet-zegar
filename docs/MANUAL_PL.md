@@ -94,7 +94,14 @@ Pozostałe elementy burzy i logika rozpoznawania pogody nie zmieniają się.
 - Po pierwszym uruchomieniu nowej wersji pojawia się okno **Co nowego**, tylko raz dla danego numeru wersji.
 - Treść obu okien jest wbudowana w aplikację, więc działa także bez internetu.
 
-Aplikacja nie ma wbudowanych aktualizacji OTA. Nowe wersje instaluje się ręcznie z pliku APK zbudowanego w GitHub Actions.
+## Nowe wersje
+
+Aplikacja sama nie sprawdza ani nie pobiera aktualizacji. Każda nowa wersja jest publikowana jako wydanie z plikiem APK na stronie **https://github.com/misiek781/dom-tablet-zegar/releases**.
+
+- **Android 7.0 i nowszy:** w programie Obtainium dodaj adres `https://github.com/misiek781/dom-tablet-zegar`. Obtainium powiadomi o nowym wydaniu i je zainstaluje.
+- **Android 6:** otwórz stronę wydań w przeglądarce, pobierz plik `DeskClock-…-debug.apk` z najnowszego wydania i otwórz go.
+
+Nowa wersja instaluje się na poprzedniej, a ustawienia i układ zostają zachowane.
 
 ## Starsze Androidy i certyfikaty
 
