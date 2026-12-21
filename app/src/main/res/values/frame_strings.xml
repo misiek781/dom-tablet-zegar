@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="p_frame_folder">Photo folder…</string>
+    <string name="p_frame_folder_none">No folder chosen. The app will only see the folder you pick.</string>
+    <string name="p_frame_folder_value">%1$s\nPhotos: %2$d</string>
+    <string name="p_frame_folder_limited">%1$s\nPhotos: %2$d (the frame shows up to %3$d)</string>
+    <string name="p_frame_interval">Change photo every</string>
+    <string name="p_frame_order">Photo order</string>
+    <string name="frame_unsupported">Requires Android 5.0 or newer</string>
+    <string name="frame_only_local">Choose a folder in the tablet’s storage or on the SD card.</string>
+    <string name="frame_no_picker">This tablet has no folder picker.</string>
+    <string name="frame_hint_no_folder">Choose a folder: Settings → Background → Photo folder</string>
+    <string name="frame_hint_no_access">The folder is unavailable. Choose it again: Settings → Background → Photo folder</string>
+    <string name="frame_hint_empty">The chosen folder has no photos that can be shown</string>
+    <string-array name="frame_order_entries"><item>By file name</item><item>Oldest first (file date)</item><item>Random</item></string-array>
+    <string-array name="frame_order_values" translatable="false"><item>name</item><item>date</item><item>random</item></string-array>
+    <string-array name="frame_interval_entries" translatable="false"><item>3 min</item><item>5 min</item><item>10 min</item><item>15 min</item><item>30 min</item></string-array>
+    <string-array name="frame_interval_values" translatable="false"><item>3</item><item>5</item><item>10</item><item>15</item><item>30</item></string-array>
+</resources>

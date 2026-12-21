@@ -10,6 +10,7 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.graphics.Typeface
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.preference.EditTextPreference
@@ -45,6 +46,7 @@ class SettingsFragment : PreferenceFragment(), SharedPreferences.OnSharedPrefere
 
     companion object {
         private const val REQ_IMAGE = 7
+        private const val REQ_FRAME_FOLDER = 8
         private const val REQ_PERM_LOC = 2
         private const val REQ_PERM_CAL = 3
     }
@@ -59,6 +61,7 @@ class SettingsFragment : PreferenceFragment(), SharedPreferences.OnSharedPrefere
         click("diagnostics") { showDiagnostics() }
         click("cal_select") { showCalendarChooser() }
         click("bg_image_pick") { pickImage() }
+        click("frame_folder") { pickFrameFolder() }
         click("layout_editor") { startActivity(Intent(activity, LayoutEditorActivity::class.java)) }
         click("user_manual") { activity?.let { AppDocuments.showManual(it) } }
         click("now_playing_access") { activity?.let { NowPlaying.openAccessSettings(it) } }
@@ -252,10 +255,15 @@ class SettingsFragment : PreferenceFragment(), SharedPreferences.OnSharedPrefere
         enable("day_intensity", bg == "daycycle")
         val img = bg == "image"
         enable("bg_image_pick", true)
-        enable("bg_fit", img)
-        enable("bg_image_dim", img)
-        enable("bg_image_gradient", img)
-        enable("bg_image_blur", img)
+        val frame = bg == "frame"
+        enable("frame_folder", PhotoFrame.isSupported())
+        enable("frame_interval", frame)
+        enable("frame_order", frame)
+        updateFrameFolderSummary(act)
+        enable("bg_fit", img || frame)
+        enable("bg_image_dim", img || frame)
+        enable("bg_image_gradient", img || frame)
+        enable("bg_image_blur", img || frame)
         findPreference("bg_image_pick")?.summary = getString(
             if (BackgroundView.imageFile(act).exists()) R.string.p_bg_pick_sum_ok else R.string.p_bg_pick_sum_none
         )
@@ -368,6 +376,47 @@ class SettingsFragment : PreferenceFragment(), SharedPreferences.OnSharedPrefere
         }.start()
     }
 
+    // ---------------------------------------------------------------- ramka na zdjęcia
+    private fun pickFrameFolder() {
+        try {
+            startActivityForResult(PhotoFrame.pickIntent(), REQ_FRAME_FOLDER)
+        } catch (e: Exception) {
+            Diag.log("Ramka – brak okna wyboru folderu: ${e.javaClass.simpleName}")
+            Toast.makeText(activity, R.string.frame_no_picker, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun onFrameFolderPicked(uri: Uri) {
+        val act = activity ?: return
+        if (PhotoFrame.acceptFolder(act, prefs, uri)) {
+            (findPreference("bg_mode") as? ListPreference)?.value = "frame"
+        } else {
+            Toast.makeText(act, R.string.frame_only_local, Toast.LENGTH_LONG).show()
+        }
+        updateSummaries()
+    }
+
+    private fun updateFrameFolderSummary(act: Activity) {
+        val pref = findPreference("frame_folder") ?: return
+        val folder = prefs.frameFolder
+        when {
+            !PhotoFrame.isSupported() -> pref.summary = getString(R.string.frame_unsupported)
+            folder.isBlank() -> pref.summary = getString(R.string.p_frame_folder_none)
+            else -> Thread {
+                val content = PhotoFrame.read(act, folder)
+                act.runOnUiThread {
+                    if (!isAdded || prefs.frameFolder != folder) return@runOnUiThread
+                    pref.summary = when {
+                        content.state != FrameFolder.State.OK -> getString(R.string.frame_hint_no_access)
+                        content.photos.size > PhotoFrame.MAX_PHOTOS -> getString(
+                            R.string.p_frame_folder_limited, PhotoFrame.folderLabel(folder), content.photos.size, PhotoFrame.MAX_PHOTOS)
+                        else -> getString(R.string.p_frame_folder_value, PhotoFrame.folderLabel(folder), content.photos.size)
+                    }
+                }
+            }.start()
+        }
+    }
+
     // ---------------------------------------------------------------- obraz tła
     private fun pickImage() {
         val i = Intent(Intent.ACTION_GET_CONTENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE)
@@ -380,6 +429,10 @@ class SettingsFragment : PreferenceFragment(), SharedPreferences.OnSharedPrefere
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQ_FRAME_FOLDER && resultCode == Activity.RESULT_OK) {
+            data?.data?.let { onFrameFolderPicked(it) }
+            return
+        }
         if (requestCode != REQ_IMAGE || resultCode != Activity.RESULT_OK) return
         val uri = data?.data ?: return
         val act = activity ?: return

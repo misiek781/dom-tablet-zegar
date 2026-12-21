@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="p_frame_folder">Folder ze zdjęciami…</string>
+    <string name="p_frame_folder_none">Nie wybrano folderu. Aplikacja zobaczy tylko folder, który wskażesz.</string>
+    <string name="p_frame_folder_value">%1$s\nZdjęcia: %2$d</string>
+    <string name="p_frame_folder_limited">%1$s\nZdjęcia: %2$d (ramka pokazuje do %3$d)</string>
+    <string name="p_frame_interval">Zmiana zdjęcia co</string>
+    <string name="p_frame_order">Kolejność zdjęć</string>
+    <string name="frame_unsupported">Wymaga Androida 5.0 lub nowszego</string>
+    <string name="frame_only_local">Wybierz folder z pamięci tabletu lub karty SD.</string>
+    <string name="frame_no_picker">Ten tablet nie ma okna wyboru folderu.</string>
+    <string name="frame_hint_no_folder">Wybierz folder: Ustawienia → Tło → Folder ze zdjęciami</string>
+    <string name="frame_hint_no_access">Folder jest niedostępny. Wybierz go ponownie: Ustawienia → Tło → Folder ze zdjęciami</string>
+    <string name="frame_hint_empty">W wybranym folderze nie ma zdjęć, które można pokazać</string>
+    <string-array name="frame_order_entries"><item>Według nazwy pliku</item><item>Od najstarszych (data pliku)</item><item>Losowo</item></string-array>
+</resources>

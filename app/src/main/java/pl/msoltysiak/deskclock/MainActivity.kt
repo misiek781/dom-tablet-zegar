@@ -203,6 +203,7 @@ class MainActivity : Activity() {
         brightness.stop()
         backFx.setRunning(false)
         frontFx.setRunning(false)
+        bgView.pauseFrame()
         releaseWifiLock()
         super.onPause()
     }

@@ -64,6 +64,19 @@ Strona WWW pozwala:
 
 Aplikacja i strona WWW korzystają z jednej wspólnej kolejności stacji.
 
+## Ramka na zdjęcia
+
+Tłem zegara może być pokaz zdjęć z jednego folderu na tablecie. Ustawisz go w **Ustawienia → Tło**.
+
+- **Folder ze zdjęciami…** otwiera systemowe okno wyboru folderu. Aplikacja widzi tylko wskazany folder i nie potrzebuje uprawnienia do zdjęć. Po wyborze rodzaj tła zmienia się na **Ramka na zdjęcia**.
+- Android 11 i nowsze nie pozwalają wskazać całej pamięci ani głównego folderu Pobrane. Wybierz konkretny folder, np. `DCIM/Camera`, albo utwórz własny.
+- Jeśli na Androidzie 6 nie widać pamięci tabletu, włącz w menu okna wyboru pokazywanie pamięci wewnętrznej.
+- **Zmiana zdjęcia co:** 3, 5, 10, 15 albo 30 minut. **Kolejność:** według nazwy, od najstarszych (data pliku) albo losowo.
+- Ramka pokazuje do 300 zdjęć leżących bezpośrednio w folderze, bez podfolderów. Dodane i usunięte zdjęcia uwzględniają się same przy następnej zmianie.
+- Zdjęcia obracają się zgodnie z zapisanym w nich ustawieniem aparatu. Pliki HEIC działają od Androida 9.
+- Dopasowanie, przyciemnienie i rozmycie działają tak samo jak dla pojedynczego obrazu.
+- Aplikacja tylko odczytuje zdjęcia: nie zmienia ich i nigdzie nie wysyła. Foldery z dysków w chmurze nie są obsługiwane.
+
 ## Teraz gra
 
 Kafelek **Teraz gra** pokazuje muzykę odtwarzaną przez inne aplikacje, np. Spotify, Apple Music czy aplikacje radiowe: okładkę, tytuł, wykonawcę oraz przyciski **poprzedni**, **odtwórz/pauza** i **następny**.

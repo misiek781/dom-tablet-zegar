@@ -57,6 +57,16 @@ class Prefs(context: Context) {
     val bgImageGradient get() = bool("bg_image_gradient", true)
     val bgImageBlur get() = int("bg_image_blur", 0).coerceIn(0, 20)
     val bgImageVer get() = sp.getLong("bg_image_ver", 0L)
+    // Ramka na zdjęcia: adres folderu (SAF), czas zmiany, kolejność i ostatnio pokazane zdjęcie
+    val frameFolder get() = str("frame_folder", "")
+    fun setFrameFolder(uri: String) { sp.edit().putString("frame_folder", uri).apply() }
+    val frameIntervalMinutes get() = str("frame_interval", "5").toIntOrNull()?.coerceIn(3, 30) ?: 5
+    val frameOrder get() = str("frame_order", PhotoFrame.ORDER_NAME)
+    val frameCurrent get() = str("frame_current", "")
+    val frameIndex get() = int("frame_index", 0)
+    fun rememberFrame(id: String, index: Int) {
+        sp.edit().putString("frame_current", id).putInt("frame_index", index).apply()
+    }
     val dayIntensity get() = int("day_intensity", 65).coerceIn(0, 100)
 
     // Kalendarz
