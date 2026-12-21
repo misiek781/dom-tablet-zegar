@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="eq_bass_zero">Bas 0</string>
+    <string name="eq_bass_plus">Bas +%1$d</string>
+    <string name="eq_speech_on">Mowa: wł.</string>
+    <string name="eq_speech_off">Mowa: wył.</string>
+    <string name="eq_unsupported">To urządzenie nie obsługuje korektora.</string>
+    <string name="radio_sleep_off">Wyłącz za: –</string>
+    <string name="radio_sleep_on">Wyłącz za: %1$d min</string>
+    <string name="p_rds">RDS – tytuł utworu w polu daty</string>
+    <string name="p_rds_sum">Gdy gra radio, pole daty pokazuje na zmianę datę i tytuł utworu. Bez tytułu pokazuje nazwę stacji. Kafelek „Teraz gra” działa niezależnie.</string>
+    <string name="radio_catalog_title">Katalog stacji</string>
+    <string name="radio_catalog_filter_hint">Filtruj nazwy, np. rock</string>
+    <string name="radio_catalog_loading">Wczytywanie katalogu polskich stacji…</string>
+    <string name="radio_catalog_count">Polskie stacje: %1$d z %2$d</string>
+    <string name="radio_catalog_more">… i jeszcze %1$d – doprecyzuj filtr</string>
+    <string name="radio_catalog_world">Szukaj w całym katalogu</string>
+    <string name="radio_catalog_world_header">Cały świat</string>
+    <string name="radio_catalog_world_searching">Szukanie na całym świecie…</string>
+    <string name="radio_catalog_world_none">Na świecie nic nie znaleziono.</string>
+</resources>

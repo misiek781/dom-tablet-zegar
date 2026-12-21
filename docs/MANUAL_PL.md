@@ -47,8 +47,14 @@ Panel radia przewija się w całości razem z tytułem, adresem sterowania, kode
 - Dotknij kafelka stacji, aby rozpocząć lub zatrzymać jej odtwarzanie.
 - Przytrzymaj kafelek i przeciągnij go na inny, aby zmienić kolejność.
 - Mały **✕** na kafelku usuwa stację po potwierdzeniu.
-- **Dodaj nową → Wyszukaj w katalogu** wyszukuje stację w Radio Browser także po krótkiej części nazwy, np. „Eska”. Po wybraniu stacji DeskClock pokazuje dostępne streamy; wybierz ten, który ma zostać sprawdzony i zapisany.
+- **Dodaj nową → Wyszukaj w katalogu** pokazuje polskie stacje z Radio Browser i filtruje je podczas pisania. Lista jest zapisywana na 7 dni. Po wpisaniu co najmniej 3 znaków aplikacja szuka też na całym świecie. Gdy stacja ma kilka streamów, wybierz jeden z listy.
 - **Dodaj nową → Wpisz stację ręcznie** pozwala podać nazwę i adres HTTP/HTTPS.
+- **Bas** (0 do +3) i **Mowa** to korektor dźwięku. Włączenie jednego wyłącza drugi, a wybór jest zapamiętywany. Jeśli tablet nie ma systemowego korektora, przyciski są nieaktywne.
+- **Wyłącz za** ustawia wyłącznik czasowy: kolejne dotknięcia wybierają 30, 60, 90 minut i wyłączenie. Działa, gdy radio gra; zatrzymanie radia go kasuje.
+
+### RDS – tytuł utworu
+
+Gdy gra radio, pole daty pokazuje na zmianę datę i tytuł utworu (długi tytuł się przewija). Jeśli stacja nie podaje tytułu, widać jej nazwę. Funkcję wyłączysz w **Ustawienia → Wygląd → RDS**. Kafelek **Teraz gra** działa niezależnie i pokazuje muzykę z innych aplikacji.
 
 ## Sterowanie radiem przez WWW
 

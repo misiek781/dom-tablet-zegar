@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="eq_bass_zero">Bass 0</string>
+    <string name="eq_bass_plus">Bass +%1$d</string>
+    <string name="eq_speech_on">Speech: on</string>
+    <string name="eq_speech_off">Speech: off</string>
+    <string name="eq_unsupported">This device does not support the equalizer.</string>
+    <string name="radio_sleep_off">Sleep: off</string>
+    <string name="radio_sleep_on">Sleep: %1$d min</string>
+    <string name="p_rds">RDS – song title in the date field</string>
+    <string name="p_rds_sum">While the radio plays, the date field alternates between the date and the song title. Without a title it shows the station name. The “Now playing” tile works independently.</string>
+    <string name="radio_catalog_title">Station catalogue</string>
+    <string name="radio_catalog_filter_hint">Filter names, e.g. rock</string>
+    <string name="radio_catalog_loading">Loading the Polish station catalogue…</string>
+    <string name="radio_catalog_count">Polish stations: %1$d of %2$d</string>
+    <string name="radio_catalog_more">… and %1$d more – refine the filter</string>
+    <string name="radio_catalog_world">Search the whole catalogue</string>
+    <string name="radio_catalog_world_header">Worldwide</string>
+    <string name="radio_catalog_world_searching">Searching worldwide…</string>
+    <string name="radio_catalog_world_none">Nothing found worldwide.</string>
+</resources>

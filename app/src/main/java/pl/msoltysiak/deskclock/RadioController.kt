@@ -2,6 +2,8 @@ package pl.msoltysiak.deskclock
 
 import android.app.Activity
 import android.content.Context
+import android.media.audiofx.AudioEffect
+import android.media.audiofx.Equalizer
 import android.os.Handler
 import android.os.Looper
 import com.google.android.exoplayer2.C
@@ -10,6 +12,8 @@ import com.google.android.exoplayer2.MediaItem
 import com.google.android.exoplayer2.PlaybackException
 import com.google.android.exoplayer2.Player
 import com.google.android.exoplayer2.audio.AudioAttributes
+import com.google.android.exoplayer2.metadata.Metadata
+import com.google.android.exoplayer2.metadata.icy.IcyInfo
 import java.io.IOException
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -32,6 +36,18 @@ class RadioController(
     private var detail = ""
     private var station: RadioStation? = null
     private val retryRunnable = Runnable { reconnectNow() }
+    /** Tytuł utworu z metadanych ICY strumienia („RDS”); pusty, gdy stacja go nie podaje. */
+    private var trackTitle = ""
+    /** Wyłącznik czasowy: 0 = wyłączony, inaczej 30/60/90 minut od ostatniego ustawienia. */
+    private var sleepMinutes = 0
+    private val sleepRunnable = Runnable {
+        Diag.log("Wyłącznik czasowy radia: koniec")
+        stop()
+    }
+
+    /** Korektor (EQ) podpięty pod sesję audio bieżącego odtwarzacza; null = brak lub nieobsługiwany. */
+    private var equalizer: Equalizer? = null
+    private var equalizerSession = C.AUDIO_SESSION_ID_UNSET
 
     init {
         RadioTls.installForLegacyIfNeeded()
@@ -46,6 +62,10 @@ class RadioController(
             setAudioAttributes(attributes, true)
             volume = savedVolume()
             addListener(object : Player.Listener {
+                override fun onAudioSessionIdChanged(audioSessionId: Int) {
+                    if (!released) attachEqualizer(audioSessionId)
+                }
+
                 override fun onPlaybackStateChanged(playbackState: Int) {
                     if (released || station == null) return
                     when (playbackState) {
@@ -68,13 +88,29 @@ class RadioController(
                 override fun onPlayerError(error: PlaybackException) {
                     if (!released && station != null) scheduleReconnect(error.message ?: "Błąd odtwarzania")
                 }
+
+                override fun onMetadata(metadata: Metadata) {
+                    if (released || station == null) return
+                    for (index in 0 until metadata.length()) {
+                        val entry = metadata.get(index)
+                        if (entry is IcyInfo) {
+                            val title = cleanTitle(entry.title)
+                            if (title != trackTitle) {
+                                trackTitle = title
+                                publish()
+                            }
+                        }
+                    }
+                }
             })
     }
 
     fun currentStation(): RadioStation? = station
     fun currentState(): State = state
     fun currentDetail(): String = detail
-    fun volumePercent(): Int = ((player?.volume ?: savedVolume()) * 100f).toInt().coerceIn(0, 100)
+    fun currentTrackTitle(): String = trackTitle
+    fun currentSleepMinutes(): Int = sleepMinutes
+    fun volumePercent(): Int = Math.round((player?.volume ?: savedVolume()) * 100f).coerceIn(0, 100)
     fun isActive(): Boolean = station != null && state != State.IDLE
 
     fun toggle(station: RadioStation) {
@@ -90,9 +126,11 @@ class RadioController(
         this.station = station
         retryCount = 0
         detail = ""
+        trackTitle = ""
         try {
             releasePlayer()
             val activePlayer = createPlayer().also { player = it }
+            attachEqualizer(activePlayer.audioSessionId)
             activePlayer.setMediaItem(MediaItem.fromUri(station.streamUrl))
             activePlayer.prepare()
             activePlayer.playWhenReady = true
@@ -108,8 +146,38 @@ class RadioController(
         retryCount = 0
         station = null
         detail = ""
+        trackTitle = ""
+        cancelSleep()
         releasePlayer()
         setState(State.IDLE)
+    }
+
+    /**
+     * Kolejne wywołania: 30 → 60 → 90 → wyłączony. Każde ustawienie liczy czas od nowa.
+     * Gdy radio nie gra, timer nie startuje i zwracane jest null.
+     */
+    fun cycleSleep(): Int? {
+        if (released) return null
+        if (!isActive()) {
+            cancelSleep()
+            return null
+        }
+        val next = when (sleepMinutes) {
+            0 -> 30
+            30 -> 60
+            60 -> 90
+            else -> 0
+        }
+        handler.removeCallbacks(sleepRunnable)
+        sleepMinutes = next
+        if (next > 0) handler.postDelayed(sleepRunnable, next * 60_000L)
+        Diag.log("Wyłącznik czasowy radia: ${if (next > 0) "$next min" else "wyłączony"}")
+        return next
+    }
+
+    private fun cancelSleep() {
+        handler.removeCallbacks(sleepRunnable)
+        sleepMinutes = 0
     }
 
     fun setVolumePercent(value: Int) {
@@ -150,6 +218,7 @@ class RadioController(
         try {
             releasePlayer()
             val activePlayer = createPlayer().also { player = it }
+            attachEqualizer(activePlayer.audioSessionId)
             activePlayer.setMediaItem(MediaItem.fromUri(current.streamUrl))
             activePlayer.prepare()
             activePlayer.playWhenReady = true
@@ -176,7 +245,88 @@ class RadioController(
         1f
     }
 
+    // ------------------------------------------------------------------ korektor (EQ)
+    /** Tryb: off, bass1, bass2, bass3, speech. Bass i Mowa wykluczają się nawzajem. */
+    fun eqMode(): String = try {
+        prefs.getString(EQ_KEY, EQ_OFF)?.takeIf { it in EQ_MODES } ?: EQ_OFF
+    } catch (_: ClassCastException) { EQ_OFF }
+
+    /** Poziom basu 0–3 (0 także przy włączonej Mowie). */
+    fun bassLevel(): Int = when (eqMode()) { EQ_BASS1 -> 1; EQ_BASS2 -> 2; EQ_BASS3 -> 3; else -> 0 }
+    fun speechOn(): Boolean = eqMode() == EQ_SPEECH
+
+    /** Bass 0 → +1 → +2 → +3 → 0. Włączenie basu wyłącza Mowę. */
+    fun cycleBass(): Int {
+        val next = when (eqMode()) { EQ_BASS1 -> EQ_BASS2; EQ_BASS2 -> EQ_BASS3; EQ_BASS3 -> EQ_OFF; else -> EQ_BASS1 }
+        setEqMode(next)
+        return bassLevel()
+    }
+
+    /** Mowa ON/OFF. Włączenie Mowy zeruje bas. */
+    fun toggleSpeech(): Boolean {
+        setEqMode(if (speechOn()) EQ_OFF else EQ_SPEECH)
+        return speechOn()
+    }
+
+    private fun setEqMode(mode: String) {
+        if (released) return
+        prefs.edit().putString(EQ_KEY, mode).apply()
+        applyEqualizer()
+        Diag.log("Korektor: $mode")
+        publish()
+    }
+
+    /** Czy urządzenie ma systemowy korektor (sprawdzane bez odtwarzania). */
+    fun eqSupported(): Boolean = equalizerAvailable
+
+    private fun attachEqualizer(sessionId: Int) {
+        if (sessionId == C.AUDIO_SESSION_ID_UNSET || sessionId == equalizerSession && equalizer != null) {
+            if (sessionId != C.AUDIO_SESSION_ID_UNSET) applyEqualizer()
+            return
+        }
+        releaseEqualizer()
+        if (!equalizerAvailable) return
+        try {
+            equalizer = Equalizer(0, sessionId)
+            equalizerSession = sessionId
+            applyEqualizer()
+        } catch (e: Throwable) {
+            Diag.log("Korektor niedostępny: ${e.javaClass.simpleName}: ${e.message}")
+            releaseEqualizer()
+        }
+    }
+
+    private fun applyEqualizer() {
+        val eq = equalizer ?: return
+        try {
+            val mode = eqMode()
+            if (mode == EQ_OFF) {
+                eq.enabled = false
+                return
+            }
+            val curve = EQ_CURVES[mode] ?: return
+            val range = eq.bandLevelRange
+            val minLevel = range[0].toInt()
+            val maxLevel = range[1].toInt()
+            for (band in 0 until eq.numberOfBands.toInt()) {
+                val hz = eq.getCenterFreq(band.toShort()) / 1000.0
+                val millibels = (gainDbAt(curve, hz) * 100.0).toInt().coerceIn(minLevel, maxLevel)
+                eq.setBandLevel(band.toShort(), millibels.toShort())
+            }
+            eq.enabled = true
+        } catch (e: Throwable) {
+            Diag.log("Korektor — błąd ustawienia: ${e.javaClass.simpleName}: ${e.message}")
+        }
+    }
+
+    private fun releaseEqualizer() {
+        try { equalizer?.release() } catch (_: Throwable) { }
+        equalizer = null
+        equalizerSession = C.AUDIO_SESSION_ID_UNSET
+    }
+
     private fun releasePlayer() {
+        releaseEqualizer()
         val old = player ?: return
         player = null
         try {
@@ -190,6 +340,54 @@ class RadioController(
 
     companion object {
         private const val VOLUME_KEY = "radio_volume"
+        private const val EQ_KEY = "radio_eq"
+        const val EQ_OFF = "off"
+        const val EQ_BASS1 = "bass1"
+        const val EQ_BASS2 = "bass2"
+        const val EQ_BASS3 = "bass3"
+        const val EQ_SPEECH = "speech"
+        private val EQ_MODES = setOf(EQ_OFF, EQ_BASS1, EQ_BASS2, EQ_BASS3, EQ_SPEECH)
+
+        /**
+         * Krzywe korektora w dB dla częstotliwości 60 / 230 / 910 / 3600 / 14000 Hz.
+         * Pasma urządzenia dostają wartość interpolowaną (skala logarytmiczna) i przyciętą do jego zakresu.
+         */
+        private val EQ_POINTS_HZ = doubleArrayOf(60.0, 230.0, 910.0, 3600.0, 14000.0)
+        private val EQ_CURVES = mapOf(
+            EQ_BASS1 to doubleArrayOf(3.0, 1.5, 0.0, 0.0, 0.0),
+            EQ_BASS2 to doubleArrayOf(6.0, 3.0, 0.0, 0.0, 0.0),
+            EQ_BASS3 to doubleArrayOf(9.0, 4.5, 0.0, 0.0, 0.0),
+            EQ_SPEECH to doubleArrayOf(-6.0, -2.0, 2.0, 4.0, -1.0)
+        )
+
+        private fun gainDbAt(curve: DoubleArray, hz: Double): Double {
+            if (hz <= EQ_POINTS_HZ.first()) return curve.first()
+            if (hz >= EQ_POINTS_HZ.last()) return curve.last()
+            for (i in 0 until EQ_POINTS_HZ.size - 1) {
+                val a = EQ_POINTS_HZ[i]
+                val b = EQ_POINTS_HZ[i + 1]
+                if (hz <= b) {
+                    val t = (Math.log(hz) - Math.log(a)) / (Math.log(b) - Math.log(a))
+                    return curve[i] + (curve[i + 1] - curve[i]) * t
+                }
+            }
+            return 0.0
+        }
+
+        /** Systemowy korektor jest dostępny (bez tworzenia efektu). */
+        private val equalizerAvailable: Boolean by lazy {
+            try {
+                AudioEffect.queryEffects().orEmpty().any { it.type == AudioEffect.EFFECT_TYPE_EQUALIZER }
+            } catch (_: Throwable) { false }
+        }
+
+        /** Usuwa znaki sterujące i nadmiarowe odstępy; ogranicza długość do rozsądnej. */
+        fun cleanTitle(raw: String?): String = raw.orEmpty()
+            .replace(Regex("[\\u0000-\\u001F\\u007F]"), " ")
+            .replace(Regex("\\s+"), " ")
+            .trim()
+            .trim('-', ' ')
+            .take(200)
         private val RETRY_DELAYS_MS = longArrayOf(2_000L, 5_000L, 12_000L, 30_000L, 60_000L)
     }
 }
@@ -200,15 +398,26 @@ class RadioCoordinator(
     private val face: ClockFaceView
 ) : RemoteRadioControl {
     private val repository = RadioStationRepository(activity)
+    private val prefs = Prefs(activity)
     private val mainHandler = Handler(Looper.getMainLooper())
     private var panel: RadioPanelDialog? = null
     @Volatile private var remoteServer: RemoteRadioServer? = null
     @Volatile private var remoteAddress: String? = null
     private var remoteRequestedPort = 0
-    private val controller = RadioController(activity) { state, _, _ ->
+    private val controller: RadioController = RadioController(activity) { state, _, _ ->
         face.radioPlaying = state == RadioController.State.PLAYING
+        updateRdsText()
         face.invalidate()
         panel?.onPlaybackChanged()
+    }
+
+    /** RDS: tytuł utworu z metadanych stacji, a gdy go nie podaje, nazwa stacji. Pusty tekst = sama data. */
+    private fun updateRdsText() {
+        val station = controller.currentStation()
+        val playing = controller.currentState() == RadioController.State.PLAYING
+        face.rdsText = if (prefs.rdsEnabled && station != null && playing) {
+            "\u266A " + controller.currentTrackTitle().ifBlank { station.name }
+        } else ""
     }
 
     fun openPanel() {

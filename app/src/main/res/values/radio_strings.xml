@@ -16,12 +16,7 @@
     <string name="radio_remove_title">Remove station?</string>
     <string name="radio_remove_message">Remove “%1$s” from the list?</string>
     <string name="radio_remove">Remove</string>
-    <string name="radio_search_hint">Station name</string>
-    <string name="radio_search_button">Search</string>
     <string name="radio_query_too_short">Enter at least 2 characters.</string>
-    <string name="radio_searching">Searching…</string>
-    <string name="radio_no_results">No matching working stations were found.</string>
-    <string name="radio_choose_result">Choose a station to see its available streams.</string>
     <string name="radio_catalog_error">The directory is unavailable: %1$s</string>
     <string name="radio_station_name">Station name</string>
     <string name="radio_stream_url">Stream URL (http:// or https://)</string>
@@ -31,8 +26,6 @@
     <string name="radio_validation_failed">The stream could not be validated: %1$s</string>
     <string name="radio_already_added">This station is already on the list.</string>
     <string name="radio_added">Station added</string>
-    <string name="radio_loading_streams">Loading available streams…</string>
     <string name="radio_streams_title">Streams: %1$s</string>
     <string name="radio_choose_stream">Choose the stream to save.</string>
-    <string name="radio_one_stream">One stream is available.</string>
 </resources>

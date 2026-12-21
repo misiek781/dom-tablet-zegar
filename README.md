@@ -18,7 +18,7 @@ Aplikacja ma dwa kanały aktualizacji: stabilny i beta. Sprawdza, czy jest nowa 
 - zegar, pogoda i wydarzenia z kalendarza
 - efekty pogodowe, w tym burza, którą można osobno wyłączyć w dzień i w nocy
 - ostrzeżenia meteorologiczne IMGW
-- radio internetowe z katalogiem stacji, sterowane z telefonu przez przeglądarkę (adres `IP:port`, kod QR)
+- radio internetowe z katalogiem stacji, wyłącznikiem czasowym, korektorem i tytułem utworu (RDS), sterowane z telefonu przez przeglądarkę (adres `IP:port`, kod QR)
 - edytor układu WYSIWYG: przesuwanie i skalowanie pól na ekranie, automatyczna kopia poprzedniego układu przy każdym zapisie
 - eksport i import układu, osobno dla proporcji ekranu 4:3, 20:9 i innych
 - instrukcja przy pierwszym uruchomieniu i okno „Co nowego" po każdej aktualizacji
@@ -36,6 +36,7 @@ Minimalna wersja Androida: 4.4 (API 19). Najlepiej sprawdzone na Androidzie 7.1.
 | Instalowanie aplikacji | aktualizacje OTA, po kliknięciu użytkownika |
 | Autostart | powrót zegara po restarcie urządzenia |
 | Blokada usypiania | stabilne Wi-Fi podczas grania radia |
+| Ustawienia dźwięku | korektor radia (bez pytania użytkownika) |
 | Bluetooth | obecnie tylko diagnostyka (sprawdzenie BLE) |
 
 Aplikacja nie prosi o dostęp do mikrofonu, aparatu, kontaktów ani zdjęć.
