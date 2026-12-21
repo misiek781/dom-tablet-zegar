@@ -7,17 +7,22 @@ on:
     branches: [ "main" ]
   workflow_dispatch:
 
+# Domyślnie tylko odczyt. Zapis ma wyłącznie zadanie „release” na końcu pliku.
 permissions:
   contents: read
 
+# Nowy commit w PR przerywa poprzednie budowanie tego PR. Każde scalenie do main
+# ma własną grupę, żeby kolejne nie przerwało publikowania poprzedniego wydania.
 concurrency:
-  group: build-${{ github.ref }}
+  group: build-${{ github.event_name == 'push' && github.run_id || github.ref }}
   cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    outputs:
+      version_name: ${{ steps.version.outputs.version_name }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -34,11 +39,13 @@ jobs:
           gradle-version: '8.9'
 
       - name: Set version from run number
+        id: version
         shell: bash
         run: |
           set -euo pipefail
           echo "VERSION_CODE=$((600000 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
           echo "VERSION_NAME=4.2.${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
+          echo "version_name=4.2.${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
 
       # Podpis stałym, publicznym kluczem debug z app/debug.keystore (bez sekretów).
       - name: Build debug APK
@@ -73,3 +80,42 @@ jobs:
             docs/MANUAL_PL.md
             docs/WHATS_NEW_PL.md
           if-no-files-found: error
+
+  # Publikuje gotowy APK jako GitHub Release (dla Obtainium i do pobrania przeglądarką).
+  # Tylko po scaleniu do main. To jedyne zadanie z prawem zapisu: nie pobiera kodu
+  # repozytorium ani niczego nie buduje, używa wyłącznie wbudowanego GITHUB_TOKEN.
+  release:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      VERSION_NAME: ${{ needs.build.outputs.version_name }}
+    steps:
+      - name: Download APK artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: DeskClock-${{ env.VERSION_NAME }}-debug
+          path: release
+
+      - name: Publish GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          NAME="DeskClock-${VERSION_NAME}-debug"
+          APK=$(find release -type f -name "${NAME}.apk")
+          test -f "$APK"
+          # Ponowne uruchomienie tego samego przebiegu tylko podmienia plik APK.
+          if gh release view "$VERSION_NAME" >/dev/null 2>&1; then
+            gh release upload "$VERSION_NAME" "$APK" --clobber
+          else
+            printf 'APK zbudowany z commita %s.\n\nSHA-256: `%s`\n' \
+              "$GITHUB_SHA" "$(sha256sum "$APK" | cut -d' ' -f1)" > notes.md
+            gh release create "$VERSION_NAME" "$APK" \
+              --target "$GITHUB_SHA" --title "$NAME" --notes-file notes.md
+          fi
