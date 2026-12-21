@@ -16,9 +16,9 @@ Aplikacja ma dwa kanały aktualizacji: stabilny i beta. Sprawdza, czy jest nowa 
 ## Co potrafi
 
 - zegar, pogoda i wydarzenia z kalendarza
+- ramka na zdjęcia: pokaz do 300 zdjęć z folderu wybranego na tablecie, zmiana co 3–30 minut
 - efekty pogodowe, w tym burza, którą można osobno wyłączyć w dzień i w nocy
 - ostrzeżenia meteorologiczne IMGW
-- ramka na zdjęcia: pokaz do 300 zdjęć z folderu wybranego na tablecie, zmiana co 3–30 minut
 - radio internetowe z katalogiem stacji, sterowane z telefonu przez przeglądarkę (adres `IP:port`, kod QR)
 - edytor układu WYSIWYG: przesuwanie i skalowanie pól na ekranie, automatyczna kopia poprzedniego układu przy każdym zapisie
 - eksport i import układu, osobno dla proporcji ekranu 4:3, 20:9 i innych
