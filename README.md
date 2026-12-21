@@ -63,6 +63,8 @@ Dla czcionki STIX obowiązuje licencja SIL OFL, jej tekst jest w `app/src/main/a
 
 Projekt buduje się przez GitHub Actions (`.github/workflows/build.yml`) bez żadnych sekretów. APK jest podpisany publicznym kluczem debug z `app/debug.keystore`, więc kolejne wersje instalują się jako aktualizacja. Lokalnie: `./gradlew assembleDebug` (potrzebny Gradle 8.9 i Android SDK).
 
+Po każdej zmianie `.github/workflows/smoke-test.yml` uruchamia aplikację na emulatorze z Androidem 6 (API 23) i z najnowszym dostępnym Androidem. Test kończy się błędem, gdy aplikacja się wywróci; logcat jest w artefaktach przebiegu.
+
 ## Podziękowania ;)
 
 Jeżeli Ci się podobało, to zapraszam tutaj: [buycoffee.to](https://buycoffee.to/panzaba) ale bez ciśnienia. Możesz też kupić kwiatki żonie, albo czekoladę dziecku, też będzie ok ;)
