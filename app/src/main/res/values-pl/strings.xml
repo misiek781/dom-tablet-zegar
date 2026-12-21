@@ -113,7 +113,7 @@
     <string name="p_lat">Szerokość geograficzna</string>
     <string name="p_lon">Długość geograficzna</string>
     <string name="p_http_fallback">Zapasowe połączenie HTTP</string>
-    <string name="p_http_fallback_sum">Gdy HTTPS zawiedzie (stare Androidy, certyfikaty)</string>
+    <string name="p_http_fallback_sum">Domyślnie wyłączone. Gdy HTTPS zawiedzie, pogoda, ostrzeżenia i wyszukiwanie miast użyją połączenia bez szyfrowania: inni w sieci mogą podejrzeć lub zmienić dane. Nie dotyczy radia.</string>
 
     <string name="p_fx_enabled">Efekty włączone</string>
     <string name="p_fx_types">Rodzaje efektów</string>
@@ -246,5 +246,5 @@
     <string name="whats_new_title">Co nowego w DeskClock %1$s</string>
     <string name="document_understood">Rozumiem</string>
     <string name="manual_fallback">DeskClock wyświetla zegar, pogodę, kalendarz, ostrzeżenia i radio internetowe. Przytrzymaj zegar, aby otworzyć Ustawienia. Przytrzymaj dowolne inne widoczne pole, aby otworzyć edytor układu z zaznaczonym tym polem. W edytorze przesuń lub zmień rozmiar pól, a następnie wybierz Zapisz. Dotknij ikony radia, aby otworzyć sterowanie.</string>
-    <string name="whats_new_fallback">Ta wersja dodaje przewijanie panelu radia i zmianę kolejności stacji, wybór streamów, bezpośrednie otwieranie edytora, automatyczne kopie układu, import i eksport layoutu, nowe częstotliwości OTA, pomoc z repo oraz osobne ustawienia błysków burzy w dzień i w nocy.</string>
+    <string name="whats_new_fallback">Ta wersja dodaje przewijanie panelu radia i zmianę kolejności stacji, wybór streamów, bezpośrednie otwieranie edytora, automatyczne kopie układu, import i eksport layoutu oraz osobne ustawienia błysków burzy w dzień i w nocy.</string>
 </resources>

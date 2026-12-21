@@ -8,10 +8,10 @@ Projekt hobbystyczny, tworzony dla siebie i znajomych. Większość kodu powsta�
 
 ## Pobieranie
 
-APK, instrukcja obsługi i lista zmian są w publicznym repozytorium wydań:
-**https://github.com/panZaba/DeskClock-releases**
+APK można pobrać ze strony wydań tego repozytorium:
+**https://github.com/misiek781/dom-tablet-zegar/releases**
 
-Aplikacja ma dwa kanały aktualizacji: stabilny i beta. Sprawdza, czy jest nowa wersja, a plik APK pobiera dopiero po kliknięciu użytkownika. Przed instalacją weryfikuje jego sumę SHA-256.
+Aplikacja sama nie sprawdza ani nie pobiera aktualizacji. Instrukcja i lista zmian są wbudowane w APK.
 
 ## Co potrafi
 
@@ -29,11 +29,10 @@ Minimalna wersja Androida: 4.4 (API 19). Najlepiej sprawdzone na Androidzie 7.1.
 
 | Uprawnienie | Po co |
 |---|---|
-| Internet, stan sieci | pogoda, ostrzeżenia, katalog stacji, sprawdzanie aktualizacji |
+| Internet, stan sieci | pogoda, ostrzeżenia, katalog stacji |
 | Wi-Fi (stan, zmiana) | nazwa sieci na ekranie, ponowne połączenie po utracie Wi-Fi (Android 4.4–9) |
 | Lokalizacja | pogoda w trybie „automatycznie", odczyt nazwy Wi-Fi |
 | Kalendarz (odczyt), ustawienia synchronizacji | wydarzenia na ekranie, odświeżenie synchronizacji |
-| Instalowanie aplikacji | aktualizacje OTA, po kliknięciu użytkownika |
 | Autostart | powrót zegara po restarcie urządzenia |
 | Blokada usypiania | stabilne Wi-Fi podczas grania radia |
 | Bluetooth | obecnie tylko diagnostyka (sprawdzenie BLE) |
@@ -49,7 +48,6 @@ Gdy opcja jest włączona, aplikacja udostępnia w sieci lokalnej prostą stron�
 - **Open-Meteo** – pogoda ([open-meteo.com](https://open-meteo.com), licencja danych CC BY 4.0)
 - **IMGW-PIB** – ostrzeżenia meteorologiczne ([danepubliczne.imgw.pl](https://danepubliczne.imgw.pl)). Dane są bezpłatne do użytku prywatnego, użycie komercyjne wymaga umowy z IMGW-PIB. Źródło należy zawsze wskazywać.
 - **Radio Browser** – katalog stacji radiowych ([radio-browser.info](https://www.radio-browser.info))
-- **GitHub** – informacja o wersji, instrukcja i lista zmian
 
 Dla czcionki STIX obowiązuje licencja SIL OFL, jej tekst jest w `app/src/main/assets/licenses/`.
 
@@ -61,7 +59,7 @@ Dla czcionki STIX obowiązuje licencja SIL OFL, jej tekst jest w `app/src/main/a
 
 ## Budowanie
 
-Projekt buduje się przez GitHub Actions (`.github/workflows/build.yml`) z podpisem z sekretów repozytorium (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`, `RELEASES_TOKEN`). Własny build wymaga własnego klucza podpisującego i podmiany odcisku certyfikatu `EXPECTED_CERT_SHA256` w `build.yml`.
+Projekt buduje się przez GitHub Actions (`.github/workflows/build.yml`) bez żadnych sekretów. APK jest podpisany publicznym kluczem debug z `app/debug.keystore`, więc kolejne wersje instalują się jako aktualizacja. Lokalnie: `./gradlew assembleDebug` (potrzebny Gradle 8.9 i Android SDK).
 
 ## Podziękowania ;)
 

@@ -45,7 +45,7 @@
         <Preference android:key="city_search" android:title="@string/p_city" />
         <EditTextPreference android:key="coord_lat" android:title="@string/p_lat" android:defaultValue="52.2297" android:inputType="numberDecimal|numberSigned" />
         <EditTextPreference android:key="coord_lon" android:title="@string/p_lon" android:defaultValue="21.0122" android:inputType="numberDecimal|numberSigned" />
-        <CheckBoxPreference android:key="allow_http" android:title="@string/p_http_fallback" android:summary="@string/p_http_fallback_sum" android:defaultValue="true" />
+        <CheckBoxPreference android:key="allow_http" android:title="@string/p_http_fallback" android:summary="@string/p_http_fallback_sum" android:defaultValue="false" />
     </PreferenceScreen>
 
     <PreferenceScreen android:key="screen_effects" android:title="@string/screen_effects" android:summary="@string/screen_effects_sum">
