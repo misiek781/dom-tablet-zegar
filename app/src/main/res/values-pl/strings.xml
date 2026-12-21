@@ -78,6 +78,8 @@
     <string name="p_temp_colors">Skala kolorów temperatury</string>
     <string name="p_temp_colors_sum">Od fioletu (mróz) po czerwień (upał), co 1°C; temperatura pogrubiona</string>
     <string name="p_icon_set">Zestaw dużej ikony pogody</string>
+    <string name="p_icon_animated">Animacja ikony pogody</string>
+    <string name="p_icon_animated_sum">Tylko zestaw Meteocons. Wyłącz, jeśli tablet działa wolno.</string>
     <string name="p_icon_opacity">Ikona pogody – krycie</string>
     <string name="p_icon_dim">Ikona pogody – przyciemnienie</string>
     <string name="p_hide_icon">Ukryj ikonę, gdy widać efekt chmur</string>
@@ -162,7 +164,7 @@
     <string name="launcher_hint">Naciśnij przycisk Home i wybierz DeskClock → „Zawsze”.</string>
     <string name="close">Zamknij</string>
     <string name="clear">Wyczyść</string>
-    <string name="about_text">DeskClock %1$s\n\n© 2026 msoltysiak\nCreated with Microsoft Copilot\nOpen-Meteo.com CC BY 4.0\nVisuals generated with Microsoft Copilot.\nMade for old tablets that refused to die. 😉</string>
+    <string name="about_text">DeskClock %1$s\n\n© 2026 msoltysiak\nCreated with Microsoft Copilot\nOpen-Meteo.com CC BY 4.0\nVisuals generated with Microsoft Copilot.\nIkony pogody Meteocons © Bas Milius, licencja MIT (github.com/basmilius/meteocons)\nAnimacje Lottie © Airbnb, licencja Apache 2.0\nMade for old tablets that refused to die. 😉</string>
     <string name="layout_editor_title">Edytor układu</string>
     <string name="layout_editor_hint">Przeciągnij element, aby go przesunąć. Przeciągnij uchwyt w rogu, aby zmienić rozmiar. Krawędzie przyciągają się, ale elementy mogą na siebie nachodzić.</string>
     <string name="layout_elements">Elementy</string>

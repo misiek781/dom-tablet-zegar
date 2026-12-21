@@ -51,6 +51,13 @@ Gdy opcja jest włączona, aplikacja udostępnia w sieci lokalnej prostą stron�
 - **IMGW-PIB** – ostrzeżenia meteorologiczne ([danepubliczne.imgw.pl](https://danepubliczne.imgw.pl)). Dane są bezpłatne do użytku prywatnego, użycie komercyjne wymaga umowy z IMGW-PIB. Źródło należy zawsze wskazywać.
 - **Radio Browser** – katalog stacji radiowych ([radio-browser.info](https://www.radio-browser.info))
 
+## Ikony i czcionki
+
+- **Meteocons** – zestaw ikon pogody w stylu Fill, autor: Bas Milius ([github.com/basmilius/meteocons](https://github.com/basmilius/meteocons)), licencja MIT
+- **Lottie** – biblioteka odtwarzająca animacje tych ikon, autor: Airbnb ([github.com/airbnb/lottie-android](https://github.com/airbnb/lottie-android)), licencja Apache 2.0
+
+Ikony i animacje są wbudowane w APK. Teksty licencji są w `app/src/main/assets/licenses/`.
+
 Dla czcionki STIX obowiązuje licencja SIL OFL, jej tekst jest w `app/src/main/assets/licenses/`.
 
 ## Uwagi

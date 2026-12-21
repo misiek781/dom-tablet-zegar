@@ -21,6 +21,10 @@ Od startu aplikacji DeskClock pracuje w cyklu 5-minutowym. Licznik przyjmuje kol
 
 Odtwarzanie radia nie wstrzymuje harmonogramu. Operacje sieciowe są wykonywane poza głównym wątkiem, z niskim priorytetem.
 
+## Ikona pogody
+
+W **Ustawienia → Wygląd → Zestaw dużej ikony pogody** wybierzesz **Meteocons**, **Photo** albo **Klasyczne**. Ikony Meteocons (autor: Bas Milius, licencja MIT) są animowane i mają osobne wersje na dzień i noc. Przełącznik **Animacja ikony pogody** zatrzymuje ruch. Gdy tablet rysuje animację zbyt wolno, aplikacja sama pokazuje ikonę statyczną.
+
 ## Edytor układu WYSIWYG
 
 W edytorze można przesuwać pola, zmieniać ich rozmiar uchwytami w rogach, ukrywać je, ustawiać warstwy oraz wyrównanie poziome i pionowe.

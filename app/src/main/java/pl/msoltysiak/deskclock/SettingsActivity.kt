@@ -260,6 +260,7 @@ class SettingsFragment : PreferenceFragment(), SharedPreferences.OnSharedPrefere
         enable("frame_interval", frame)
         enable("frame_order", frame)
         updateFrameFolderSummary(act)
+        enable("icon_animated", prefs.iconSet == "meteocons")
         enable("bg_fit", img || frame)
         enable("bg_image_dim", img || frame)
         enable("bg_image_gradient", img || frame)
