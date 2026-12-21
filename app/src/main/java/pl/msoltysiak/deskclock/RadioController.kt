@@ -404,17 +404,18 @@ class RadioCoordinator(
     @Volatile private var remoteServer: RemoteRadioServer? = null
     @Volatile private var remoteAddress: String? = null
     private var remoteRequestedPort = 0
-    private val controller: RadioController = RadioController(activity) { state, _, _ ->
+    private val controller: RadioController = RadioController(activity) { state, station, _ ->
+        // Pierwsze wywołanie następuje w konstruktorze RadioController, gdy pole controller jest jeszcze puste.
         face.radioPlaying = state == RadioController.State.PLAYING
-        updateRdsText()
+        updateRdsText(state, station)
         face.invalidate()
         panel?.onPlaybackChanged()
     }
 
     /** RDS: tytuł utworu z metadanych stacji, a gdy go nie podaje, nazwa stacji. Pusty tekst = sama data. */
-    private fun updateRdsText() {
-        val station = controller.currentStation()
-        val playing = controller.currentState() == RadioController.State.PLAYING
+    private fun updateRdsText(state: RadioController.State, station: RadioStation?) {
+        val playing = state == RadioController.State.PLAYING
+        // controller tylko podczas odtwarzania, czyli zawsze po zakończeniu jego tworzenia.
         face.rdsText = if (prefs.rdsEnabled && station != null && playing) {
             "\u266A " + controller.currentTrackTitle().ifBlank { station.name }
         } else ""
