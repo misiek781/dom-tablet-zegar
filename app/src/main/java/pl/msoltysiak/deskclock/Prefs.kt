@@ -90,7 +90,7 @@ class Prefs(context: Context) {
     val hasAuto get() = sp.contains("auto_lat")
     val autoLat get() = sp.getFloat("auto_lat", 0f).toDouble()
     val autoLon get() = sp.getFloat("auto_lon", 0f).toDouble()
-    val allowHttp get() = bool("allow_http", true)
+    val allowHttp get() = bool("allow_http", false)
 
     fun saveCity(name: String, lat: Double, lon: Double, countryCode: String = "") {
         sp.edit().putString("city_name", name).putFloat("city_lat", lat.toFloat())
