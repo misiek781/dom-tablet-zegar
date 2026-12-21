@@ -96,6 +96,10 @@ Pozostałe elementy burzy i logika rozpoznawania pogody nie zmieniają się.
 
 Aplikacja nie ma wbudowanych aktualizacji OTA. Nowe wersje instaluje się ręcznie z pliku APK zbudowanego w GitHub Actions.
 
+## Starsze Androidy i certyfikaty
+
+Androidy starsze niż 7.1.1 nie znają części współczesnych certyfikatów głównych (np. Let's Encrypt). DeskClock dołącza brakujące, zaufane certyfikaty i używa ich na takich urządzeniach do połączeń HTTPS: katalogu stacji, strumieni radia, pogody i ostrzeżeń. Weryfikacja certyfikatów i nazw hostów pozostaje włączona.
+
 ## Diagnostyka
 
 W **Ustawienia → System → Diagnostyka** znajdują się informacje o wersji, urządzeniu, sieci, pogodzie, kalendarzu, czujnikach i ostatnich błędach. W razie problemów z pogodą lub radiem zacznij od tego ekranu.
