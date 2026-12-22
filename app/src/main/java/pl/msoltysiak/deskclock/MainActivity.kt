@@ -23,8 +23,6 @@ import android.view.Gravity
 import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.View
-import android.view.WindowInsets
-import android.view.WindowInsetsController
 import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -56,6 +54,7 @@ class MainActivity : Activity() {
     private lateinit var backFx: EffectsView
     private lateinit var face: ClockFaceView
     private lateinit var frontFx: EffectsView
+    private lateinit var shortcutBar: ShortcutBar
     private lateinit var dimView: View
     private lateinit var brightness: BrightnessController
     private lateinit var wifiReconnect: WifiReconnect
@@ -126,12 +125,15 @@ class MainActivity : Activity() {
         backFx = EffectsView(this, front = false)
         face = ClockFaceView(this)
         frontFx = EffectsView(this, front = true)
+        shortcutBar = ShortcutBar(this)
         dimView = View(this).apply { setBackgroundColor(0xFF000000.toInt()); alpha = 0f }
         val mp = FrameLayout.LayoutParams.MATCH_PARENT
         root.addView(bgView, FrameLayout.LayoutParams(mp, mp))
         root.addView(backFx, FrameLayout.LayoutParams(mp, mp))
         root.addView(face, FrameLayout.LayoutParams(mp, mp))
         root.addView(frontFx, FrameLayout.LayoutParams(mp, mp))
+        // Pod dimView, więc tryb nocny przyciemnia pasek razem z tarczą.
+        root.addView(shortcutBar, FrameLayout.LayoutParams(mp, 0, Gravity.BOTTOM))
         root.addView(dimView, FrameLayout.LayoutParams(mp, mp))
         setContentView(root)
         radio = RadioCoordinator(this, face)
@@ -183,7 +185,7 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         applySettings()
-        hideSystemUi()
+        applySystemBars()
         brightness.start()
         acquireWifiLock()
         radio.startForForeground(prefs.remoteRadioEnabled, prefs.remoteRadioPort)
@@ -224,7 +226,7 @@ class MainActivity : Activity() {
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (hasFocus) hideSystemUi()
+        if (hasFocus) applySystemBars()
     }
 
     override fun onBackPressed() {
@@ -260,24 +262,10 @@ class MainActivity : Activity() {
         }
     }
 
-    private val hideRunnable = Runnable { hideSystemUi() }
+    private val hideRunnable = Runnable { applySystemBars() }
 
-    private fun hideSystemUi() {
-        if (Build.VERSION.SDK_INT >= 30) {
-            window.setDecorFitsSystemWindows(false)
-            window.insetsController?.let {
-                it.hide(WindowInsets.Type.statusBars() or WindowInsets.Type.navigationBars())
-                it.systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-            }
-        } else {
-            window.decorView.systemUiVisibility = (View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-                or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-                or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-                or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-                or View.SYSTEM_UI_FLAG_FULLSCREEN)
-        }
-    }
+    /** Ukrywa paski systemowe albo, gdy tak wybrano w ustawieniach, zostawia je stale widoczne. */
+    private fun applySystemBars() = SystemBars.apply(window, prefs.showSystemBars)
 
     private fun setupInsets() {
         if (Build.VERSION.SDK_INT >= 28) {
@@ -313,7 +301,7 @@ class MainActivity : Activity() {
                     LayoutElementId.CLOCK -> restartRefreshCycle()
                     LayoutElementId.NOW_PLAYING -> onNowPlayingTap(e.x, e.y)
                 }
-                hideSystemUi()
+                applySystemBars()
                 return true
             }
 
@@ -425,6 +413,7 @@ class MainActivity : Activity() {
         face.calendarFontPercent = prefs.calendarFontPercent
         face.warningFontPercent = prefs.warningFontPercent
         if (!prefs.burnIn) { face.shiftX = 0f; face.shiftY = 0f }
+        configureShortcutBar()
 
         bgView.configure(prefs, weather)
 
@@ -503,6 +492,7 @@ class MainActivity : Activity() {
             shiftIndex = (shiftIndex + 1) % 9
             val m = min(face.width, face.height) * 0.012f
             face.shiftX = ((shiftIndex % 3) - 1) * m
+            shortcutBar.translationX = face.shiftX
             face.shiftY = ((shiftIndex / 3) - 1) * m
             face.invalidate()
         }
@@ -885,6 +875,15 @@ class MainActivity : Activity() {
         frontFx.setConfig(set, strength, intensity, cover)
         face.showIcon = !(prefs.hideIconWithClouds && Fx.CLOUDS in set)
         face.invalidate()
+    }
+
+    /** Pasek zajmuje własne miejsce na dole, żeby nie zasłaniał pól zegara. */
+    private fun configureShortcutBar() {
+        shortcutBar.configure(prefs)
+        shortcutBar.translationX = face.shiftX
+        val height = ShortcutBar.reservedHeight(this, prefs)
+        shortcutBar.layoutParams = shortcutBar.layoutParams.apply { this.height = height }
+        face.layoutParams = (face.layoutParams as FrameLayout.LayoutParams).apply { bottomMargin = height }
     }
 
     private fun onDimChanged(overlay: Float, dark: Boolean) {

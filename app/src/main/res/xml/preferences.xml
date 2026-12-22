@@ -28,6 +28,15 @@
         <CheckBoxPreference android:key="avoid_camera" android:title="@string/p_avoid_camera" android:summary="@string/p_avoid_camera_sum" android:defaultValue="false" />
     </PreferenceScreen>
 
+    <PreferenceScreen android:key="screen_shortcuts" android:title="@string/screen_shortcuts" android:summary="@string/screen_shortcuts_sum">
+        <CheckBoxPreference android:key="show_system_bars" android:title="@string/p_show_system_bars" android:summary="@string/p_show_system_bars_sum" android:defaultValue="true" />
+        <CheckBoxPreference android:key="shortcuts_enabled" android:title="@string/p_shortcuts_enabled" android:summary="@string/p_shortcuts_enabled_sum" android:defaultValue="true" />
+        <Preference android:key="shortcut_1" android:title="@string/p_shortcut_1" />
+        <Preference android:key="shortcut_2" android:title="@string/p_shortcut_2" />
+        <Preference android:key="shortcut_3" android:title="@string/p_shortcut_3" />
+        <Preference android:key="shortcut_4" android:title="@string/p_shortcut_4" />
+    </PreferenceScreen>
+
     <PreferenceScreen android:key="screen_background" android:title="@string/screen_background" android:summary="@string/screen_background_sum">
         <ListPreference android:key="bg_mode" android:title="@string/p_bg_mode" android:entries="@array/bg_mode_entries" android:entryValues="@array/bg_mode_values" android:defaultValue="gradient" android:summary="%s" />
         <pl.msoltysiak.deskclock.ColorPreference android:key="bg_color1" android:title="@string/p_bg_color1" android:defaultValue="#FF13284A" />

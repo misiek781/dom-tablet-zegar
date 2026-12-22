@@ -21,8 +21,6 @@ import android.os.Looper
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
-import android.view.WindowInsets
-import android.view.WindowInsetsController
 import android.view.WindowManager
 import android.widget.Button
 import android.widget.CheckBox
@@ -99,7 +97,10 @@ class LayoutEditorActivity : Activity() {
         }
         bg.configure(prefs, weather)
         root.addView(bg, FrameLayout.LayoutParams(-1, -1))
-        root.addView(editor, FrameLayout.LayoutParams(-1, -1))
+        // Ta sama geometria co na zegarze, który oddaje dół ekranu paskowi skrótów.
+        root.addView(editor, FrameLayout.LayoutParams(-1, -1).apply {
+            bottomMargin = ShortcutBar.reservedHeight(this@LayoutEditorActivity, prefs)
+        })
         buildPanel()
         setContentView(root)
         setupInsets()
@@ -109,7 +110,7 @@ class LayoutEditorActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        hideSystemUi()
+        SystemBars.apply(window, prefs.showSystemBars)
         handler.removeCallbacks(tick)
         handler.post(tick)
     }
@@ -127,21 +128,6 @@ class LayoutEditorActivity : Activity() {
             val lp = window.attributes
             lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
             window.attributes = lp
-        }
-    }
-
-    private fun hideSystemUi() {
-        if (Build.VERSION.SDK_INT >= 30) {
-            window.setDecorFitsSystemWindows(false)
-            window.insetsController?.let {
-                it.hide(WindowInsets.Type.statusBars() or WindowInsets.Type.navigationBars())
-                it.systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-            }
-        } else {
-            window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or
-                View.SYSTEM_UI_FLAG_LAYOUT_STABLE or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or
-                View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
-                View.SYSTEM_UI_FLAG_FULLSCREEN
         }
     }
 

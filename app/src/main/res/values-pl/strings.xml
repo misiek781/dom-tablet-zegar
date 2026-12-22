@@ -249,4 +249,24 @@
     <string name="document_understood">Rozumiem</string>
     <string name="manual_fallback">DeskClock wyświetla zegar, pogodę, kalendarz, ostrzeżenia i radio internetowe. Przytrzymaj zegar, aby otworzyć Ustawienia. Przytrzymaj dowolne inne widoczne pole, aby otworzyć edytor układu z zaznaczonym tym polem. W edytorze przesuń lub zmień rozmiar pól, a następnie wybierz Zapisz. Dotknij ikony radia, aby otworzyć sterowanie.</string>
     <string name="whats_new_fallback">Ta wersja dodaje przewijanie panelu radia i zmianę kolejności stacji, wybór streamów, bezpośrednie otwieranie edytora, automatyczne kopie układu, import i eksport layoutu oraz osobne ustawienia błysków burzy w dzień i w nocy.</string>
+
+    <!-- Pasek nawigacji i skróty -->
+    <string name="screen_shortcuts">Pasek nawigacji i skróty</string>
+    <string name="screen_shortcuts_sum">Paski systemowe, przycisk Pulpit i skróty do aplikacji</string>
+    <string name="p_show_system_bars">Pokazuj pasek nawigacji</string>
+    <string name="p_show_system_bars_sum">Paski systemowe są stale widoczne. Wyłącz, aby zegar zajmował cały ekran.</string>
+    <string name="p_shortcuts_enabled">Pasek skrótów</string>
+    <string name="p_shortcuts_enabled_sum">Ikony na dole ekranu: Pulpit i wybrane aplikacje. W trybie ekranu startowego przycisk Pulpit jest ukryty.</string>
+    <string name="p_shortcut_1">Skrót 1</string>
+    <string name="p_shortcut_2">Skrót 2</string>
+    <string name="p_shortcut_3">Skrót 3</string>
+    <string name="p_shortcut_4">Skrót 4</string>
+    <string name="shortcut_none">Brak</string>
+    <string name="shortcut_missing_fmt">Niezainstalowana: %1$s</string>
+    <string name="shortcut_choose">Skrót %1$d – wybierz aplikację</string>
+    <string name="shortcut_remove">Usuń skrót</string>
+    <string name="shortcut_loading">Wczytywanie listy aplikacji…</string>
+    <string name="shortcut_home">Pulpit</string>
+    <string name="shortcut_missing">Tej aplikacji nie ma na tablecie. Zmień skrót w ustawieniach.</string>
+    <string name="shortcut_home_failed">Nie udało się otworzyć pulpitu.</string>
 </resources>

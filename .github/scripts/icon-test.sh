@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Test ikon Meteocons na emulatorze. Aplikacja musi być już zainstalowana (smoke-test.sh).
+# Testy na emulatorze (ikony Meteocons, pasek skrótów i paski systemowe). Aplikacja musi być już zainstalowana (smoke-test.sh).
 # Użycie: icon-test.sh <plik androidTest.apk> <katalog na logi>
 set -euo pipefail
 
@@ -17,6 +17,6 @@ adb pull "/sdcard/Android/data/$PKG/files/meteocons.png" "$LOG_DIR/meteocons.png
 
 # „am instrument” kończy się kodem 0 także po nieudanym teście.
 if ! grep -q '^OK (' "$RESULT"; then
-  echo "::error::Test ikon Meteocons nie powiódł się"
+  echo "::error::Testy na emulatorze nie powiodły się"
   exit 1
 fi
