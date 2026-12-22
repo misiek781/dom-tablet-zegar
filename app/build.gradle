@@ -19,6 +19,8 @@ android {
         applicationId "pl.msoltysiak.deskclock"
         minSdk 19          // Android 4.4
         targetSdk 34       // wymagane przez nowe Androidy (Pixel 9 Pro)
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        multiDexEnabled true   // z Lottie jest ponad 64 tys. metod; bez tego minSdk 19 się nie zbuduje
         versionCode otaVersionCode
         versionName otaVersionName
     }
@@ -110,8 +112,17 @@ tasks.configureEach { task ->
 dependencies {
     implementation "org.jetbrains.kotlin:kotlin-stdlib:1.9.24"
     implementation "androidx.core:core:1.13.1"
+    implementation "androidx.multidex:multidex:2.0.1"   // tylko dla Androida 4.4
     // Ostatnia stabilna linia ExoPlayer 2.x obsługuje minSdk 19.
     // Dodajemy tylko rdzeń i HLS, bez modułu UI i pozostałych formatów.
     implementation "com.google.android.exoplayer:exoplayer-core:2.19.1"
     implementation "com.google.android.exoplayer:exoplayer-hls:2.19.1"
+    // Animacje ikon Meteocons (minSdk 16). Używamy tylko LottieDrawable z plikami z APK, bez pobierania
+    // z sieci. AppCompat jest potrzebny wyłącznie nieużywanemu LottieAnimationView.
+    implementation("com.airbnb.android:lottie:6.7.1") {
+        exclude group: "androidx.appcompat"
+    }
+    // Tylko test na emulatorze; nie trafia do APK aplikacji.
+    androidTestImplementation "androidx.test:runner:1.5.2"
+    androidTestImplementation "junit:junit:4.13.2"
 }

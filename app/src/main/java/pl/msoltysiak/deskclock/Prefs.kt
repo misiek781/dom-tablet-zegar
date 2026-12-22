@@ -45,7 +45,8 @@ class Prefs(context: Context) {
     val iconOpacity get() = int("icon_opacity", 55).coerceIn(0, 100) / 100f
     val iconDim get() = int("icon_dim", 20).coerceIn(0, 80) / 100f
     val hideIconWithClouds get() = bool("hide_icon_with_clouds", false)
-    val iconSet get() = str("icon_set", "photo")
+    val iconSet get() = str("icon_set", "meteocons")
+    val iconAnimated get() = bool("icon_animated", true)
 
     // Tło
     val bgMode get() = str("bg_mode", "gradient")

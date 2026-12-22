@@ -41,13 +41,15 @@ jobs:
         run: |
           set -euo pipefail
           chmod +x gradlew
-          ./gradlew --no-daemon assembleDebug
+          ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest
 
       - name: Upload APK for the emulator jobs
         uses: actions/upload-artifact@v4
         with:
           name: smoke-test-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: |
+            app/build/outputs/apk/debug/app-debug.apk
+            app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
           if-no-files-found: error
           retention-days: 1
 
@@ -90,7 +92,9 @@ jobs:
           api-level: ${{ matrix.api-level }}
           target: default
           arch: x86_64
-          script: bash .github/scripts/smoke-test.sh apk/app-debug.apk smoke-logs
+          script: |
+            bash .github/scripts/smoke-test.sh apk/debug/app-debug.apk smoke-logs
+            bash .github/scripts/icon-test.sh apk/androidTest/debug/app-debug-androidTest.apk smoke-logs
 
       - name: Upload logcat
         if: always()

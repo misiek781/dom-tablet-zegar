@@ -1,17 +1,18 @@
 package pl.msoltysiak.deskclock
 
-import android.app.Application
 import android.os.Process
 import android.preference.PreferenceManager
 import android.util.Log
+import androidx.multidex.MultiDexApplication
 import kotlin.system.exitProcess
 
-class App : Application() {
+class App : MultiDexApplication() {
     @Suppress("DEPRECATION")
     override fun onCreate() {
         super.onCreate()
         Diag.init(this)
         AppTls.install(this)
+        keepIconSetOnUpdate()
         try {
             PreferenceManager.setDefaultValues(this, R.xml.preferences, false)
         } catch (e: Exception) {
@@ -43,5 +44,16 @@ class App : Application() {
                 previous?.uncaughtException(thread, ex)
             }
         }
+    }
+
+    /**
+     * Meteocons to zestaw domyślny tylko w nowych instalacjach. Dotychczasowa instalacja bez zapisanego
+     * wyboru zostaje przy „Photo”. Musi działać przed zapisaniem wartości domyślnych.
+     */
+    @Suppress("DEPRECATION")
+    private fun keepIconSetOnUpdate() {
+        val sp = PreferenceManager.getDefaultSharedPreferences(this)
+        val existingInstall = sp.contains("migr_sleet")
+        if (existingInstall && !sp.contains("icon_set")) sp.edit().putString("icon_set", "photo").apply()
     }
 }

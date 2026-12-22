@@ -20,6 +20,7 @@ LOGCAT_PID=$!
 
 finish() {
   local status=$?
+  adb exec-out screencap -p > "$LOG_DIR/ekran.png" || true
   adb shell dumpsys activity activities > "$LOG_DIR/activities.txt" 2>&1 || true
   sleep 2
   kill "$LOGCAT_PID" 2>/dev/null || true

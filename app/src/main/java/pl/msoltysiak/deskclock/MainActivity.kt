@@ -419,6 +419,7 @@ class MainActivity : Activity() {
         face.iconOpacity = prefs.iconOpacity
         face.iconDim = prefs.iconDim
         face.iconSet = prefs.iconSet
+        face.iconAnimated = prefs.iconAnimated
         face.edgePercent = prefs.edgePercent
         face.avoidCamera = prefs.avoidCamera
         face.calendarFontPercent = prefs.calendarFontPercent

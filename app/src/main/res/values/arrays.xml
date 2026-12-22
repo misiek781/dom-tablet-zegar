@@ -11,8 +11,8 @@
     <string-array name="forecast_days_values" translatable="false"><item>0</item><item>1</item><item>2</item><item>3</item></string-array>
     <string-array name="landscape_entries"><item>Landscape – automatic 180° rotation</item><item>Landscape</item><item>Reverse landscape (180°)</item></string-array>
     <string-array name="landscape_values" translatable="false"><item>sensor</item><item>normal</item><item>reverse</item></string-array>
-    <string-array name="icon_set_entries"><item>Photo</item><item>Classic</item></string-array>
-    <string-array name="icon_set_values" translatable="false"><item>photo</item><item>classic</item></string-array>
+    <string-array name="icon_set_entries"><item>Meteocons</item><item>Photo</item><item>Classic</item></string-array>
+    <string-array name="icon_set_values" translatable="false"><item>meteocons</item><item>photo</item><item>classic</item></string-array>
     <string-array name="bg_mode_entries"><item>Black</item><item>Solid colour</item><item>Manual gradient</item><item>Day-cycle gradient</item><item>Image</item><item>Photo frame</item></string-array>
     <string-array name="bg_mode_values" translatable="false"><item>black</item><item>solid</item><item>gradient</item><item>daycycle</item><item>image</item><item>frame</item></string-array>
     <string-array name="bg_dir_entries"><item>Vertical</item><item>Horizontal</item><item>Diagonal</item><item>Radial</item></string-array>

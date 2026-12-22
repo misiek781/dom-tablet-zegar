@@ -75,6 +75,11 @@ open class ClockFaceView(context: Context) : View(context) {
     var iconOpacity = 0.55f
     var iconDim = 0.2f
     var iconSet = "photo"
+    /** Animacja zestawu Meteocons; edytor układu pokazuje ikonę statyczną. */
+    var iconAnimated = false
+    private val meteocons = MeteoconsIcons(this)
+    /** Jedno zadanie na cały widok, żeby dodatkowe odrysowania nie mnożyły kolejnych klatek. */
+    private val nextIconFrame = Runnable { invalidate() }
     var edgePercent = 4
     var avoidCamera = false
     var outlinePx = 0f
@@ -508,7 +513,12 @@ open class ClockFaceView(context: Context) : View(context) {
         }
         iconBounds.set(left, top, left + side, top + side)
         c.save(); c.clipRect(r)
-        if (iconSet != "classic") {
+        if (iconSet == "meteocons") {
+            val animating = meteocons.draw(c, k, isDay, iconBounds,
+                (255f * iconOpacity).toInt().coerceIn(0, 255), iconDim, iconAnimated)
+            removeCallbacks(nextIconFrame)
+            if (animating) postDelayed(nextIconFrame, MeteoconsIcons.FRAME_MS)
+        } else if (iconSet != "classic") {
             PhotoWeatherIcons.draw(context, c, k, isDay, iconBounds,
                 (255f * iconOpacity).toInt().coerceIn(0, 255), iconDim)
         } else {

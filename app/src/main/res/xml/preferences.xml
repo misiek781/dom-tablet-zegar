@@ -15,7 +15,8 @@
         <CheckBoxPreference android:key="temp_colors" android:title="@string/p_temp_colors" android:summary="@string/p_temp_colors_sum" android:defaultValue="false" />
         <pl.msoltysiak.deskclock.SeekBarPreference android:key="outline_width" android:title="@string/p_outline_width" android:defaultValue="0" app:minValue="0" app:maxValue="8" app:unitSuffix=" pt" />
         <pl.msoltysiak.deskclock.ColorPreference android:key="outline_color" android:title="@string/p_outline_color" android:defaultValue="#FF000000" />
-        <ListPreference android:key="icon_set" android:title="@string/p_icon_set" android:entries="@array/icon_set_entries" android:entryValues="@array/icon_set_values" android:defaultValue="photo" android:summary="%s" />
+        <ListPreference android:key="icon_set" android:title="@string/p_icon_set" android:entries="@array/icon_set_entries" android:entryValues="@array/icon_set_values" android:defaultValue="meteocons" android:summary="%s" />
+        <CheckBoxPreference android:key="icon_animated" android:title="@string/p_icon_animated" android:summary="@string/p_icon_animated_sum" android:defaultValue="true" />
         <pl.msoltysiak.deskclock.SeekBarPreference android:key="icon_opacity" android:title="@string/p_icon_opacity" android:defaultValue="55" app:minValue="0" app:maxValue="100" app:unitSuffix="%" />
         <pl.msoltysiak.deskclock.SeekBarPreference android:key="icon_dim" android:title="@string/p_icon_dim" android:defaultValue="20" app:minValue="0" app:maxValue="80" app:unitSuffix="%" />
         <CheckBoxPreference android:key="hide_icon_with_clouds" android:title="@string/p_hide_icon" android:defaultValue="false" />

@@ -3,6 +3,7 @@
 ## 4.2.x — wersja na tablet domowy
 
 - **Radio:** nowy katalog z listą polskich stacji filtrowaną podczas pisania i wyszukiwaniem na całym świecie, wyłącznik czasowy (30/60/90 minut) i korektor (**Bas**, **Mowa**) w panelu radia oraz **RDS**, czyli tytuł utworu w polu daty.
+- **Ikony pogody Meteocons:** nowy, animowany zestaw dużej ikony pogody z osobnymi ikonami na dzień i noc (**Ustawienia → Wygląd → Zestaw dużej ikony pogody**). Domyślny w nowych instalacjach; w obecnych zostaje wybrany wcześniej zestaw. Animację można wyłączyć. Autor ikon: Bas Milius, licencja MIT.
 - Usunięto wbudowane aktualizacje OTA: sekcję **Ustawienia → Aktualizacje**, etykietę **Aktualizacja** na ekranie głównym i sprawdzanie nowych wersji w cyklu odświeżania. Aplikacja nie łączy się już z repozytorium wydań autora.
 - **Ramka na zdjęcia:** tłem może być pokaz do 300 zdjęć z folderu wybranego na tablecie, zmieniany co 3–30 minut (**Ustawienia → Tło**). Bez uprawnienia do zdjęć i bez wysyłania ich gdziekolwiek.
 - Instrukcja i okno **Co nowego** są wbudowane w aplikację i działają bez internetu.
