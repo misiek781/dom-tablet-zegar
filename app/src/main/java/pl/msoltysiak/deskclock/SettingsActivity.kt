@@ -6,6 +6,7 @@ import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
@@ -21,6 +22,9 @@ import android.text.SpannableString
 import android.text.Spanned
 import android.text.style.ForegroundColorSpan
 import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ArrayAdapter
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -63,6 +67,7 @@ class SettingsFragment : PreferenceFragment(), SharedPreferences.OnSharedPrefere
         click("bg_image_pick") { pickImage() }
         click("frame_folder") { pickFrameFolder() }
         click("layout_editor") { startActivity(Intent(activity, LayoutEditorActivity::class.java)) }
+        for (number in 1..Shortcuts.COUNT) click("shortcut_$number") { showShortcutChooser(number) }
         click("user_manual") { activity?.let { AppDocuments.showManual(it) } }
         click("now_playing_access") { activity?.let { NowPlaying.openAccessSettings(it) } }
         findPreference("remote_radio_address")?.isSelectable = true
@@ -269,6 +274,15 @@ class SettingsFragment : PreferenceFragment(), SharedPreferences.OnSharedPrefere
             if (BackgroundView.imageFile(act).exists()) R.string.p_bg_pick_sum_ok else R.string.p_bg_pick_sum_none
         )
 
+        // pasek skrótów
+        prefs.shortcuts.forEachIndexed { index, packageName ->
+            enable("shortcut_${index + 1}", prefs.shortcutsEnabled)
+            findPreference("shortcut_${index + 1}")?.summary = when {
+                packageName.isBlank() -> getString(R.string.shortcut_none)
+                else -> Shortcuts.label(act, packageName) ?: getString(R.string.shortcut_missing_fmt, packageName)
+            }
+        }
+
         // ikona / obrys
         enable("outline_color", (prefs.outlineWidth) > 0)
         enable("wifi_reconnect_minutes", prefs.wifiReconnectEnabled)
@@ -375,6 +389,41 @@ class SettingsFragment : PreferenceFragment(), SharedPreferences.OnSharedPrefere
                     .setNegativeButton(android.R.string.cancel, null).show()
             }
         }.start()
+    }
+
+    // ---------------------------------------------------------------- pasek skrótów
+    private fun showShortcutChooser(number: Int) {
+        val act = activity ?: return
+        Toast.makeText(act, R.string.shortcut_loading, Toast.LENGTH_SHORT).show()
+        Thread {
+            val apps = try { Shortcuts.installedApps(act) } catch (e: Exception) {
+                Diag.log("Lista aplikacji: ${e.javaClass.simpleName}: ${e.message}")
+                emptyList()
+            }
+            act.runOnUiThread {
+                if (!isAdded || act.isFinishing) return@runOnUiThread
+                AlertDialog.Builder(act).setTitle(getString(R.string.shortcut_choose, number))
+                    .setAdapter(AppListAdapter(act, apps)) { _, which -> prefs.setShortcut(number, apps[which].packageName) }
+                    .setNeutralButton(R.string.shortcut_remove) { _, _ -> prefs.setShortcut(number, "") }
+                    .setNegativeButton(android.R.string.cancel, null).show()
+            }
+        }.start()
+    }
+
+    /** Wiersz listy: ikona i nazwa aplikacji. */
+    private class AppListAdapter(context: Context, apps: List<LaunchableApp>) :
+        ArrayAdapter<LaunchableApp>(context, android.R.layout.simple_list_item_1, apps) {
+        override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+            val row = super.getView(position, convertView, parent) as TextView
+            val app = getItem(position) ?: return row
+            val density = context.resources.displayMetrics.density
+            val size = (36 * density).toInt()
+            app.icon?.setBounds(0, 0, size, size)
+            row.text = app.label
+            row.compoundDrawablePadding = (14 * density).toInt()
+            row.setCompoundDrawables(app.icon, null, null, null)
+            return row
+        }
     }
 
     // ---------------------------------------------------------------- ramka na zdjęcia

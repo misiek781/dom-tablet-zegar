@@ -20,6 +20,7 @@ Aplikacja sama nie sprawdza ani nie pobiera aktualizacji. Instrukcja i lista zmi
 - efekty pogodowe, w tym burza, którą można osobno wyłączyć w dzień i w nocy
 - ostrzeżenia meteorologiczne IMGW
 - radio internetowe z katalogiem stacji, wyłącznikiem czasowym, korektorem i tytułem utworu (RDS), sterowane z telefonu przez przeglądarkę (adres `IP:port`, kod QR)
+- pasek skrótów na dole ekranu: przycisk „Pulpit” i do 4 wybranych aplikacji
 - edytor układu WYSIWYG: przesuwanie i skalowanie pól na ekranie, automatyczna kopia poprzedniego układu przy każdym zapisie
 - eksport i import układu, osobno dla proporcji ekranu 4:3, 20:9 i innych
 - instrukcja przy pierwszym uruchomieniu i okno „Co nowego" po każdej aktualizacji

@@ -21,6 +21,18 @@ Od startu aplikacji DeskClock pracuje w cyklu 5-minutowym. Licznik przyjmuje kol
 
 Odtwarzanie radia nie wstrzymuje harmonogramu. Operacje sieciowe są wykonywane poza głównym wątkiem, z niskim priorytetem.
 
+## Pasek nawigacji i skróty
+
+Obie funkcje są w **Ustawienia → Pasek nawigacji i skróty** i są domyślnie włączone.
+
+- **Pokazuj pasek nawigacji** — paski systemowe są stale widoczne na zegarze i w edytorze układu. Po wyłączeniu zegar zajmuje cały ekran, a paski pojawiają się na chwilę po przesunięciu palcem od krawędzi.
+- **Pasek skrótów** — mały rząd ikon na dole ekranu. Zegar jest wtedy odrobinę niższy, żeby pasek niczego nie zasłaniał.
+  - **Pulpit** (ikona domku) otwiera ekran startowy tabletu. W trybie ekranu startowego (launcher) przycisk jest ukryty, bo wracałby do zegara.
+  - **Skrót 1–4** — dotknij pozycji i wybierz aplikację z listy. **Usuń skrót** zwalnia miejsce.
+  - Gdy wybrana aplikacja została odinstalowana, dotknięcie skrótu pokazuje komunikat.
+
+Przejście na pulpit lub do innej aplikacji zatrzymuje radio DeskClock, bo gra ono tylko przy widocznym zegarze.
+
 ## Ikona pogody
 
 W **Ustawienia → Wygląd → Zestaw dużej ikony pogody** wybierzesz **Meteocons**, **Photo** albo **Klasyczne**. Ikony Meteocons (autor: Bas Milius, licencja MIT) są animowane i mają osobne wersje na dzień i noc. Przełącznik **Animacja ikony pogody** zatrzymuje ruch. Gdy tablet rysuje animację zbyt wolno, aplikacja sama pokazuje ikonę statyczną.

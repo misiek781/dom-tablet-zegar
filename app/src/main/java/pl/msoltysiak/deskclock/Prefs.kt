@@ -137,6 +137,12 @@ class Prefs(context: Context) {
     val luxDark get() = int("lux_dark", 5)
     val luxBright get() = int("lux_bright", 300)
 
+    // Paski systemowe i pasek skrótów (nazwy pakietów; pusty = brak skrótu)
+    val showSystemBars get() = bool("show_system_bars", true)
+    val shortcutsEnabled get() = bool("shortcuts_enabled", true)
+    val shortcuts: List<String> get() = (1..Shortcuts.COUNT).map { str("shortcut_$it", "") }
+    fun setShortcut(number: Int, packageName: String) { sp.edit().putString("shortcut_$number", packageName).apply() }
+
     // System
     val autostart get() = bool("autostart", true)
     val launcherMode get() = bool("launcher_mode", false)

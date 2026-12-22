@@ -58,4 +58,24 @@
     <string name="p_user_manual">User manual</string><string name="p_user_manual_sum">Open the manual built into the app</string><string name="manual_title">Welcome to DeskClock</string><string name="whats_new_title">What’s new in DeskClock %1$s</string><string name="document_understood">Got it</string>
     <string name="manual_fallback">DeskClock displays a clock, weather, calendar, warnings and internet radio. Long-press the clock to open Settings. Long-press any other visible field to open the layout editor with that field selected. In the editor, move and resize fields, then tap Save. Tap the radio icon to open radio controls.</string>
     <string name="whats_new_fallback">This version adds radio panel scrolling and station ordering, stream selection, direct layout editing, automatic layout backups, layout import/export and separate day/night lightning settings.</string>
+
+    <!-- Pasek nawigacji i skróty -->
+    <string name="screen_shortcuts">Navigation bar and shortcuts</string>
+    <string name="screen_shortcuts_sum">System bars, Home button and app shortcuts</string>
+    <string name="p_show_system_bars">Show navigation bar</string>
+    <string name="p_show_system_bars_sum">System bars stay visible. Turn off for a full-screen clock.</string>
+    <string name="p_shortcuts_enabled">Shortcut bar</string>
+    <string name="p_shortcuts_enabled_sum">Icons at the bottom: Home and chosen apps. Home is hidden in launcher mode.</string>
+    <string name="p_shortcut_1">Shortcut 1</string>
+    <string name="p_shortcut_2">Shortcut 2</string>
+    <string name="p_shortcut_3">Shortcut 3</string>
+    <string name="p_shortcut_4">Shortcut 4</string>
+    <string name="shortcut_none">None</string>
+    <string name="shortcut_missing_fmt">Not installed: %1$s</string>
+    <string name="shortcut_choose">Shortcut %1$d – choose an app</string>
+    <string name="shortcut_remove">Remove shortcut</string>
+    <string name="shortcut_loading">Loading apps…</string>
+    <string name="shortcut_home">Home</string>
+    <string name="shortcut_missing">This app is not installed. Change the shortcut in settings.</string>
+    <string name="shortcut_home_failed">Could not open the home screen.</string>
 </resources>
