@@ -58,11 +58,11 @@ class ShortcutsTest {
     fun paskiSystemoweDomyslnieWidoczneIWylaczalne() {
         for (screen in listOf(MainActivity::class.java, LayoutEditorActivity::class.java)) {
             uruchom(screen)
-            czekaj("$screen: paski powinny być widoczne") { barsVisible() }
+            czekaj("$screen: paski powinny być widoczne") { barsAre(visible = true) }
             zamknij()
             sp.edit().putBoolean("show_system_bars", false).commit()
             uruchom(screen)
-            czekaj("$screen: paski powinny być ukryte") { !barsVisible() }
+            czekaj("$screen: paski powinny być ukryte") { barsAre(visible = false) }
             zamknij()
             sp.edit().remove("show_system_bars").commit()
         }
@@ -96,14 +96,27 @@ class ShortcutsTest {
         return null
     }
 
-    private fun barsVisible(): Boolean {
+    /** Oba paski (stanu i nawigacji) muszą być w tym samym, oczekiwanym stanie. */
+    private fun barsAre(visible: Boolean): Boolean {
         val window = activity!!.window
+        val fullscreen = window.attributes.flags and WindowManager.LayoutParams.FLAG_FULLSCREEN != 0
+        if (fullscreen == visible) return false
         return if (Build.VERSION.SDK_INT >= 30) {
-            window.decorView.rootWindowInsets?.isVisible(WindowInsets.Type.navigationBars()) == true
+            val insets = window.decorView.rootWindowInsets ?: return false
+            insets.isVisible(WindowInsets.Type.statusBars()) == visible &&
+                insets.isVisible(WindowInsets.Type.navigationBars()) == visible
         } else {
-            window.decorView.systemUiVisibility and View.SYSTEM_UI_FLAG_HIDE_NAVIGATION == 0 &&
-                window.attributes.flags and WindowManager.LayoutParams.FLAG_FULLSCREEN == 0
+            (window.decorView.systemUiVisibility and View.SYSTEM_UI_FLAG_HIDE_NAVIGATION == 0) == visible
         }
+    }
+
+    private fun barsState(): String {
+        val window = activity?.window ?: return "brak okna"
+        val flags = "flagi=0x${Integer.toHexString(window.attributes.flags)}"
+        if (Build.VERSION.SDK_INT < 30) return "$flags, systemUi=${window.decorView.systemUiVisibility}"
+        val insets = window.decorView.rootWindowInsets ?: return "$flags, brak insets"
+        return "$flags, stan=${insets.isVisible(WindowInsets.Type.statusBars())}/${insets.getInsets(WindowInsets.Type.statusBars())}" +
+            ", nawigacja=${insets.isVisible(WindowInsets.Type.navigationBars())}/${insets.getInsets(WindowInsets.Type.navigationBars())}"
     }
 
     private fun uruchom(screen: Class<out Activity>) {
@@ -126,7 +139,7 @@ class ShortcutsTest {
             instrumentation.runOnMainSync { ok = condition() }
             if (!ok) SystemClock.sleep(100)
         }
-        assertTrue(message, ok)
+        assertTrue("$message; ${barsState()}", ok)
     }
 
     private fun wyczysc() {
