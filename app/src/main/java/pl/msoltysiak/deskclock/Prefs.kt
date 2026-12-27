@@ -72,6 +72,12 @@ class Prefs(context: Context) {
     fun rememberFrame(id: String, index: Int) {
         sp.edit().putString("frame_current", id).putInt("frame_index", index).apply()
     }
+    // Sekcja Ramka (pełnoekranowy pokaz w Panoramie): układ, samoczynny powrót i ostatnio pokazane zdjęcie
+    val frameLayout get() = if (str("frame_layout", FRAME_LAYOUT_AUTO) == FRAME_LAYOUT_SINGLE) FRAME_LAYOUT_SINGLE else FRAME_LAYOUT_AUTO
+    fun setFrameLayout(value: String) { sp.edit().putString("frame_layout", value).apply() }
+    val frameAutoReturnMinutes get() = str("frame_auto_return", "0").toIntOrNull()?.coerceIn(0, 120) ?: 0
+    val frameShowCurrent get() = str("frame_show_current", "")
+    fun rememberFrameShow(id: String) { sp.edit().putString("frame_show_current", id).apply() }
     val dayIntensity get() = int("day_intensity", 65).coerceIn(0, 100)
 
     // Kalendarz
@@ -194,6 +200,8 @@ class Prefs(context: Context) {
 
     companion object {
         val PANORAMA_BACKGROUNDS = listOf("landscape", "frame", "image")
+        const val FRAME_LAYOUT_AUTO = "auto"
+        const val FRAME_LAYOUT_SINGLE = "single"
         val ALL_FX = setOf("rain", "snow", "sleet", "storm", "clouds", "sun", "fog", "stars")
     }
 }

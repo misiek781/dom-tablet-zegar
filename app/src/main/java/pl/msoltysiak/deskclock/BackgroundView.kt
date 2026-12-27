@@ -316,7 +316,7 @@ class BackgroundView(context: Context) : View(context) {
             }
         }
 
-        private fun blurred(source: Bitmap, amount: Int, keepSource: Boolean = false): Bitmap {
+        internal fun blurred(source: Bitmap, amount: Int, keepSource: Boolean = false): Bitmap {
             if (amount <= 0) return source
             val factor = 1f + amount * 0.5f
             val w = max(8, (source.width / factor).toInt())

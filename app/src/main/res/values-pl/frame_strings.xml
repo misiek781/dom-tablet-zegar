@@ -13,4 +13,20 @@
     <string name="frame_hint_no_access">Folder jest niedostępny. Wybierz go ponownie: Ustawienia → Tło → Folder ze zdjęciami</string>
     <string name="frame_hint_empty">W wybranym folderze nie ma zdjęć, które można pokazać</string>
     <string-array name="frame_order_entries"><item>Według nazwy pliku</item><item>Od najstarszych (data pliku)</item><item>Losowo</item></string-array>
+    <string name="p_frame_layout">Układ sekcji Ramka</string>
+    <string name="p_frame_auto_return">Samoczynny powrót do Panoramy</string>
+    <string-array name="frame_layout_entries"><item>Automatyczny (dwa pionowe obok siebie)</item><item>Zawsze jedno zdjęcie</item></string-array>
+    <string-array name="frame_auto_return_entries"><item>Wyłączony</item><item>Po 30 min bez dotyku</item><item>Po 60 min bez dotyku</item></string-array>
+    <string name="frame_show_back_desc">Wróć do Panoramy</string>
+    <string name="frame_show_prev">Poprzednie zdjęcie</string>
+    <string name="frame_show_next">Następne zdjęcie</string>
+    <string name="frame_show_pause">Wstrzymaj pokaz</string>
+    <string name="frame_show_resume">Wznów pokaz</string>
+    <string name="frame_show_layout_auto">Układ: auto</string>
+    <string name="frame_show_layout_single">Układ: jedno</string>
+    <string name="frame_show_pick">Wybierz folder ze zdjęciami</string>
+    <string name="frame_show_pick_detail">Ramka pokazuje zdjęcia z folderu wybranego w ustawieniach tła.</string>
+    <string name="frame_show_no_access">Folder jest niedostępny. Wybierz go ponownie w ustawieniach tła.</string>
+    <string name="frame_show_empty">W wybranym folderze nie ma zdjęć, które można pokazać.</string>
+    <string name="frame_show_open_settings">Ustawienia tła</string>
 </resources>

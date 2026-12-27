@@ -48,6 +48,8 @@
         <Preference android:key="frame_folder" android:title="@string/p_frame_folder" />
         <ListPreference android:key="frame_interval" android:title="@string/p_frame_interval" android:entries="@array/frame_interval_entries" android:entryValues="@array/frame_interval_values" android:defaultValue="5" android:summary="%s" />
         <ListPreference android:key="frame_order" android:title="@string/p_frame_order" android:entries="@array/frame_order_entries" android:entryValues="@array/frame_order_values" android:defaultValue="name" android:summary="%s" />
+        <ListPreference android:key="frame_layout" android:title="@string/p_frame_layout" android:entries="@array/frame_layout_entries" android:entryValues="@array/frame_layout_values" android:defaultValue="auto" android:summary="%s" />
+        <ListPreference android:key="frame_auto_return" android:title="@string/p_frame_auto_return" android:entries="@array/frame_auto_return_entries" android:entryValues="@array/frame_auto_return_values" android:defaultValue="0" android:summary="%s" />
         <ListPreference android:key="bg_fit" android:title="@string/p_bg_fit" android:entries="@array/bg_fit_entries" android:entryValues="@array/bg_fit_values" android:defaultValue="crop" android:summary="%s" />
         <pl.msoltysiak.deskclock.SeekBarPreference android:key="bg_image_dim" android:title="@string/p_bg_dim" android:defaultValue="40" app:minValue="0" app:maxValue="90" app:unitSuffix="%" />
         <CheckBoxPreference android:key="bg_image_gradient" android:title="@string/p_bg_grad" android:summary="@string/p_bg_grad_sum" android:defaultValue="true" />
