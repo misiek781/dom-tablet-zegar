@@ -22,9 +22,10 @@ import java.util.concurrent.Executors
  * Zestaw „Meteocons” (Bas Milius, MIT, styl Fill): animacje Lottie i statyczne PNG wbudowane w APK.
  * Nic nie jest pobierane z sieci. PNG widać do czasu wczytania animacji oraz zamiast niej, gdy jest
  * wyłączona, nie da się jej odczytać albo tablet rysuje ją za wolno.
+ * [small] wygładza ikonę statyczną rysowaną dużo mniejszą niż plik PNG.
  * Jeden egzemplarz na widok; metody wywoływać w wątku UI.
  */
-class MeteoconsIcons(private val view: View) {
+class MeteoconsIcons(private val view: View, private val small: Boolean = false) {
     private class Icon(val image: Int, val animation: Int)
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
@@ -58,7 +59,7 @@ class MeteoconsIcons(private val view: View) {
 
     private fun staticImage(id: Int): Bitmap? {
         if (imageId != id) {
-            image = BitmapFactory.decodeResource(view.resources, id)
+            image = BitmapFactory.decodeResource(view.resources, id)?.apply { if (small) setHasMipMap(true) }
             imageId = id
         }
         return image

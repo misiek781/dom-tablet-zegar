@@ -78,4 +78,17 @@
     <string name="shortcut_home">Home</string>
     <string name="shortcut_missing">This app is not installed. Change the shortcut in settings.</string>
     <string name="shortcut_home_failed">Could not open the home screen.</string>
+
+    <!-- Styl Panorama -->
+    <string name="p_face_style">Screen style</string>
+    <string name="panorama_weather">Weather</string>
+    <string name="panorama_radio">Radio</string>
+    <string name="panorama_frame">Frame</string>
+    <string name="panorama_alarm">Alarm</string>
+    <string name="panorama_play">Play radio</string>
+    <string name="panorama_pause">Pause radio</string>
+    <string name="panorama_feels_like">feels like %1$s</string>
+    <string name="panorama_no_weather">Waiting for weather data…</string>
+    <string name="panorama_auto_location">Your location</string>
+    <string name="alarm_missing">No alarm app found.</string>
 </resources>

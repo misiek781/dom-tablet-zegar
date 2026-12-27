@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Testy na emulatorze (ikony Meteocons, pasek skrótów i paski systemowe). Aplikacja musi być już zainstalowana (smoke-test.sh).
+# Testy na emulatorze (ikony Meteocons, pasek skrótów, paski systemowe i styl Panorama). Aplikacja musi być już zainstalowana (smoke-test.sh).
 # Użycie: icon-test.sh <plik androidTest.apk> <katalog na logi>
 set -euo pipefail
 
@@ -11,9 +11,14 @@ RESULT="$LOG_DIR/test-ikon.txt"
 mkdir -p "$LOG_DIR"
 adb logcat -c || true
 adb install -r "$APK"
-timeout 180 adb shell am instrument -w "$PKG.test/androidx.test.runner.AndroidJUnitRunner" | tee "$RESULT" || true
+# Rozdzielczość Galaxy Tab A9, żeby zrzuty Panoramy miały właściwe proporcje.
+adb shell wm size 800x1340
+sleep 3
+timeout 300 adb shell am instrument -w "$PKG.test/androidx.test.runner.AndroidJUnitRunner" | tee "$RESULT" || true
 adb logcat -d -v threadtime > "$LOG_DIR/logcat-ikony.txt" || true
 adb pull "/sdcard/Android/data/$PKG/files/meteocons.png" "$LOG_DIR/meteocons.png" || true
+adb pull "/sdcard/Android/data/$PKG/files/panorama" "$LOG_DIR/" || true
+adb shell wm size reset || true
 
 # „am instrument” kończy się kodem 0 także po nieudanym teście.
 if ! grep -q '^OK (' "$RESULT"; then

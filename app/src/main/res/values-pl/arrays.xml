@@ -13,12 +13,12 @@
     <string-array name="landscape_values" translatable="false"><item>sensor</item><item>normal</item><item>reverse</item></string-array>
     <string-array name="icon_set_entries"><item>Meteocons</item><item>Photo</item><item>Klasyczne</item></string-array>
     <string-array name="icon_set_values" translatable="false"><item>meteocons</item><item>photo</item><item>classic</item></string-array>
-    <string-array name="bg_mode_entries"><item>Czarne</item><item>Jednolity kolor</item><item>Gradient ręczny</item><item>Gradient dobowy</item><item>Obraz</item><item>Ramka na zdjęcia</item></string-array>
-    <string-array name="bg_mode_values" translatable="false"><item>black</item><item>solid</item><item>gradient</item><item>daycycle</item><item>image</item><item>frame</item></string-array>
+    <string-array name="bg_mode_entries"><item>Czarne</item><item>Jednolity kolor</item><item>Gradient ręczny</item><item>Gradient dobowy</item><item>Obraz</item><item>Ramka na zdjęcia</item><item>Krajobraz</item></string-array>
+    <string-array name="bg_mode_values" translatable="false"><item>black</item><item>solid</item><item>gradient</item><item>daycycle</item><item>image</item><item>frame</item><item>landscape</item></string-array>
     <string-array name="bg_dir_entries"><item>Pionowy</item><item>Poziomy</item><item>Ukośny</item><item>Radialny</item></string-array>
     <string-array name="bg_dir_values" translatable="false"><item>vertical</item><item>horizontal</item><item>diagonal</item><item>radial</item></string-array>
-    <string-array name="bg_fit_entries"><item>Wypełnij i przytnij</item><item>Zmieść całość</item><item>Rozciągnij</item></string-array>
-    <string-array name="bg_fit_values" translatable="false"><item>crop</item><item>fit</item><item>stretch</item></string-array>
+    <string-array name="bg_fit_entries"><item>Wypełnij i przytnij</item><item>Zmieść całość</item><item>Rozciągnij</item><item>Dopasuj z rozmytym tłem</item></string-array>
+    <string-array name="bg_fit_values" translatable="false"><item>crop</item><item>fit</item><item>stretch</item><item>fit_blur</item></string-array>
     <string-array name="weather_model_entries"><item>Automatyczny (najlepszy dostępny)</item><item>ECMWF (europejski)</item><item>ICON (niemiecki DWD)</item></string-array>
     <string-array name="weather_model_values" translatable="false"><item>best_match</item><item>ecmwf_ifs025</item><item>icon_seamless</item></string-array>
     <string-array name="loc_mode_entries"><item>Wybrane miasto</item><item>Automatycznie (Wi-Fi / sieć)</item><item>Współrzędne ręcznie</item></string-array>
@@ -31,4 +31,8 @@
     <string-array name="bright_mode_values" translatable="false"><item>auto</item><item>schedule</item><item>fixed</item></string-array>
     <string-array name="cal_sync_entries"><item>Wyłączona</item><item>Co 5 minut</item><item>Co 15 minut</item><item>Co 60 minut</item></string-array>
     <string-array name="cal_sync_values" translatable="false"><item>0</item><item>5</item><item>15</item><item>60</item></string-array>
+    <string-array name="face_style_entries"><item>Klasyczny</item><item>Panorama</item></string-array>
+    <string-array name="face_style_values" translatable="false"><item>classic</item><item>panorama</item></string-array>
+    <!-- W kolejności WeatherKind -->
+    <string-array name="weather_kinds"><item>Bezchmurnie</item><item>Częściowe zachmurzenie</item><item>Pochmurno</item><item>Mgła</item><item>Mżawka</item><item>Deszcz</item><item>Deszcz ze śniegiem</item><item>Śnieg</item><item>Burza</item></string-array>
 </resources>

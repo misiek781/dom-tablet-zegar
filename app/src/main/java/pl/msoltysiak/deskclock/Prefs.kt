@@ -18,6 +18,8 @@ class Prefs(context: Context) {
     val dateFormat get() = str("date_format", "d MMM yyyy EEEE")
     val use24h get() = str("time_format", "24") != "12"
     val landscapeMode get() = str("landscape_mode", "sensor")
+    /** Styl ekranu: „classic” albo „panorama”. */
+    val panorama get() = str("face_style", "classic") == "panorama"
     val textColor get() = int("text_color", 0xFFEAF0FF.toInt())
     val showWifi get() = bool("show_wifi", true)
     val burnIn get() = bool("burn_in", true)
@@ -50,6 +52,8 @@ class Prefs(context: Context) {
 
     // Tło
     val bgMode get() = str("bg_mode", "gradient")
+    /** Panorama zna tylko krajobraz, zdjęcia z ramki i obraz; inny wybór (z Klasycznego) zostaje w ustawieniach nietknięty. */
+    val activeBgMode get() = if (panorama && bgMode !in PANORAMA_BACKGROUNDS) "landscape" else bgMode
     val bgColor1 get() = int("bg_color1", 0xFF13284A.toInt())
     val bgColor2 get() = int("bg_color2", 0xFF070D1C.toInt())
     val bgDir get() = str("bg_dir", "vertical")
@@ -161,6 +165,11 @@ class Prefs(context: Context) {
     /** RDS: tytuł utworu z radia w polu daty. */
     val rdsEnabled get() = bool("rds_enabled", true)
 
+    /** Ostatnio grająca stacja: przycisk odtwarzania w Panoramie włącza ją ponownie. */
+    var lastStationId: String
+        get() = str("radio_last_station", "")
+        set(v) { sp.edit().putString("radio_last_station", v).apply() }
+
     fun rememberWifi(networkId: Int, ssid: String) {
         sp.edit().putInt("wifi_last_network_id", networkId).putString("wifi_last_ssid", ssid).apply()
     }
@@ -184,6 +193,7 @@ class Prefs(context: Context) {
     val previewUntil get() = sp.getLong("preview_until", 0L)
 
     companion object {
+        val PANORAMA_BACKGROUNDS = listOf("landscape", "frame", "image")
         val ALL_FX = setOf("rain", "snow", "sleet", "storm", "clouds", "sun", "fog", "stars")
     }
 }

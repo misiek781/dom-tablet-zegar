@@ -21,6 +21,7 @@ Aplikacja sama nie sprawdza ani nie pobiera aktualizacji. Instrukcja i lista zmi
 - ostrzeżenia meteorologiczne IMGW
 - radio internetowe z katalogiem stacji, wyłącznikiem czasowym, korektorem i tytułem utworu (RDS), sterowane z telefonu przez przeglądarkę (adres `IP:port`, kod QR)
 - pasek skrótów na dole ekranu: przycisk „Pulpit” i do 4 wybranych aplikacji
+- dwa style ekranu: „Klasyczny” i „Panorama” z krajobrazem, który zmienia się ze słońcem i księżycem
 - edytor układu WYSIWYG: przesuwanie i skalowanie pól na ekranie, automatyczna kopia poprzedniego układu przy każdym zapisie
 - eksport i import układu, osobno dla proporcji ekranu 4:3, 20:9 i innych
 - instrukcja przy pierwszym uruchomieniu i okno „Co nowego" po każdej aktualizacji
@@ -56,6 +57,8 @@ Gdy opcja jest włączona, aplikacja udostępnia w sieci lokalnej prostą stron�
 
 - **Meteocons** – zestaw ikon pogody w stylu Fill, autor: Bas Milius ([github.com/basmilius/meteocons](https://github.com/basmilius/meteocons)), licencja MIT
 - **Lottie** – biblioteka odtwarzająca animacje tych ikon, autor: Airbnb ([github.com/airbnb/lottie-android](https://github.com/airbnb/lottie-android)), licencja Apache 2.0
+- **Space Grotesk** – cyfry stylu Panorama (odmiana Light), autorzy: The Space Grotesk Project Authors ([github.com/floriankarsten/space-grotesk](https://github.com/floriankarsten/space-grotesk)), licencja SIL OFL 1.1
+- **Inter** – napisy stylu Panorama (odmiana Regular), autorzy: The Inter Project Authors ([github.com/rsms/inter](https://github.com/rsms/inter)), licencja SIL OFL 1.1
 
 Ikony i animacje są wbudowane w APK. Teksty licencji są w `app/src/main/assets/licenses/`.
 
@@ -71,7 +74,7 @@ Dla czcionki STIX obowiązuje licencja SIL OFL, jej tekst jest w `app/src/main/a
 
 Projekt buduje się przez GitHub Actions (`.github/workflows/build.yml`) bez żadnych sekretów. APK jest podpisany publicznym kluczem debug z `app/debug.keystore`, więc kolejne wersje instalują się jako aktualizacja. Lokalnie: `./gradlew assembleDebug` (potrzebny Gradle 8.9 i Android SDK).
 
-Po każdej zmianie `.github/workflows/smoke-test.yml` uruchamia aplikację na emulatorze z Androidem 6 (API 23) i z najnowszym dostępnym Androidem. Test kończy się błędem, gdy aplikacja się wywróci; logcat jest w artefaktach przebiegu.
+Po każdej zmianie `.github/workflows/smoke-test.yml` uruchamia aplikację na emulatorze z Androidem 6 (API 23) i z najnowszym dostępnym Androidem. Test kończy się błędem, gdy aplikacja się wywróci; logcat jest w artefaktach przebiegu. Artefakty `panorama-zrzuty-api-…` zawierają zrzuty stylu Panorama dla czterech pór dnia.
 
 ## Podziękowania ;)
 

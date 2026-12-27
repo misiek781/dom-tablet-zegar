@@ -7,6 +7,7 @@ import android.content.Intent
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.StateListDrawable
+import android.provider.AlarmClock
 import android.view.Gravity
 import android.view.View
 import android.widget.ImageView
@@ -61,6 +62,29 @@ object Shortcuts {
     fun goHome(context: Context): Boolean =
         start(context, Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), R.string.shortcut_home_failed)
 
+    /** Ikona i nazwa do paska; odinstalowana aplikacja dostaje ikonę zastępczą i nazwę pakietu. */
+    fun button(context: Context, packageName: String): Pair<Drawable, String> = Pair(
+        icon(context, packageName) ?: context.resources.getDrawable(android.R.drawable.sym_def_app_icon),
+        label(context, packageName) ?: packageName
+    )
+
+    /**
+     * Lista budzików w aplikacji zegara. Część zegarów wymaga do tego uprawnienia, którego DeskClock
+     * celowo nie ma; wtedy otwierana jest sama aplikacja zegara.
+     */
+    fun openAlarms(context: Context) {
+        val intent = Intent(AlarmClock.ACTION_SHOW_ALARMS)
+        try {
+            context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (e: Exception) {
+            Diag.log("Budzik: ${e.javaClass.simpleName}: ${e.message}")
+            val pm = context.packageManager
+            val app = pm.queryIntentActivities(Intent(AlarmClock.ACTION_SHOW_ALARMS), 0)
+                .firstNotNullOfOrNull { pm.getLaunchIntentForPackage(it.activityInfo.packageName) }
+            start(context, app, R.string.alarm_missing)
+        }
+    }
+
     private fun start(context: Context, intent: Intent?, error: Int): Boolean {
         try {
             if (intent != null) {
@@ -93,10 +117,9 @@ class ShortcutBar(context: Context) : LinearLayout(context) {
         }
         for (packageName in prefs.shortcuts) {
             if (packageName.isBlank()) continue
-            // Odinstalowana aplikacja zostaje na pasku z ikoną zastępczą; dotknięcie wyjaśnia, co się stało.
-            val icon = Shortcuts.icon(context, packageName)
-                ?: context.resources.getDrawable(android.R.drawable.sym_def_app_icon)
-            addButton(icon, Shortcuts.label(context, packageName) ?: packageName) {
+            // Odinstalowana aplikacja zostaje na pasku; dotknięcie wyjaśnia, co się stało.
+            val (icon, label) = Shortcuts.button(context, packageName)
+            addButton(icon, label) {
                 Shortcuts.launch(context, packageName)
             }
         }

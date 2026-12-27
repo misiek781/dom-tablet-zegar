@@ -404,10 +404,16 @@ class RadioCoordinator(
     @Volatile private var remoteServer: RemoteRadioServer? = null
     @Volatile private var remoteAddress: String? = null
     private var remoteRequestedPort = 0
+    /** Zmiana stanu, stacji lub tytułu. Ustawiać dopiero po utworzeniu koordynatora. */
+    var listener: (() -> Unit)? = null
     private val controller: RadioController = RadioController(activity) { state, station, _ ->
         // Pierwsze wywołanie następuje w konstruktorze RadioController, gdy pole controller jest jeszcze puste.
         face.radioPlaying = state == RadioController.State.PLAYING
         updateRdsText(state, station)
+        if (state == RadioController.State.PLAYING && station != null && station.id != prefs.lastStationId) {
+            prefs.lastStationId = station.id
+        }
+        listener?.invoke()
         face.invalidate()
         panel?.onPlaybackChanged()
     }
@@ -419,6 +425,34 @@ class RadioCoordinator(
         face.rdsText = if (prefs.rdsEnabled && station != null && playing) {
             "\u266A " + controller.currentTrackTitle().ifBlank { station.name }
         } else ""
+    }
+
+    /** Radio gra albo się łączy. */
+    fun isPlaying(): Boolean = controller.currentState() in setOf(
+        RadioController.State.CONNECTING, RadioController.State.PLAYING, RadioController.State.RECONNECTING
+    )
+
+    /** „Nazwa stacji · tytuł z RDS”; bez odtwarzania sama nazwa stacji, którą włączy przycisk. Pusty = brak stacji. */
+    fun label(): String {
+        val station = controller.currentStation() ?: resumeStation() ?: return ""
+        val title = controller.currentTrackTitle()
+        return if (title.isBlank()) station.name else "${station.name} \u00B7 $title"
+    }
+
+    /** Strumienia na żywo nie da się wstrzymać: pauza go zatrzymuje, a odtwarzanie łączy od nowa. */
+    fun togglePlayback() {
+        if (isPlaying()) {
+            controller.stop()
+            return
+        }
+        val station = controller.currentStation() ?: resumeStation()
+        if (station == null) openPanel() else controller.play(station)
+    }
+
+    /** Ostatnio słuchana stacja, a gdy jej nie ma, pierwsza z listy. */
+    private fun resumeStation(): RadioStation? {
+        val stations = repository.load()
+        return stations.firstOrNull { it.id == prefs.lastStationId } ?: stations.firstOrNull()
     }
 
     fun openPanel() {

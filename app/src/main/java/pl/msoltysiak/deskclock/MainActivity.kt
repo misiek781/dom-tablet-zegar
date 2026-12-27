@@ -55,6 +55,10 @@ class MainActivity : Activity() {
     private lateinit var face: ClockFaceView
     private lateinit var frontFx: EffectsView
     private lateinit var shortcutBar: ShortcutBar
+    /** Istnieje tylko w stylu Panorama; w Klasycznym null. */
+    private var panorama: PanoramaView? = null
+    private var panoramaDate = SimpleDateFormat("EEEE, d MMMM", Locale.getDefault())
+    private var panoramaTime = SimpleDateFormat("H:mm", Locale.getDefault())
     private lateinit var dimView: View
     private lateinit var brightness: BrightnessController
     private lateinit var wifiReconnect: WifiReconnect
@@ -105,6 +109,8 @@ class MainActivity : Activity() {
         private const val REFRESH_CYCLE_MS = 300_000L
         private const val WEATHER_OFFSET_MS = 10_000L
         private const val CALENDAR_OFFSET_MS = 90_000L
+        /** Przyciemnienie Panoramy, gdy tłem jest zdjęcie. */
+        private const val PHOTO_SCRIM = 0.40f
         private const val WEATHER_INTERVAL_MS = 15L * 60L * 1000L
 
         /** Ustaw false, aby jutrzejszy komunikat kończył się na „Jutro …; 80%”. */
@@ -137,6 +143,7 @@ class MainActivity : Activity() {
         root.addView(dimView, FrameLayout.LayoutParams(mp, mp))
         setContentView(root)
         radio = RadioCoordinator(this, face)
+        radio.listener = { updatePanoramaRadio() }
 
         setupInsets()
         setupGestures()
@@ -295,6 +302,11 @@ class MainActivity : Activity() {
             override fun onDown(e: MotionEvent): Boolean = true
 
             override fun onSingleTapUp(e: MotionEvent): Boolean {
+                panorama?.let {
+                    if (it.isClock(e.x, e.y)) restartRefreshCycle()
+                    applySystemBars()
+                    return true
+                }
                 when (face.topmostElementAt(e.x, e.y)) {
                     LayoutElementId.WARNING -> currentWarning?.let { showWarningDetails(it) }
                     LayoutElementId.RADIO -> radio.openPanel()
@@ -306,6 +318,10 @@ class MainActivity : Activity() {
             }
 
             override fun onLongPress(e: MotionEvent) {
+                if (panorama != null) {
+                    startActivity(Intent(this@MainActivity, SettingsActivity::class.java))
+                    return
+                }
                 when (val element = face.topmostElementAt(e.x, e.y)) {
                     LayoutElementId.CLOCK -> startActivity(Intent(this@MainActivity, SettingsActivity::class.java))
                     null -> Unit
@@ -321,7 +337,7 @@ class MainActivity : Activity() {
     // ================================================================ Teraz gra
     /** Lokalny odczyt sesji multimediów; tylko gdy kafelek jest włączony w układzie. */
     private fun startNowPlaying() {
-        if (face.layout.item(LayoutElementId.NOW_PLAYING)?.visible != true) {
+        if (panorama != null || face.layout.item(LayoutElementId.NOW_PLAYING)?.visible != true) {
             NowPlaying.stop()
             face.nowPlayingState = NowPlayingState.HIDDEN
             face.nowPlaying = null
@@ -414,6 +430,7 @@ class MainActivity : Activity() {
         face.warningFontPercent = prefs.warningFontPercent
         if (!prefs.burnIn) { face.shiftX = 0f; face.shiftY = 0f }
         configureShortcutBar()
+        configurePanorama(loc)
 
         bgView.configure(prefs, weather)
 
@@ -490,10 +507,11 @@ class MainActivity : Activity() {
         if (prefs.burnIn && el - lastShift > 120_000L) {
             lastShift = el
             shiftIndex = (shiftIndex + 1) % 9
-            val m = min(face.width, face.height) * 0.012f
+            val m = (panorama?.let { min(it.width, it.height) } ?: min(face.width, face.height)) * 0.012f
             face.shiftX = ((shiftIndex % 3) - 1) * m
             shortcutBar.translationX = face.shiftX
             face.shiftY = ((shiftIndex / 3) - 1) * m
+            panorama?.setShift(face.shiftX, face.shiftY)
             face.invalidate()
         }
         if (previewActive && System.currentTimeMillis() > prefs.previewUntil) {
@@ -510,6 +528,7 @@ class MainActivity : Activity() {
                 face.timeText = "--:--"; face.ampmText = ""
                 face.dateText = getString(R.string.waiting_for_time)
                 face.invalidate()
+                panorama?.apply { time = "–:––"; ampm = ""; date = getString(R.string.waiting_for_time); invalidate() }
             }
             return
         }
@@ -521,6 +540,12 @@ class MainActivity : Activity() {
         face.timeText = timeFmt.format(d)
         face.ampmText = ampmFmt?.format(d) ?: ""
         face.dateText = dateFmt.format(d)
+        panorama?.apply {
+            time = panoramaTime.format(d)
+            ampm = face.ampmText
+            date = panoramaDate.format(d)
+        }
+        bgView.onMinute()
         updateWeatherTexts()
     }
 
@@ -815,7 +840,83 @@ class MainActivity : Activity() {
             } ?: ""
         }
         face.invalidate()
+        updatePanoramaWeather()
     }
+
+    // ================================================================ styl Panorama
+    private fun configurePanorama(locale: Locale) {
+        if (!prefs.panorama) {
+            panorama?.let { root.removeView(it) }
+            panorama = null
+            face.visibility = View.VISIBLE
+            return
+        }
+        val view = panorama ?: PanoramaView(this).also {
+            panorama = it
+            // W miejscu tarczy: nad tłem i chmurami, pod deszczem i nocnym przyciemnieniem.
+            val fill = FrameLayout.LayoutParams.MATCH_PARENT
+            root.addView(it, root.indexOfChild(face) + 1, FrameLayout.LayoutParams(fill, fill))
+            face.visibility = View.GONE
+            it.onRadioText = { radio.openPanel() }
+            it.onRadioButton = { radio.togglePlayback() }
+        }
+        panoramaTime = SimpleDateFormat(if (prefs.use24h) "H:mm" else "h:mm", locale)
+        panoramaDate = SimpleDateFormat("EEEE, d MMMM", locale)
+        view.iconAnimated = prefs.iconAnimated
+        view.location = when (prefs.locMode) {
+            "auto" -> getString(R.string.panorama_auto_location)
+            "coords" -> currentLocation()?.let { String.format(Locale.US, "%.2f, %.2f", it.first, it.second) } ?: getString(R.string.no_location)
+            else -> prefs.cityName
+        }
+        view.setShift(face.shiftX, face.shiftY)
+        view.setSections(panoramaSections())
+        updatePanoramaRadio()
+    }
+
+    private fun panoramaSections(): List<PanoramaSection> {
+        val out = ArrayList<PanoramaSection>()
+        fun add(icon: Int, label: Int, action: () -> Unit) {
+            out += PanoramaSection(resources.getDrawable(icon), getString(label), action)
+        }
+        add(R.drawable.ic_panorama_weather, R.string.panorama_weather) { SettingsActivity.open(this, "screen_weather") }
+        add(R.drawable.ic_panorama_radio, R.string.panorama_radio) { radio.openPanel() }
+        add(R.drawable.ic_panorama_frame, R.string.panorama_frame) { SettingsActivity.open(this, "screen_background") }
+        add(R.drawable.ic_panorama_alarm, R.string.panorama_alarm) { Shortcuts.openAlarms(this) }
+        if (prefs.shortcutsEnabled) {
+            for (packageName in prefs.shortcuts) {
+                if (packageName.isBlank()) continue
+                val (icon, label) = Shortcuts.button(this, packageName)
+                out += PanoramaSection(icon, label) { Shortcuts.launch(this, packageName) }
+            }
+            if (!prefs.launcherMode) add(R.drawable.ic_shortcut_home, R.string.shortcut_home) { Shortcuts.goHome(this) }
+        }
+        return out
+    }
+
+    private fun updatePanoramaRadio() {
+        val view = panorama ?: return
+        view.setRadio(radio.label().ifBlank { getString(R.string.panorama_radio) }, radio.isPlaying())
+    }
+
+    private fun updatePanoramaWeather() {
+        val view = panorama ?: return
+        val now = TimeSource.now()
+        view.scrim = if (prefs.activeBgMode == "landscape") SkyModel.at(now, weather?.sunrise ?: 0L, weather?.sunset ?: 0L).phase.scrim
+            else PHOTO_SCRIM
+        view.weather = weather?.let { w ->
+            val kinds = resources.getStringArray(R.array.weather_kinds)
+            val description = kinds[w.kind.ordinal] +
+                (w.apparent?.let { " \u00B7 " + getString(R.string.panorama_feels_like, panoramaTemp(it)) } ?: "")
+            PanoramaWeather(w.kind, w.isDay, panoramaTemp(w.temp), description,
+                w.nextHours(now, PanoramaView.HOURS).map { hour ->
+                    PanoramaHour(panoramaTime.format(Date(hour.time)), hour.kind, hour.isDay, panoramaTemp(hour.temp),
+                        hour.rainChance?.let { "$it%" } ?: "–")
+                })
+        }
+        view.invalidate()
+    }
+
+    private fun panoramaTemp(v: Double) = "${v.roundToInt()}°".replace('-', '\u2212')
 
     // ================================================================ efekty
     private fun configureEffects() {
@@ -866,6 +967,8 @@ class MainActivity : Activity() {
                     }
                     WeatherKind.STORM -> { set += Fx.STORM; set += Fx.CLOUDS; cover = 100 }
                 }
+                // Krajobraz ma własne słońce i gwiazdy; drugie słońce w rogu wyglądałoby jak błąd.
+                if (prefs.activeBgMode == "landscape") { set -= Fx.SUN; set -= Fx.STARS }
                 if (w.kind != WeatherKind.SLEET) set.retainAll { enabled.contains(it.key) }
                 else set.retainAll { it == Fx.RAIN || it == Fx.SNOW || enabled.contains(it.key) }
             }
@@ -879,6 +982,11 @@ class MainActivity : Activity() {
 
     /** Pasek zajmuje własne miejsce na dole, żeby nie zasłaniał pól zegara. */
     private fun configureShortcutBar() {
+        if (prefs.panorama) {
+            // Skróty są w pasku sekcji Panoramy.
+            shortcutBar.visibility = View.GONE
+            return
+        }
         shortcutBar.configure(prefs)
         shortcutBar.translationX = face.shiftX
         val height = ShortcutBar.reservedHeight(this, prefs)

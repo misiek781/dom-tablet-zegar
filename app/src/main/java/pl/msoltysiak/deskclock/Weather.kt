@@ -68,6 +68,24 @@ data class DayForecast(val date: String, val kind: WeatherKind, val tMax: Double
     }
 }
 
+/** Prognoza na pełną godzinę; [rainChance] w procentach albo null, gdy model jej nie podaje. */
+data class HourForecast(val time: Long, val temp: Double, val kind: WeatherKind, val isDay: Boolean, val rainChance: Int?) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("time", time); put("temp", temp); put("kind", kind.name); put("isDay", isDay)
+        if (rainChance != null) put("rainChance", rainChance)
+    }
+
+    companion object {
+        fun fromJson(j: JSONObject): HourForecast? = try {
+            HourForecast(
+                j.getLong("time"), j.getDouble("temp"),
+                WeatherKind.byName(j.optString("kind")) ?: WeatherKind.CLOUDY, j.optBoolean("isDay", true),
+                if (j.has("rainChance")) j.getInt("rainChance") else null
+            )
+        } catch (e: Exception) { null }
+    }
+}
+
 data class WeatherData(
     val temp: Double,
     val code: Int,
@@ -84,7 +102,9 @@ data class WeatherData(
     val sunset: Long,
     val fetchedAt: Long,
     val transport: String,
-    val locKey: String
+    val locKey: String,
+    val apparent: Double? = null,
+    val hours: List<HourForecast> = emptyList()
 ) {
     fun toJson(): String = JSONObject().apply {
         put("temp", temp); put("code", code); put("kind", kind.name); put("isDay", isDay); put("cover", cloudCover)
@@ -94,10 +114,15 @@ data class WeatherData(
         if (pressureDelta3h != null) put("pressureDelta3h", pressureDelta3h)
         put("sunrise", sunrise); put("sunset", sunset)
         put("fetchedAt", fetchedAt); put("transport", transport); put("locKey", locKey)
+        if (apparent != null) put("apparent", apparent)
+        put("hours", JSONArray().apply { hours.forEach { put(it.toJson()) } })
     }.toString()
 
     /** Kolejne dni po dacie [today] (yyyy-MM-dd). */
     fun nextDays(today: String, n: Int): List<DayForecast> = days.filter { it.date > today }.take(n)
+
+    /** Najbliższe pełne godziny po chwili [now]. */
+    fun nextHours(now: Long, n: Int): List<HourForecast> = hours.filter { it.time > now }.take(n)
 
     companion object {
         fun fromJson(s: String?): WeatherData? = try {
@@ -107,6 +132,10 @@ data class WeatherData(
                 val days = ArrayList<DayForecast>()
                 j.optJSONArray("days")?.let { a ->
                     for (i in 0 until a.length()) DayForecast.fromJson(a.getJSONObject(i))?.let { days.add(it) }
+                }
+                val hours = ArrayList<HourForecast>()
+                j.optJSONArray("hours")?.let { a ->
+                    for (i in 0 until a.length()) HourForecast.fromJson(a.getJSONObject(i))?.let { hours.add(it) }
                 }
                 WeatherData(
                     j.getDouble("temp"), code,
@@ -118,7 +147,9 @@ data class WeatherData(
                     if (j.has("pressureDelta3h") && !j.isNull("pressureDelta3h")) j.optDouble("pressureDelta3h") else null,
                     j.optLong("sunrise", 0L), j.optLong("sunset", 0L),
                     j.optLong("fetchedAt", 0L), j.optString("transport", "-"),
-                    j.optString("locKey", "")
+                    j.optString("locKey", ""),
+                    if (j.has("apparent")) j.optDouble("apparent") else null,
+                    hours
                 )
             }
         } catch (e: Exception) { null }
@@ -142,8 +173,8 @@ object WeatherApi {
         val sb = StringBuilder()
         sb.append(String.format(Locale.US,
             "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f", lat, lon))
-        sb.append("&current=temperature_2m,weather_code,is_day,cloud_cover,precipitation,rain,showers,snowfall,pressure_msl")
-        sb.append("&hourly=pressure_msl")
+        sb.append("&current=temperature_2m,apparent_temperature,weather_code,is_day,cloud_cover,precipitation,rain,showers,snowfall,pressure_msl")
+        sb.append("&hourly=pressure_msl,temperature_2m,weather_code,precipitation_probability,is_day")
         sb.append("&daily=weather_code,temperature_2m_max,temperature_2m_min,rain_sum,showers_sum,snowfall_sum,sunrise,sunset")
         sb.append("&timezone=auto&past_days=1&forecast_days=5")
         if (model.isNotBlank() && model != "best_match") sb.append("&models=").append(model)
@@ -195,6 +226,9 @@ object WeatherApi {
         val sunrise = try { iso.parse(d.optJSONArray("sunrise")?.optString(todayIndex) ?: "")?.time ?: 0L } catch (_: Exception) { 0L }
         val sunset = try { iso.parse(d.optJSONArray("sunset")?.optString(todayIndex) ?: "")?.time ?: 0L } catch (_: Exception) { 0L }
 
+        val apparent = cur.optDouble("apparent_temperature").takeUnless { it.isNaN() }
+        val hours = if (hourly == null) emptyList() else parseHours(hourly, iso, currentTime)
+
         val data = WeatherData(
             temp = temp,
             code = code,
@@ -211,11 +245,36 @@ object WeatherApi {
             sunset = sunset,
             fetchedAt = System.currentTimeMillis(),
             transport = r.transport,
-            locKey = locKey(lat, lon, model)
+            locKey = locKey(lat, lon, model),
+            apparent = apparent,
+            hours = hours
         )
         Diag.log(String.format(Locale.US, "Pogoda: kod %d, deszcz %.1f mm, śnieg %.1f cm → %s", code, rain, snow, kind.name))
         return Pair(data, r.date)
     }
+
+    /** Godziny od bieżącej do [MAX_HOURS] naprzód: zapas na przerwę w internecie bez rozdmuchiwania zapisu. */
+    private fun parseHours(hourly: JSONObject, iso: SimpleDateFormat, currentTime: String): List<HourForecast> {
+        val times = hourly.optJSONArray("time") ?: return emptyList()
+        val temps = hourly.optJSONArray("temperature_2m") ?: return emptyList()
+        val codes = hourly.optJSONArray("weather_code")
+        val chances = hourly.optJSONArray("precipitation_probability")
+        val day = hourly.optJSONArray("is_day")
+        // Czas z odpowiedzi, bo zegar tabletu po zimnym starcie może być błędny.
+        val from = (try { iso.parse(currentTime)?.time } catch (_: Exception) { null } ?: TimeSource.now()) - 3_600_000L
+        val out = ArrayList<HourForecast>()
+        for (i in 0 until times.length()) {
+            if (out.size >= MAX_HOURS) break
+            val time = try { iso.parse(times.optString(i))?.time } catch (_: Exception) { null } ?: continue
+            if (time < from || i >= temps.length() || temps.isNull(i)) continue
+            val temp = temps.optDouble(i)
+            val chance = if (chances != null && i < chances.length() && !chances.isNull(i)) chances.optInt(i) else null
+            out += HourForecast(time, temp, WeatherKind.classify(codes?.optInt(i, 3) ?: 3, 0.0, 0.0, temp), day?.optInt(i, 1) != 0, chance)
+        }
+        return out
+    }
+
+    private const val MAX_HOURS = 30
 
     fun searchCity(query: String, allowHttp: Boolean): List<City> {
         val lang = if (Locale.getDefault().language == "pl") "pl" else "en"

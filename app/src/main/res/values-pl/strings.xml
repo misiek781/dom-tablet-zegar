@@ -269,4 +269,17 @@
     <string name="shortcut_home">Pulpit</string>
     <string name="shortcut_missing">Tej aplikacji nie ma na tablecie. Zmień skrót w ustawieniach.</string>
     <string name="shortcut_home_failed">Nie udało się otworzyć pulpitu.</string>
+
+    <!-- Styl Panorama -->
+    <string name="p_face_style">Styl ekranu</string>
+    <string name="panorama_weather">Pogoda</string>
+    <string name="panorama_radio">Radio</string>
+    <string name="panorama_frame">Ramka</string>
+    <string name="panorama_alarm">Budzik</string>
+    <string name="panorama_play">Odtwórz radio</string>
+    <string name="panorama_pause">Zatrzymaj radio</string>
+    <string name="panorama_feels_like">odczuwalna %1$s</string>
+    <string name="panorama_no_weather">Czekam na dane pogody…</string>
+    <string name="panorama_auto_location">Twoja lokalizacja</string>
+    <string name="alarm_missing">Nie znaleziono aplikacji z budzikami.</string>
 </resources>

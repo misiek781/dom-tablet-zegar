@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # Test startu: instaluje APK, uruchamia MainActivity i pilnuje, czy aplikacja działa dalej.
-# Użycie: smoke-test.sh <plik.apk> <katalog na logi>
+# Użycie: smoke-test.sh <plik.apk> <katalog na logi> [styl ekranu, np. panorama]
 set -euo pipefail
 
 APK=$1
 LOG_DIR=$2
+STYLE=${3:-}
 PKG=pl.msoltysiak.deskclock
 ACTIVITY="$PKG/.MainActivity"
 START_TIMEOUT_S=90
@@ -55,6 +56,16 @@ is_resumed() {
 
 # -g przyznaje uprawnienia, żeby pytanie o nie nie zasłoniło MainActivity.
 adb install -r -g "$APK"
+if [ -n "$STYLE" ]; then
+  # Styl wybiera się w ustawieniach, więc test podkłada gotowy plik preferencji (możliwe tylko w APK debug).
+  adb shell am force-stop "$PKG"
+  PREFS=$(mktemp)
+  printf '<map><string name="face_style">%s</string></map>\n' "$STYLE" > "$PREFS"
+  adb push "$PREFS" /data/local/tmp/deskclock-prefs.xml
+  adb shell chmod 644 /data/local/tmp/deskclock-prefs.xml
+  adb shell run-as "$PKG" cp /data/local/tmp/deskclock-prefs.xml "shared_prefs/${PKG}_preferences.xml"
+  adb shell run-as "$PKG" cat "shared_prefs/${PKG}_preferences.xml" | grep -q "$STYLE" || fail "nie ustawiono stylu $STYLE"
+fi
 # Limit czasu, bo przy awarii w onCreate „am start -W” może nie wrócić.
 timeout 60 adb shell am start -W -n "$ACTIVITY" || echo "am start nie zakończyło się poprawnie"
 
