@@ -63,8 +63,9 @@ class HomeSectionTest {
         // 2×1 → 2×2 (mieści się obok 1×1), a przy pełnej planszy rozmiar zostaje.
         assertEquals(2 to 2, HomeWidgetGrid.nextSize(listOf(a, b), 0))
         assertEquals(1 to 1, HomeWidgetGrid.nextSize(listOf(b, HomeWidgetSlot(3, 2, 2)), 0))
-        assertEquals("za duży widżet dostaje mniejszy rozmiar", 2 to 1,
-            HomeWidgetGrid.fitNew(listOf(HomeWidgetSlot(1, 1, 1), HomeWidgetSlot(2, 1, 2)), 3, 2))
+        assertEquals("za duży widżet dostaje mniejszy rozmiar", 3 to 1,
+            HomeWidgetGrid.fitNew(listOf(HomeWidgetSlot(1, 1, 1), HomeWidgetSlot(2, 1, 1)), 3, 2))
+        assertEquals(1 to 1, HomeWidgetGrid.fitNew(listOf(HomeWidgetSlot(1, 1, 1), HomeWidgetSlot(2, 1, 2)), 3, 2))
         assertNull(HomeWidgetGrid.fitNew(listOf(HomeWidgetSlot(1, 3, 2)), 1, 1))
         assertEquals(listOf(b, a), HomeWidgetGrid.move(listOf(a, b), 0, 1))
         assertNull(HomeWidgetGrid.move(listOf(a, b), 1, 1))
