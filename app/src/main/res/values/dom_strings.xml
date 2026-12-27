@@ -22,7 +22,7 @@
     <string name="dom_configure_failed">Could not open the widget settings.</string>
     <string name="dom_no_widgets">No app on this tablet offers widgets.</string>
     <string name="dom_no_space">No free space. Remove or shrink another widget.</string>
-    <string name="p_dom_auto_return">Return from the Home section by itself</string>
+    <string name="p_dom_auto_return">Return from the Home and Weather sections by itself</string>
     <string-array name="dom_auto_return_entries"><item>Off</item><item>After 5 min without touch</item><item>After 10 min without touch</item><item>After 30 min without touch</item></string-array>
     <string-array name="dom_auto_return_values" translatable="false"><item>0</item><item>5</item><item>10</item><item>30</item></string-array>
 </resources>

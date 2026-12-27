@@ -21,6 +21,6 @@
     <string name="dom_configure_failed">Nie udało się otworzyć ustawień widżetu.</string>
     <string name="dom_no_widgets">Żadna aplikacja na tablecie nie udostępnia widżetów.</string>
     <string name="dom_no_space">Brak wolnego miejsca. Usuń lub zmniejsz inny widżet.</string>
-    <string name="p_dom_auto_return">Samoczynny powrót z sekcji Dom</string>
+    <string name="p_dom_auto_return">Samoczynny powrót z sekcji Dom i Pogoda</string>
     <string-array name="dom_auto_return_entries"><item>Wyłączony</item><item>Po 5 min bez dotyku</item><item>Po 10 min bez dotyku</item><item>Po 30 min bez dotyku</item></string-array>
 </resources>

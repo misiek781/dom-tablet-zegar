@@ -9,10 +9,13 @@ import android.graphics.PorterDuff
 import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.StateListDrawable
+import android.text.TextPaint
 import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
+import android.widget.FrameLayout
+import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -21,48 +24,74 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 /**
- * Stały pasek sekcji stylu Panorama. Jedna instancja w MainActivity, nad Panoramą, Ramką i Dom,
+ * Stały pasek sekcji stylu Panorama. Jedna instancja w MainActivity, nad Panoramą, Ramką, Dom i Pogodą,
  * a pod nocnym przyciemnieniem. Wysokość to 84 px projektu 1340×800, liczona od wysokości rodzica
  * (FrameLayout przekazuje ją jako AT_MOST przy WRAP_CONTENT).
+ *
+ * Do [MAX_VISIBLE] pozycji dzieli szerokość po równo. Gdy przycisk byłby węższy niż ok. 120 px projektu,
+ * podpisy maleją do 13 px zamiast się ucinać; przy większej liczbie pozycji rząd przewija się poziomo.
  */
-class SectionBar(context: Context) : LinearLayout(context) {
+class SectionBar(context: Context) : FrameLayout(context) {
     private var s = 0f
+    private var sx = 0f
+    private var itemWidth = -1
     private val fill = Paint().apply { color = FILL }
     private val line = Paint().apply { color = LINE }
+    private val measurePaint = TextPaint(Paint.ANTI_ALIAS_FLAG)
     private var sections: List<PanoramaSection> = emptyList()
     private var shift = 0f
+    private val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
+    private val scroller = HorizontalScrollView(context).apply {
+        isHorizontalScrollBarEnabled = false
+        isFillViewport = true
+        overScrollMode = View.OVER_SCROLL_NEVER
+        addView(row, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT))
+    }
 
-    /** Id podświetlonej sekcji (np. [FRAME], [HOME]); null = główny widok Panoramy. */
+    /** Id podświetlonej sekcji (np. [FRAME], [HOME], [WEATHER]); null = główny widok Panoramy. */
     var activeId: String? = null
         private set
 
+    /** Przyciski w kolejności (do testów). */
+    val items: List<View> get() = (0 until row.childCount).map { row.getChildAt(it) }
+
+    /** true = pozycji jest więcej niż [MAX_VISIBLE] i rząd się przewija. */
+    val scrollable: Boolean get() = sections.size > MAX_VISIBLE
+
     init {
-        orientation = HORIZONTAL
         setWillNotDraw(false)
+        addView(scroller, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
     }
 
     fun setSections(list: List<PanoramaSection>) {
         sections = list
-        removeAllViews()
+        row.removeAllViews()
         for (section in list) {
-            addView(LinearLayout(context).apply {
-                orientation = VERTICAL
+            row.addView(LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
                 isClickable = true
                 isFocusable = true
                 tag = section.id
                 setOnClickListener { section.action() }
-                addView(ImageView(context).apply { setImageDrawable(section.icon) })
+                addView(ImageView(context).apply {
+                    setImageDrawable(section.icon)
+                    scaleType = ImageView.ScaleType.FIT_CENTER
+                    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                })
                 addView(TextView(context).apply {
                     text = section.label
                     typeface = PanoramaFonts.text(context)
+                    gravity = Gravity.CENTER
                     setSingleLine()
                     ellipsize = TextUtils.TruncateAt.END
                     includeFontPadding = false
+                    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
                 })
-            }, LayoutParams(0, LayoutParams.MATCH_PARENT, 1f))
+            }, LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT))
         }
         s = 0f // wymusza ponowne nadanie rozmiarów
+        itemWidth = -1
         applyActive()
         requestLayout()
     }
@@ -74,18 +103,18 @@ class SectionBar(context: Context) : LinearLayout(context) {
     }
 
     /** Przycisk sekcji o podanym id albo null (do testów). */
-    fun itemFor(id: String): View? = (0 until childCount).map { getChildAt(it) }.firstOrNull { it.tag == id }
+    fun itemFor(id: String): View? = items.firstOrNull { it.tag == id }
 
     /** Ochrona przed wypalaniem: przesuwa przyciski, tło paska zostaje. */
     fun setShift(x: Float) {
         shift = x
-        for (i in 0 until childCount) getChildAt(i).translationX = x
+        for (item in items) item.translationX = x
     }
 
     private fun applyActive() {
-        for (i in 0 until childCount) {
-            val item = getChildAt(i) as LinearLayout
-            val section = sections.getOrNull(i) ?: continue
+        items.forEachIndexed { i, view ->
+            val item = view as LinearLayout
+            val section = sections.getOrNull(i) ?: return@forEachIndexed
             val active = section.id != null && section.id == activeId
             item.background = states(if (active) ACTIVE_FILL else 0)
             item.contentDescription = if (active) context.getString(R.string.section_current, section.label) else section.label
@@ -96,26 +125,59 @@ class SectionBar(context: Context) : LinearLayout(context) {
             if (active && section.tintable) icon.setColorFilter(ACTIVE_TEXT, PorterDuff.Mode.SRC_IN) else icon.clearColorFilter()
             item.translationX = shift
         }
+        if (s > 0f) fitLabels()
     }
 
     override fun onMeasure(widthSpec: Int, heightSpec: Int) {
         val w = MeasureSpec.getSize(widthSpec)
         val parent = MeasureSpec.getSize(heightSpec)
-        val h = if (MeasureSpec.getMode(heightSpec) == MeasureSpec.EXACTLY) parent else heightFor(parent)
-        if (w > 0 && parent > 0) {
+        val exact = MeasureSpec.getMode(heightSpec) == MeasureSpec.EXACTLY
+        val h = if (exact) parent else heightFor(parent)
+        if (w > 0 && parent > 0 && !exact) {
             val scale = min(w / DESIGN_W, parent.toFloat() / DESIGN_H)
-            if (MeasureSpec.getMode(heightSpec) != MeasureSpec.EXACTLY && scale != s) { s = scale; applyScale() }
+            sx = w / DESIGN_W
+            if (scale != s) { s = scale; itemWidth = -1; applyScale() }
+            // Stałe szerokości: HorizontalScrollView mierzy rząd bez ograniczenia, więc wagi nie wystarczą.
+            val count = max(1, items.size)
+            val wanted = if (scrollable) (w / (MAX_VISIBLE + 0.5f)).roundToInt() else w / count
+            if (wanted != itemWidth) {
+                itemWidth = wanted
+                items.forEachIndexed { i, item ->
+                    // Bez przewijania ostatni przycisk dostaje resztę z dzielenia, żeby rząd wypełnił pasek.
+                    val width = if (!scrollable && i == count - 1) w - wanted * (count - 1) else wanted
+                    item.layoutParams = LinearLayout.LayoutParams(width, LayoutParams.MATCH_PARENT)
+                }
+                fitLabels(w)
+            }
         }
         super.onMeasure(widthSpec, MeasureSpec.makeMeasureSpec(h, MeasureSpec.EXACTLY))
     }
 
     private fun applyScale() {
-        for (i in 0 until childCount) {
-            val item = getChildAt(i) as LinearLayout
-            item.getChildAt(0).layoutParams = LayoutParams(px(26), px(26))
-            (item.getChildAt(1) as TextView).setTextSize(TypedValue.COMPLEX_UNIT_PX, 15 * s)
-            item.getChildAt(1).layoutParams = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT)
+        for (view in items) {
+            val item = view as LinearLayout
+            item.getChildAt(0).layoutParams = LinearLayout.LayoutParams(px(26), px(26))
+            item.getChildAt(1).layoutParams = LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
                 .apply { topMargin = px(7); leftMargin = px(4); rightMargin = px(4) }
+        }
+    }
+
+    /**
+     * Podpis 15 px; gdy przycisk jest węższy niż [COMFORT_WIDTH] albo podpis się nie mieści, pismo maleje
+     * do 13–14 px. Ucięcie (wielokropek) zostaje tylko dla bardzo długich nazw aplikacji.
+     */
+    private fun fitLabels(width: Int = this.width) {
+        if (s <= 0f || width <= 0 || items.isEmpty()) return
+        val itemW = if (itemWidth > 0) itemWidth.toFloat() else width.toFloat() / items.size
+        val base = if (itemW < COMFORT_WIDTH * sx) SMALL_TEXT else TEXT_SIZE
+        val available = itemW - 2 * px(4) - 2 * s
+        for (view in items) {
+            val label = (view as LinearLayout).getChildAt(1) as TextView
+            measurePaint.typeface = label.typeface
+            measurePaint.textSize = base * s
+            val textWidth = measurePaint.measureText(label.text.toString())
+            val size = if (textWidth > available && textWidth > 0f) max(MIN_TEXT, base * available / textWidth) else base
+            label.setTextSize(TypedValue.COMPLEX_UNIT_PX, size * s)
         }
     }
 
@@ -135,9 +197,17 @@ class SectionBar(context: Context) : LinearLayout(context) {
     companion object {
         const val FRAME = "frame"
         const val HOME = "home"
+        const val WEATHER = "weather"
+        /** Powyżej tej liczby pozycji pasek przewija się poziomo. */
+        const val MAX_VISIBLE = 10
         private const val DESIGN_W = 1340f
         private const val DESIGN_H = 800f
         private const val HEIGHT = 84f
+        /** Najmniejsza wygodna szerokość przycisku w pikselach projektu. */
+        private const val COMFORT_WIDTH = 120f
+        private const val TEXT_SIZE = 15f
+        private const val SMALL_TEXT = 14f
+        private const val MIN_TEXT = 13f
         private const val FILL = 0xD9040B1A.toInt()
         private const val LINE = 0x1AFFFFFF
         private const val TEXT = 0xE6FFFFFF.toInt()

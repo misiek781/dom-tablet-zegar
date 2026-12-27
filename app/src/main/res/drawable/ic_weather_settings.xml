@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Koło zębate: ustawienia pogody w sekcji Pogoda. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="1.7" android:strokeLineJoin="round" android:pathData="M21.08,10.49 L21.08,13.51 L18.79,13.69 L18.00,15.61 L19.49,17.35 L17.35,19.49 L15.61,18.00 L13.69,18.79 L13.51,21.08 L10.49,21.08 L10.31,18.79 L8.39,18.00 L6.65,19.49 L4.51,17.35 L6.00,15.61 L5.21,13.69 L2.92,13.51 L2.92,10.49 L5.21,10.31 L6.00,8.39 L4.51,6.65 L6.65,4.51 L8.39,6.00 L10.31,5.21 L10.49,2.92 L13.51,2.92 L13.69,5.21 L15.61,6.00 L17.35,4.51 L19.49,6.65 L18.00,8.39 L18.79,10.31 Z" />
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="1.7" android:pathData="M8.9,12 A3.1,3.1 0 1 1 15.1,12 A3.1,3.1 0 1 1 8.9,12 Z" />
+</vector>

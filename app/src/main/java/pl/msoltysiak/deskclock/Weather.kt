@@ -52,9 +52,19 @@ enum class WeatherKind {
     }
 }
 
-data class DayForecast(val date: String, val kind: WeatherKind, val tMax: Double, val tMin: Double) {
+/** Prognoza dzienna; [rain] = suma deszczu i przelotnych opadów w mm, [snow] = suma śniegu w cm. */
+data class DayForecast(
+    val date: String,
+    val kind: WeatherKind,
+    val tMax: Double,
+    val tMin: Double,
+    val rain: Double = 0.0,
+    val snow: Double = 0.0
+) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("date", date); put("kind", kind.name); put("tMax", tMax); put("tMin", tMin)
+        if (rain > 0.0) put("rain", rain)
+        if (snow > 0.0) put("snow", snow)
     }
 
     companion object {
@@ -62,7 +72,9 @@ data class DayForecast(val date: String, val kind: WeatherKind, val tMax: Double
             DayForecast(
                 j.getString("date"),
                 WeatherKind.byName(j.optString("kind")) ?: WeatherKind.CLOUDY,
-                j.getDouble("tMax"), j.getDouble("tMin")
+                j.getDouble("tMax"), j.getDouble("tMin"),
+                j.optDouble("rain", 0.0).takeUnless { it.isNaN() } ?: 0.0,
+                j.optDouble("snow", 0.0).takeUnless { it.isNaN() } ?: 0.0
             )
         } catch (e: Exception) { null }
     }
@@ -104,7 +116,11 @@ data class WeatherData(
     val transport: String,
     val locKey: String,
     val apparent: Double? = null,
-    val hours: List<HourForecast> = emptyList()
+    val hours: List<HourForecast> = emptyList(),
+    /** Wiatr na 10 m w km/h; null = brak w danych (np. zapis ze starszej wersji). */
+    val windSpeed: Double? = null,
+    /** Skąd wieje wiatr, w stopniach (0 = z północy). */
+    val windDirection: Int? = null
 ) {
     fun toJson(): String = JSONObject().apply {
         put("temp", temp); put("code", code); put("kind", kind.name); put("isDay", isDay); put("cover", cloudCover)
@@ -116,6 +132,8 @@ data class WeatherData(
         put("fetchedAt", fetchedAt); put("transport", transport); put("locKey", locKey)
         if (apparent != null) put("apparent", apparent)
         put("hours", JSONArray().apply { hours.forEach { put(it.toJson()) } })
+        if (windSpeed != null) put("windSpeed", windSpeed)
+        if (windDirection != null) put("windDirection", windDirection)
     }.toString()
 
     /** Kolejne dni po dacie [today] (yyyy-MM-dd). */
@@ -149,7 +167,9 @@ data class WeatherData(
                     j.optLong("fetchedAt", 0L), j.optString("transport", "-"),
                     j.optString("locKey", ""),
                     if (j.has("apparent")) j.optDouble("apparent") else null,
-                    hours
+                    hours,
+                    if (j.has("windSpeed") && !j.isNull("windSpeed")) j.optDouble("windSpeed").takeUnless { it.isNaN() } else null,
+                    if (j.has("windDirection") && !j.isNull("windDirection")) j.optInt("windDirection") else null
                 )
             }
         } catch (e: Exception) { null }
@@ -173,7 +193,7 @@ object WeatherApi {
         val sb = StringBuilder()
         sb.append(String.format(Locale.US,
             "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f", lat, lon))
-        sb.append("&current=temperature_2m,apparent_temperature,weather_code,is_day,cloud_cover,precipitation,rain,showers,snowfall,pressure_msl")
+        sb.append("&current=temperature_2m,apparent_temperature,weather_code,is_day,cloud_cover,precipitation,rain,showers,snowfall,pressure_msl,wind_speed_10m,wind_direction_10m")
         sb.append("&hourly=pressure_msl,temperature_2m,weather_code,precipitation_probability,is_day")
         sb.append("&daily=weather_code,temperature_2m_max,temperature_2m_min,rain_sum,showers_sum,snowfall_sum,sunrise,sunset")
         sb.append("&timezone=auto&past_days=1&forecast_days=5")
@@ -200,10 +220,11 @@ object WeatherApi {
         for (i in 0 until dates.length()) {
             if (dates.optString(i) == today) todayIndex = i
             val dc = d.optJSONArray("weather_code")?.optInt(i, 3) ?: 3
-            val dk = WeatherKind.classify(dc, arrD(d, "rain_sum", i) + arrD(d, "showers_sum", i),
-                arrD(d, "snowfall_sum", i), null)
+            val dayRain = arrD(d, "rain_sum", i) + arrD(d, "showers_sum", i)
+            val daySnow = arrD(d, "snowfall_sum", i)
+            val dk = WeatherKind.classify(dc, dayRain, daySnow, null)
             days.add(DayForecast(dates.getString(i), dk,
-                arrD(d, "temperature_2m_max", i), arrD(d, "temperature_2m_min", i)))
+                arrD(d, "temperature_2m_max", i), arrD(d, "temperature_2m_min", i), dayRain, daySnow))
         }
 
         val pressure = if (cur.has("pressure_msl") && !cur.isNull("pressure_msl")) cur.optDouble("pressure_msl") else Double.NaN
@@ -227,6 +248,9 @@ object WeatherApi {
         val sunset = try { iso.parse(d.optJSONArray("sunset")?.optString(todayIndex) ?: "")?.time ?: 0L } catch (_: Exception) { 0L }
 
         val apparent = cur.optDouble("apparent_temperature").takeUnless { it.isNaN() }
+        val windSpeed = if (cur.isNull("wind_speed_10m")) null else cur.optDouble("wind_speed_10m").takeUnless { it.isNaN() }
+        val windDirection = if (cur.isNull("wind_direction_10m")) null
+            else cur.optDouble("wind_direction_10m").takeUnless { it.isNaN() }?.let { Math.round(it).toInt() }
         val hours = if (hourly == null) emptyList() else parseHours(hourly, iso, currentTime)
 
         val data = WeatherData(
@@ -247,7 +271,9 @@ object WeatherApi {
             transport = r.transport,
             locKey = locKey(lat, lon, model),
             apparent = apparent,
-            hours = hours
+            hours = hours,
+            windSpeed = windSpeed,
+            windDirection = windDirection
         )
         Diag.log(String.format(Locale.US, "Pogoda: kod %d, deszcz %.1f mm, śnieg %.1f cm → %s", code, rain, snow, kind.name))
         return Pair(data, r.date)
@@ -274,7 +300,8 @@ object WeatherApi {
         return out
     }
 
-    private const val MAX_HOURS = 30
+    /** 48 h: sekcja Pogoda pokazuje 24 godziny, reszta to zapas na przerwę w internecie. */
+    private const val MAX_HOURS = 48
 
     fun searchCity(query: String, allowHttp: Boolean): List<City> {
         val lang = if (Locale.getDefault().language == "pl") "pl" else "en"

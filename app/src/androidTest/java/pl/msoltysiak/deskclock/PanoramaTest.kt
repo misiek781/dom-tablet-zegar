@@ -111,6 +111,9 @@ class PanoramaTest {
         assertEquals("ze skrótem", 7, sekcje())
         sp.edit().putBoolean("launcher_mode", true).commit()
         assertEquals("launcher: bez Pulpitu", 6, sekcje())
+        sp.edit().putBoolean("launcher_mode", false).putBoolean("shortcuts_enabled", false).commit()
+        assertEquals("skróty wyłączone: Pulpit zostaje", 6, sekcje())
+        sp.edit().remove("shortcuts_enabled").commit()
 
         uruchom(MainActivity::class.java)
         instrumentation.runOnMainSync {
@@ -152,6 +155,12 @@ class PanoramaTest {
             return
         }
         assertNotNull(data.apparent)
+        assertNotNull("wiatr w bieżących danych", data.windSpeed)
+        assertNotNull(data.windDirection)
+        assertTrue("prognoza na 5 dni z dzisiejszym", data.days.size >= 5)
+        val again = WeatherData.fromJson(data.toJson())!!
+        assertEquals(data.windSpeed, again.windSpeed)
+        assertEquals(data.days, again.days)
         val hours = WeatherData.fromJson(data.toJson())!!.nextHours(TimeSource.now(), PanoramaView.HOURS)
         assertEquals(PanoramaView.HOURS, hours.size)
         assertTrue(hours.all { it.rainChance != null })
@@ -211,9 +220,9 @@ class PanoramaTest {
         var count = 0
         instrumentation.runOnMainSync {
             val row = znajdz<SectionBar>()!!
-            count = row.childCount
+            count = row.items.size
             val minimum = 44
-            assertTrue("za małe przyciski: ${row.height} px", row.height >= minimum && row.getChildAt(0).width >= minimum)
+            assertTrue("za małe przyciski: ${row.height} px", row.height >= minimum && row.items[0].width >= minimum)
         }
         zamknij()
         return count

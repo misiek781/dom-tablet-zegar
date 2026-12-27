@@ -24,6 +24,38 @@ class LaunchableApp(val packageName: String, val label: String, val icon: Drawab
  */
 object Shortcuts {
     const val COUNT = 4
+    const val HUE = "com.philips.lighting.hue2"
+    const val SMARTTHINGS = "com.samsung.android.oneconnect"
+    /** Domyślne skróty paska Panoramy, w tej kolejności (sloty 1 i 2). */
+    val DEFAULTS = listOf(HUE, SMARTTHINGS)
+
+    /**
+     * true = użytkownik nigdy nie ustawiał slotów: nie ma żadnego klucza shortcut_1..4. „Usuń” w ustawieniach
+     * zapisuje pusty tekst, więc celowo wyczyszczony slot ma klucz i nie jest „nieustawiony”.
+     */
+    fun neverSet(prefs: Prefs): Boolean = (1..COUNT).none { prefs.sp.contains("shortcut_$it") }
+
+    /**
+     * Wpisuje zainstalowane aplikacje z [DEFAULTS] do kolejnych slotów, ale tylko gdy sloty nigdy nie były
+     * ustawiane. Gdy żadnej z nich nie ma, nic nie zapisuje (sprawdzi ponownie przy następnym starcie).
+     * Zwraca wpisane pakiety.
+     */
+    fun applyDefaults(prefs: Prefs, installed: (String) -> Boolean): List<String> {
+        if (!neverSet(prefs)) return emptyList()
+        val found = DEFAULTS.filter(installed).take(COUNT)
+        if (found.isEmpty()) return emptyList()
+        val edit = prefs.sp.edit()
+        found.forEachIndexed { i, packageName -> edit.putString("shortcut_${i + 1}", packageName) }
+        edit.apply()
+        return found
+    }
+
+    /** Aplikacja z ikoną w szufladzie; widoczna dzięki <queries> MAIN/LAUNCHER, bez uprawnień. */
+    fun isInstalled(context: Context, packageName: String): Boolean = try {
+        context.packageManager.getLaunchIntentForPackage(packageName) != null
+    } catch (_: Exception) {
+        false
+    }
 
     /** Aplikacje z szuflady, alfabetycznie, bez samego zegara. Wywoływać poza wątkiem UI. */
     fun installedApps(context: Context): List<LaunchableApp> {

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Weather section of the Panorama style. -->
+    <string name="weather_now">Now</string>
+    <string name="weather_hours">Next hours</string>
+    <string name="weather_days">Next days</string>
+    <string name="weather_updated">Updated %1$s</string>
+    <string name="weather_settings">Weather settings</string>
+    <string name="weather_today">Today</string>
+    <string name="weather_tomorrow">Tomorrow</string>
+    <string name="weather_pressure">Pressure</string>
+    <string name="weather_wind">Wind</string>
+    <string name="weather_sun">Sun</string>
+    <string name="weather_wind_value">%1$d km/h %2$s</string>
+    <string name="weather_rain_mm">%1$s mm</string>
+    <string name="weather_snow_cm">%1$s cm snow</string>
+    <string name="weather_rain_chance">Chance of precipitation %1$d%%</string>
+    <string name="weather_warning_desc">Warning: %1$s. Tap for details.</string>
+    <string-array name="wind_directions"><item>N</item><item>NE</item><item>E</item><item>SE</item><item>S</item><item>SW</item><item>W</item><item>NW</item></string-array>
+</resources>
