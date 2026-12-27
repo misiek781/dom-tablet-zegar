@@ -33,9 +33,10 @@ class WeatherSectionTest {
     private val context = instrumentation.targetContext
     private val prefs = Prefs(context)
     private val sp = prefs.sp
+    // Dwie krótsze listy: na Androidzie 6 jedna lista 16 tekstów w konstruktorze kończyła się NullPointerException.
     private val keys = listOf("face_style", "bg_mode", "weather_cache", "warning_cache", "dom_auto_return", "city_name",
-        "launcher_mode", "shortcuts_enabled", "shortcut_1", "shortcut_2", "shortcut_3", "shortcut_4",
-        "imgw_enabled", "loc_mode", "coord_lat", "coord_lon")
+        "launcher_mode", "shortcuts_enabled") + (1..Shortcuts.COUNT).map { "shortcut_$it" } +
+        listOf("imgw_enabled", "loc_mode", "coord_lat", "coord_lon")
     private var activity: Activity? = null
 
     @Before
