@@ -2,6 +2,9 @@
 
 ## 4.2.x — wersja na tablet domowy
 
+- **Styl „Panorama”:** nowy wygląd ekranu z dużym zegarem, pogodą na 4 najbliższe godziny, paskiem radia i paskiem sekcji. Włączysz go w **Ustawienia → Wygląd → Styl ekranu**. Domyślny jest nadal **Klasyczny**.
+- **Tło „Krajobraz”:** góry, las i jezioro. Słońce, księżyc i kolory zmieniają się według wschodu i zachodu słońca w Twojej miejscowości.
+- **Dopasuj z rozmytym tłem:** nowe dopasowanie zdjęcia (**Ustawienia → Tło → Dopasowanie obrazu**). Widać całe zdjęcie, a boki wypełnia jego rozmyta kopia. Działa w obu stylach.
 - **Pasek nawigacji:** paski systemowe są teraz domyślnie stale widoczne na zegarze i w edytorze układu. Pełny ekran przywrócisz, wyłączając **Ustawienia → Pasek nawigacji i skróty → Pokazuj pasek nawigacji**.
 - **Pasek skrótów:** mały rząd ikon na dole ekranu z przyciskiem **Pulpit** i maksymalnie 4 wybranymi aplikacjami. W nocy przyciemnia się razem z zegarem. Można go wyłączyć.
 - **Radio:** nowy katalog z listą polskich stacji filtrowaną podczas pisania i wyszukiwaniem na całym świecie, wyłącznik czasowy (30/60/90 minut) i korektor (**Bas**, **Mowa**) w panelu radia oraz **RDS**, czyli tytuł utworu w polu daty.

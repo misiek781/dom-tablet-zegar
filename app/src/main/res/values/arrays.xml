@@ -13,12 +13,12 @@
     <string-array name="landscape_values" translatable="false"><item>sensor</item><item>normal</item><item>reverse</item></string-array>
     <string-array name="icon_set_entries"><item>Meteocons</item><item>Photo</item><item>Classic</item></string-array>
     <string-array name="icon_set_values" translatable="false"><item>meteocons</item><item>photo</item><item>classic</item></string-array>
-    <string-array name="bg_mode_entries"><item>Black</item><item>Solid colour</item><item>Manual gradient</item><item>Day-cycle gradient</item><item>Image</item><item>Photo frame</item></string-array>
-    <string-array name="bg_mode_values" translatable="false"><item>black</item><item>solid</item><item>gradient</item><item>daycycle</item><item>image</item><item>frame</item></string-array>
+    <string-array name="bg_mode_entries"><item>Black</item><item>Solid colour</item><item>Manual gradient</item><item>Day-cycle gradient</item><item>Image</item><item>Photo frame</item><item>Landscape</item></string-array>
+    <string-array name="bg_mode_values" translatable="false"><item>black</item><item>solid</item><item>gradient</item><item>daycycle</item><item>image</item><item>frame</item><item>landscape</item></string-array>
     <string-array name="bg_dir_entries"><item>Vertical</item><item>Horizontal</item><item>Diagonal</item><item>Radial</item></string-array>
     <string-array name="bg_dir_values" translatable="false"><item>vertical</item><item>horizontal</item><item>diagonal</item><item>radial</item></string-array>
-    <string-array name="bg_fit_entries"><item>Fill and crop</item><item>Fit entire image</item><item>Stretch</item></string-array>
-    <string-array name="bg_fit_values" translatable="false"><item>crop</item><item>fit</item><item>stretch</item></string-array>
+    <string-array name="bg_fit_entries"><item>Fill and crop</item><item>Fit entire image</item><item>Stretch</item><item>Fit with blurred backdrop</item></string-array>
+    <string-array name="bg_fit_values" translatable="false"><item>crop</item><item>fit</item><item>stretch</item><item>fit_blur</item></string-array>
     <string-array name="weather_model_entries"><item>Automatic (best available)</item><item>ECMWF (European)</item><item>ICON (German DWD)</item></string-array>
     <string-array name="weather_model_values" translatable="false"><item>best_match</item><item>ecmwf_ifs025</item><item>icon_seamless</item></string-array>
     <string-array name="loc_mode_entries"><item>Selected city</item><item>Automatic (Wi-Fi / network)</item><item>Manual coordinates</item></string-array>
@@ -31,4 +31,8 @@
     <string-array name="bright_mode_values" translatable="false"><item>auto</item><item>schedule</item><item>fixed</item></string-array>
     <string-array name="cal_sync_entries"><item>Off</item><item>Every 5 minutes</item><item>Every 15 minutes</item><item>Every 60 minutes</item></string-array>
     <string-array name="cal_sync_values" translatable="false"><item>0</item><item>5</item><item>15</item><item>60</item></string-array>
+    <string-array name="face_style_entries"><item>Classic</item><item>Panorama</item></string-array>
+    <string-array name="face_style_values" translatable="false"><item>classic</item><item>panorama</item></string-array>
+    <!-- W kolejności WeatherKind -->
+    <string-array name="weather_kinds"><item>Clear</item><item>Partly cloudy</item><item>Cloudy</item><item>Fog</item><item>Drizzle</item><item>Rain</item><item>Sleet</item><item>Snow</item><item>Thunderstorm</item></string-array>
 </resources>

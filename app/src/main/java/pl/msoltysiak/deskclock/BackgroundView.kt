@@ -21,6 +21,7 @@ import kotlin.math.min
 class BackgroundView(context: Context) : View(context) {
 
     private var mode = "gradient"
+    private var panorama = false
     private var c1 = 0xFF13284A.toInt()
     private var c2 = 0xFF070D1C.toInt()
     private var dir = "vertical"
@@ -40,6 +41,10 @@ class BackgroundView(context: Context) : View(context) {
     private var maskShader: Shader? = null
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val pMask = Paint()
+    private val landscape = Landscape()
+    /** Rozmyta kopia bieżącego zdjęcia dla dopasowania „fit_blur”. */
+    private var backdrop: Bitmap? = null
+    private var backdropOf: Bitmap? = null
     private val dst = RectF()
 
     // Ramka na zdjęcia
@@ -52,7 +57,8 @@ class BackgroundView(context: Context) : View(context) {
     }
 
     fun configure(p: Prefs, weather: WeatherData? = null) {
-        mode = p.bgMode
+        mode = p.activeBgMode
+        panorama = p.panorama
         c1 = p.bgColor1
         c2 = p.bgColor2
         dir = p.bgDir
@@ -67,6 +73,8 @@ class BackgroundView(context: Context) : View(context) {
         dayMinute = Long.MIN_VALUE
         shader = null
         maskShader = null
+        if (mode != "landscape" && !panorama) landscape.release()
+        if (fit != "fit_blur") { backdrop = null; backdropOf = null }
         if (mode == "image") ensureImage() else freeImage()
         if (mode == "frame") startFrame(p) else stopFrame()
         invalidate()
@@ -76,7 +84,12 @@ class BackgroundView(context: Context) : View(context) {
         sunrise = weather?.sunrise ?: 0L
         sunset = weather?.sunset ?: 0L
         dayMinute = Long.MIN_VALUE
-        if (mode == "daycycle") invalidate()
+        if (mode == "daycycle" || mode == "landscape" || panorama) invalidate()
+    }
+
+    /** Wołane co minutę: krajobraz przesuwa wtedy słońce, księżyc i gwiazdy. */
+    fun onMinute() {
+        if (mode == "landscape" || panorama) invalidate()
     }
 
     private fun freeImage() {
@@ -158,20 +171,26 @@ class BackgroundView(context: Context) : View(context) {
             "solid" -> c.drawColor(c1)
             "image" -> {
                 val b = bmp
-                if (b == null) drawGradient(c, w, h) else drawImage(c, b, w, h)
+                if (b == null) drawFallback(c, w, h) else drawImage(c, b, w, h)
             }
             "frame" -> {
                 val b = frameBmp
                 if (b != null) drawImage(c, b, w, h)
                 else {
-                    drawGradient(c, w, h)
+                    drawFallback(c, w, h)
                     if (!frameLoading) drawFrameHint(c, w, h)
                 }
             }
             "daycycle" -> drawDayCycle(c, w, h)
+            "landscape" -> drawLandscape(c)
             else -> drawGradient(c, w, h)
         }
     }
+
+    private fun drawLandscape(c: Canvas) = landscape.draw(c, width, height, TimeSource.now(), sunrise, sunset)
+
+    /** Gdy zdjęcia jeszcze nie ma. */
+    private fun drawFallback(c: Canvas, w: Float, h: Float) = if (panorama) drawLandscape(c) else drawGradient(c, w, h)
 
     /** Dlaczego nie widać zdjęcia i co z tym zrobić. */
     private fun drawFrameHint(c: Canvas, w: Float, h: Float) {
@@ -184,7 +203,8 @@ class BackgroundView(context: Context) : View(context) {
         val limit = w * 0.92f
         val measured = pHint.measureText(text)
         if (measured > limit) pHint.textSize *= limit / measured
-        c.drawText(text, w / 2f, h - pHint.textSize, pHint)
+        // W Panoramie dół ekranu zajmują paski, więc podpowiedź trafia nad radio.
+        c.drawText(text, w / 2f, if (panorama) h * 0.72f else h - pHint.textSize, pHint)
     }
 
     private fun drawDayCycle(c: Canvas, w: Float, h: Float) {
@@ -225,7 +245,8 @@ class BackgroundView(context: Context) : View(context) {
         val bh = b.height.toFloat()
         when (fit) {
             "stretch" -> dst.set(0f, 0f, w, h)
-            "fit" -> {
+            "fit", "fit_blur" -> {
+                if (fit == "fit_blur") drawBackdrop(c, b, w, h)
                 val s = min(w / bw, h / bh)
                 val dw = bw * s; val dh = bh * s
                 dst.set((w - dw) / 2f, (h - dh) / 2f, (w + dw) / 2f, (h + dh) / 2f)
@@ -237,6 +258,8 @@ class BackgroundView(context: Context) : View(context) {
             }
         }
         c.drawBitmap(b, null, dst, paint)
+        // W Panoramie czytelność zapewnia jej własne przyciemnienie.
+        if (panorama) return
         if (imgDim > 0) c.drawColor(Color.argb(imgDim * 255 / 100, 0, 0, 0))
         if (imgGrad) {
             if (maskShader == null) {
@@ -245,6 +268,21 @@ class BackgroundView(context: Context) : View(context) {
             pMask.shader = maskShader
             c.drawRect(0f, h * 0.45f, w, h, pMask)
         }
+    }
+
+    /** To samo zdjęcie na cały ekran, mocno rozmyte i przyciemnione. */
+    private fun drawBackdrop(c: Canvas, b: Bitmap, w: Float, h: Float) {
+        if (backdropOf !== b) {
+            // Kopia ma około 1/11 wielkości zdjęcia, więc powstaje szybko.
+            backdrop = blurred(b, 20, keepSource = true)
+            backdropOf = b
+        }
+        val back = backdrop ?: return
+        val scale = max(w / back.width, h / back.height)
+        val halfW = back.width * scale / 2f
+        val halfH = back.height * scale / 2f
+        c.drawBitmap(back, null, RectF(w / 2f - halfW, h / 2f - halfH, w / 2f + halfW, h / 2f + halfH), paint)
+        c.drawColor(0x73000000)
     }
 
     companion object {
@@ -278,13 +316,13 @@ class BackgroundView(context: Context) : View(context) {
             }
         }
 
-        private fun blurred(source: Bitmap, amount: Int): Bitmap {
+        private fun blurred(source: Bitmap, amount: Int, keepSource: Boolean = false): Bitmap {
             if (amount <= 0) return source
             val factor = 1f + amount * 0.5f
             val w = max(8, (source.width / factor).toInt())
             val h = max(8, (source.height / factor).toInt())
             val small = Bitmap.createScaledBitmap(source, w, h, true)
-            if (small != source) source.recycle()
+            if (small != source && !keepSource) source.recycle()
             return boxBlur(boxBlur(small, 2), 2)
         }
 

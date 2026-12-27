@@ -21,6 +21,26 @@ Od startu aplikacji DeskClock pracuje w cyklu 5-minutowym. Licznik przyjmuje kol
 
 Odtwarzanie radia nie wstrzymuje harmonogramu. Operacje sieciowe są wykonywane poza głównym wątkiem, z niskim priorytetem.
 
+## Styl ekranu: Klasyczny i Panorama
+
+Styl wybierasz w **Ustawienia → Wygląd → Styl ekranu**. **Klasyczny** to dotychczasowy, w pełni konfigurowalny układ. **Panorama** ma stały układ, zaprojektowany pod szeroki ekran:
+
+- **Zegar i data** po lewej. Dotknięcie odświeża pogodę po 10 sekundach, tak jak w stylu Klasycznym.
+- **Pogoda** po prawej: miejscowość, temperatura, opis, temperatura odczuwalna oraz 4 najbliższe godziny z szansą opadów.
+- **Pasek radia:** nazwa stacji i tytuł utworu. Dotknięcie tekstu otwiera panel radia, a okrągły przycisk zatrzymuje radio albo włącza ostatnio słuchaną stację.
+- **Pasek sekcji** na dole: **Pogoda** (ustawienia pogody), **Radio** (panel radia), **Ramka** (ustawienia tła i ramki), **Budzik** (budziki w aplikacji zegara), wybrane skróty aplikacji i **Pulpit**. Skróty i Pulpit wyłącza opcja **Pasek skrótów**.
+- **Przytrzymanie palca** poza przyciskami otwiera ustawienia.
+
+Panorama nie pokazuje ostrzeżeń IMGW, kalendarza, kafelka „Teraz gra”, ciśnienia, nazwy Wi-Fi ani prognozy na kolejne dni. Edytor układu, kolory i czcionka dotyczą tylko stylu Klasycznego. Ich ustawienia zostają zapisane i wracają razem z nim.
+
+### Tło Panoramy
+
+W **Ustawienia → Tło** wybierzesz **Krajobraz** (domyślnie), **Ramkę na zdjęcia** albo **Obraz**. Zdjęcia są przyciemniane, żeby napisy były czytelne.
+
+W **Krajobrazie** słońce i księżyc wędrują według wschodu i zachodu z prognozy pogody. Deszcz, śnieg, chmury, mgła i burza działają jak zwykle, a efekty „słońce” i „gwiazdy” są pominięte, bo krajobraz ma własne. Krajobraz można też włączyć w stylu Klasycznym.
+
+**Dopasuj z rozmytym tłem** pokazuje całe zdjęcie, a puste boki wypełnia jego rozmytą kopią. Przydaje się przy zdjęciach pionowych.
+
 ## Pasek nawigacji i skróty
 
 Obie funkcje są w **Ustawienia → Pasek nawigacji i skróty** i są domyślnie włączone.

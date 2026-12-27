@@ -9,9 +9,12 @@ object TimeSource {
     @Volatile var offsetMs = 0L
         private set
 
+    /** Stały czas dla testów na emulatorze; w aplikacji zawsze null. */
+    @Volatile internal var fixedNow: Long? = null
+
     fun systemValid() = System.currentTimeMillis() > VALID_FROM
     fun valid() = systemValid() || offsetMs != 0L
-    fun now() = if (systemValid()) System.currentTimeMillis() else System.currentTimeMillis() + offsetMs
+    fun now(): Long = fixedNow ?: if (systemValid()) System.currentTimeMillis() else System.currentTimeMillis() + offsetMs
 
     fun onServerDate(serverMs: Long) {
         if (serverMs <= VALID_FROM) return

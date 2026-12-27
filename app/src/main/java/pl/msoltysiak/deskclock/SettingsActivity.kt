@@ -18,6 +18,7 @@ import android.preference.EditTextPreference
 import android.preference.ListPreference
 import android.preference.MultiSelectListPreference
 import android.preference.PreferenceFragment
+import android.preference.PreferenceScreen
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.style.ForegroundColorSpan
@@ -39,7 +40,17 @@ class SettingsActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) {
-            fragmentManager.beginTransaction().replace(android.R.id.content, SettingsFragment()).commit()
+            val fragment = SettingsFragment().apply { arguments = intent.extras }
+            fragmentManager.beginTransaction().replace(android.R.id.content, fragment).commit()
+        }
+    }
+
+    companion object {
+        const val EXTRA_SCREEN = "screen"
+
+        /** Otwiera od razu wskazaną sekcję ustawień, np. screen_weather. */
+        fun open(context: Context, screen: String) {
+            context.startActivity(Intent(context, SettingsActivity::class.java).putExtra(EXTRA_SCREEN, screen))
         }
     }
 }
@@ -80,6 +91,7 @@ class SettingsFragment : PreferenceFragment(), SharedPreferences.OnSharedPrefere
         }
         click("sensor_info") { showDiagnostics() }
 
+        openRequestedScreen()
     }
 
     private fun click(key: String, action: () -> Unit) {
@@ -90,6 +102,14 @@ class SettingsFragment : PreferenceFragment(), SharedPreferences.OnSharedPrefere
         super.onResume()
         preferenceScreen.sharedPreferences.registerOnSharedPreferenceChangeListener(this)
         updateSummaries()
+    }
+
+    /** Sama wskazana sekcja, żeby przycisk Wstecz wracał prosto do zegara. */
+    private fun openRequestedScreen() {
+        val key = arguments?.getString(SettingsActivity.EXTRA_SCREEN) ?: return
+        val screen = findPreference(key) as? PreferenceScreen ?: return
+        activity.title = screen.title
+        preferenceScreen = screen
     }
 
     override fun onPause() {
@@ -149,6 +169,16 @@ class SettingsFragment : PreferenceFragment(), SharedPreferences.OnSharedPrefere
         }
     }
 
+    /** W Panoramie do wyboru są tylko tła, które do niej pasują. */
+    private fun updateBackgroundChoices() {
+        val list = findPreference("bg_mode") as? ListPreference ?: return
+        val values = resources.getStringArray(R.array.bg_mode_values)
+        val entries = resources.getStringArray(R.array.bg_mode_entries)
+        val shown = if (prefs.panorama) Prefs.PANORAMA_BACKGROUNDS.map { values.indexOf(it) } else values.indices.toList()
+        list.entries = shown.map { entries[it] }.toTypedArray()
+        list.entryValues = shown.map { values[it] }.toTypedArray()
+    }
+
     private fun enable(key: String, on: Boolean) {
         findPreference(key)?.isEnabled = on
     }
@@ -200,8 +230,9 @@ class SettingsFragment : PreferenceFragment(), SharedPreferences.OnSharedPrefere
                 else -> R.string.now_playing_access_off
             })
         }
+        updateBackgroundChoices()
         listOf("date_format", "time_format", "landscape_mode", "global_font", "forecast_days", "loc_mode",
-            "fx_intensity", "bright_mode", "bg_mode", "bg_dir", "bg_fit", "icon_set",
+            "face_style", "fx_intensity", "bright_mode", "bg_mode", "bg_dir", "bg_fit", "icon_set",
             "imgw_province", "imgw_county", "imgw_municipality").forEach { k ->
             (findPreference(k) as? ListPreference)?.let { it.summary = it.entry ?: "" }
         }
@@ -253,7 +284,11 @@ class SettingsFragment : PreferenceFragment(), SharedPreferences.OnSharedPrefere
         enable("imgw_municipality", imgwOn && prefs.imgwCountyCode.isNotBlank())
 
         // tło
-        val bg = prefs.bgMode
+        val panorama = prefs.panorama
+        val bg = prefs.activeBgMode
+        if (panorama) (findPreference("bg_mode") as? ListPreference)?.let { list ->
+            list.summary = list.entries[list.findIndexOfValue(bg).coerceAtLeast(0)]
+        }
         enable("bg_color1", bg == "solid" || bg == "gradient")
         enable("bg_color2", bg == "gradient")
         enable("bg_dir", bg == "gradient")
@@ -267,8 +302,9 @@ class SettingsFragment : PreferenceFragment(), SharedPreferences.OnSharedPrefere
         updateFrameFolderSummary(act)
         enable("icon_animated", prefs.iconSet == "meteocons")
         enable("bg_fit", img || frame)
-        enable("bg_image_dim", img || frame)
-        enable("bg_image_gradient", img || frame)
+        // Panorama przyciemnia zdjęcia sama.
+        enable("bg_image_dim", (img || frame) && !panorama)
+        enable("bg_image_gradient", (img || frame) && !panorama)
         enable("bg_image_blur", img || frame)
         findPreference("bg_image_pick")?.summary = getString(
             if (BackgroundView.imageFile(act).exists()) R.string.p_bg_pick_sum_ok else R.string.p_bg_pick_sum_none
