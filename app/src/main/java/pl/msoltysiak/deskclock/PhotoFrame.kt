@@ -168,7 +168,8 @@ object PhotoFrame {
 
     /** Android do 8.1: ExifInterface wymaga pliku, więc zdjęcie na chwilę trafia do pamięci podręcznej. */
     private fun decodeLegacy(context: Context, uri: Uri, targetW: Int, targetH: Int): Bitmap? {
-        val tmp = File(context.cacheDir, "frame.tmp")
+        // Osobny plik dla każdego wątku: tło i sekcja Ramka mogą dekodować jednocześnie.
+        val tmp = File(context.cacheDir, "frame-${Thread.currentThread().id}.tmp")
         try {
             val input = context.contentResolver.openInputStream(uri) ?: return null
             input.use { source ->

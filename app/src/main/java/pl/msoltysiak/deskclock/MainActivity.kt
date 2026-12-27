@@ -57,6 +57,8 @@ class MainActivity : Activity() {
     private lateinit var shortcutBar: ShortcutBar
     /** Istnieje tylko w stylu Panorama; w Klasycznym null. */
     private var panorama: PanoramaView? = null
+    /** Sekcja Ramka (pełnoekranowy pokaz zdjęć); istnieje tylko, gdy jest otwarta. */
+    private var frameShow: FrameShowView? = null
     private var panoramaDate = SimpleDateFormat("EEEE, d MMMM", Locale.getDefault())
     private var panoramaTime = SimpleDateFormat("H:mm", Locale.getDefault())
     private lateinit var dimView: View
@@ -198,8 +200,13 @@ class MainActivity : Activity() {
         radio.startForForeground(prefs.remoteRadioEnabled, prefs.remoteRadioPort)
         maybeAskPermission()
         registerCalendarObserver()
-        backFx.setRunning(true)
-        frontFx.setRunning(true)
+        backFx.setRunning(frameShow == null)
+        frontFx.setRunning(frameShow == null)
+        frameShow?.let {
+            // Tło pod Ramką i tak jest zasłonięte, więc nie zmienia zdjęć.
+            bgView.pauseFrame()
+            it.start()
+        }
         handler.removeCallbacks(tick)
         handler.post(tick)
         startNowPlaying()
@@ -213,6 +220,7 @@ class MainActivity : Activity() {
         backFx.setRunning(false)
         frontFx.setRunning(false)
         bgView.pauseFrame()
+        frameShow?.pause()
         releaseWifiLock()
         super.onPause()
     }
@@ -237,6 +245,10 @@ class MainActivity : Activity() {
     }
 
     override fun onBackPressed() {
+        if (frameShow != null) {
+            closeFrame()
+            return
+        }
         if (prefs.launcherMode) return
         super.onBackPressed()
     }
@@ -512,6 +524,7 @@ class MainActivity : Activity() {
             shortcutBar.translationX = face.shiftX
             face.shiftY = ((shiftIndex / 3) - 1) * m
             panorama?.setShift(face.shiftX, face.shiftY)
+            frameShow?.setShift(face.shiftX, face.shiftY)
             face.invalidate()
         }
         if (previewActive && System.currentTimeMillis() > prefs.previewUntil) {
@@ -529,6 +542,7 @@ class MainActivity : Activity() {
                 face.dateText = getString(R.string.waiting_for_time)
                 face.invalidate()
                 panorama?.apply { time = "–:––"; ampm = ""; date = getString(R.string.waiting_for_time); invalidate() }
+                frameShow?.apply { time = "–:––"; ampm = ""; date = getString(R.string.waiting_for_time); invalidate() }
             }
             return
         }
@@ -544,6 +558,12 @@ class MainActivity : Activity() {
             time = panoramaTime.format(d)
             ampm = face.ampmText
             date = panoramaDate.format(d)
+        }
+        frameShow?.apply {
+            time = panoramaTime.format(d)
+            ampm = face.ampmText
+            date = panoramaDate.format(d)
+            invalidate()
         }
         bgView.onMinute()
         updateWeatherTexts()
@@ -846,6 +866,7 @@ class MainActivity : Activity() {
     // ================================================================ styl Panorama
     private fun configurePanorama(locale: Locale) {
         if (!prefs.panorama) {
+            closeFrame()
             panorama?.let { root.removeView(it) }
             panorama = null
             face.visibility = View.VISIBLE
@@ -880,7 +901,7 @@ class MainActivity : Activity() {
         }
         add(R.drawable.ic_panorama_weather, R.string.panorama_weather) { SettingsActivity.open(this, "screen_weather") }
         add(R.drawable.ic_panorama_radio, R.string.panorama_radio) { radio.openPanel() }
-        add(R.drawable.ic_panorama_frame, R.string.panorama_frame) { SettingsActivity.open(this, "screen_background") }
+        add(R.drawable.ic_panorama_frame, R.string.panorama_frame) { openFrame() }
         add(R.drawable.ic_panorama_alarm, R.string.panorama_alarm) { Shortcuts.openAlarms(this) }
         if (prefs.shortcutsEnabled) {
             for (packageName in prefs.shortcuts) {
@@ -894,8 +915,57 @@ class MainActivity : Activity() {
     }
 
     private fun updatePanoramaRadio() {
-        val view = panorama ?: return
-        view.setRadio(radio.label().ifBlank { getString(R.string.panorama_radio) }, radio.isPlaying())
+        val label = radio.label().ifBlank { getString(R.string.panorama_radio) }
+        val playing = radio.isPlaying()
+        panorama?.setRadio(label, playing)
+        frameShow?.setRadio(label, playing)
+    }
+
+    // ================================================================ sekcja Ramka
+    /**
+     * Pełnoekranowy pokaz zdjęć nad Panoramą, w tej samej aktywności: radio gra dalej, a nocne
+     * przyciemnienie (dimView leży wyżej) i jasność działają bez zmian.
+     */
+    private fun openFrame() {
+        if (frameShow != null || panorama == null || isFinishing) return
+        val view = FrameShowView(this)
+        frameShow = view
+        val fill = FrameLayout.LayoutParams.MATCH_PARENT
+        root.addView(view, root.indexOfChild(dimView), FrameLayout.LayoutParams(fill, fill))
+        view.onExit = { closeFrame() }
+        view.onRadioText = { radio.openPanel() }
+        view.onRadioButton = { radio.togglePlayback() }
+        view.onOpenSettings = { SettingsActivity.open(this, "screen_background") }
+        view.onTouched = { applySystemBars() }
+        view.setShift(face.shiftX, face.shiftY)
+        panorama?.let { view.time = it.time; view.ampm = it.ampm; view.date = it.date }
+        // Zasłonięte widoki nie muszą się rysować ani dekodować zdjęć tła.
+        panorama?.visibility = View.GONE
+        bgView.pauseFrame()
+        bgView.visibility = View.INVISIBLE
+        backFx.setRunning(false)
+        frontFx.setRunning(false)
+        lastMinuteKey = -1L
+        updateClock()
+        updatePanoramaWeather()
+        updatePanoramaRadio()
+        view.start()
+        Diag.log("Ramka: otwarta")
+    }
+
+    private fun closeFrame() {
+        val view = frameShow ?: return
+        frameShow = null
+        view.release()
+        root.removeView(view)
+        panorama?.visibility = View.VISIBLE
+        bgView.visibility = View.VISIBLE
+        bgView.configure(prefs, weather)
+        backFx.setRunning(true)
+        frontFx.setRunning(true)
+        lastMinuteKey = -1L
+        updateClock()
+        Diag.log("Ramka: zamknięta")
     }
 
     private fun updatePanoramaWeather() {
@@ -903,7 +973,7 @@ class MainActivity : Activity() {
         val now = TimeSource.now()
         view.scrim = if (prefs.activeBgMode == "landscape") SkyModel.at(now, weather?.sunrise ?: 0L, weather?.sunset ?: 0L).phase.scrim
             else PHOTO_SCRIM
-        view.weather = weather?.let { w ->
+        val data = weather?.let { w ->
             val kinds = resources.getStringArray(R.array.weather_kinds)
             val description = kinds[w.kind.ordinal] +
                 (w.apparent?.let { " \u00B7 " + getString(R.string.panorama_feels_like, panoramaTemp(it)) } ?: "")
@@ -913,7 +983,9 @@ class MainActivity : Activity() {
                         hour.rainChance?.let { "$it%" } ?: "–")
                 })
         }
+        view.weather = data
         view.invalidate()
+        frameShow?.let { it.weather = data; it.invalidate() }
     }
 
     private fun panoramaTemp(v: Double) = "${v.roundToInt()}°".replace('-', '\u2212')

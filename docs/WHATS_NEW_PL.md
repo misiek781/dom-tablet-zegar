@@ -2,6 +2,7 @@
 
 ## 4.2.x — wersja na tablet domowy
 
+- **Sekcja Ramka w Panoramie:** przycisk **Ramka** otwiera teraz pełnoekranowy pokaz zdjęć z folderu ramki, z małym zegarem, pogodą i paskiem radia. Dwa zdjęcia pionowe stają obok siebie. Dotknięcie ekranu pokazuje przyciski (powrót, poprzednie, pauza, następne, układ), a przesunięcie palcem zmienia zdjęcie. Radio gra dalej. Nowe opcje: **Układ sekcji Ramka** i **Samoczynny powrót do Panoramy** (**Ustawienia → Tło**).
 - **Styl „Panorama”:** nowy wygląd ekranu z dużym zegarem, pogodą na 4 najbliższe godziny, paskiem radia i paskiem sekcji. Włączysz go w **Ustawienia → Wygląd → Styl ekranu**. Domyślny jest nadal **Klasyczny**.
 - **Tło „Krajobraz”:** góry, las i jezioro. Słońce, księżyc i kolory zmieniają się według wschodu i zachodu słońca w Twojej miejscowości.
 - **Dopasuj z rozmytym tłem:** nowe dopasowanie zdjęcia (**Ustawienia → Tło → Dopasowanie obrazu**). Widać całe zdjęcie, a boki wypełnia jego rozmyta kopia. Działa w obu stylach.

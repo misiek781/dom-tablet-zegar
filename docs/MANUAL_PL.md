@@ -28,7 +28,7 @@ Styl wybierasz w **Ustawienia → Wygląd → Styl ekranu**. **Klasyczny** to do
 - **Zegar i data** po lewej. Dotknięcie odświeża pogodę po 10 sekundach, tak jak w stylu Klasycznym.
 - **Pogoda** po prawej: miejscowość, temperatura, opis, temperatura odczuwalna oraz 4 najbliższe godziny z szansą opadów.
 - **Pasek radia:** nazwa stacji i tytuł utworu. Dotknięcie tekstu otwiera panel radia, a okrągły przycisk zatrzymuje radio albo włącza ostatnio słuchaną stację.
-- **Pasek sekcji** na dole: **Pogoda** (ustawienia pogody), **Radio** (panel radia), **Ramka** (ustawienia tła i ramki), **Budzik** (budziki w aplikacji zegara), wybrane skróty aplikacji i **Pulpit**. Skróty i Pulpit wyłącza opcja **Pasek skrótów**.
+- **Pasek sekcji** na dole: **Pogoda** (ustawienia pogody), **Radio** (panel radia), **Ramka** (pełnoekranowy pokaz zdjęć, opis niżej), **Budzik** (budziki w aplikacji zegara), wybrane skróty aplikacji i **Pulpit**. Skróty i Pulpit wyłącza opcja **Pasek skrótów**.
 - **Przytrzymanie palca** poza przyciskami otwiera ustawienia.
 
 Panorama nie pokazuje ostrzeżeń IMGW, kalendarza, kafelka „Teraz gra”, ciśnienia, nazwy Wi-Fi ani prognozy na kolejne dni. Edytor układu, kolory i czcionka dotyczą tylko stylu Klasycznego. Ich ustawienia zostają zapisane i wracają razem z nim.
@@ -105,6 +105,22 @@ Strona WWW pozwala:
 - dodawać stację przez ręczny URL.
 
 Aplikacja i strona WWW korzystają z jednej wspólnej kolejności stacji.
+
+### Sekcja Ramka
+
+Przycisk **Ramka** w pasku sekcji Panoramy otwiera pełnoekranowy pokaz zdjęć z folderu ramki (ten sam folder, interwał i kolejność co w **Ustawienia → Tło**, opis w części „Ramka na zdjęcia”). Radio gra dalej, a nocne przyciemnianie, jasność i ochrona przed wypalaniem działają jak w Panoramie.
+
+- **Jedno zdjęcie:** zdjęcie poziome wypełnia ekran, a pionowe widać w całości na jego rozmytej kopii. W lewym dolnym rogu jest zegar, data i temperatura, w prawym dolnym mały pasek radia, a w prawym górnym licznik, np. „3 / 24”.
+- **Dwa zdjęcia:** gdy bieżące i następne zdjęcie są pionowe, stają obok siebie, a zegar z pogodą jest na karcie pośrodku. Licznik pokazuje wtedy np. „7–8 / 24”, a pokaz przesuwa się o dwa zdjęcia.
+- **Dotknięcie ekranu** pokazuje u góry przyciski: **‹ Panorama** (powrót), poprzednie zdjęcie, wstrzymanie lub wznowienie pokazu, następne zdjęcie i **Układ: auto/jedno**. Chowają się po 5 sekundach bez dotyku.
+- **Przesunięcie palcem** w lewo pokazuje następne zdjęcie, w prawo poprzednie. Systemowy przycisk **Wstecz** wraca do Panoramy.
+- **Pasek radia:** dotknięcie tekstu otwiera panel radia, okrągły przycisk zatrzymuje albo włącza radio.
+- Bez wybranego folderu albo bez zdjęć Ramka pokazuje komunikat „Wybierz folder ze zdjęciami” i przycisk **Ustawienia tła**.
+
+W **Ustawienia → Tło** są dwie opcje sekcji Ramka (aktywne w stylu Panorama):
+
+- **Układ sekcji Ramka:** **Automatyczny** (domyślnie; dwa pionowe obok siebie, gdy się da) albo **Zawsze jedno zdjęcie**. To samo przełącza przycisk **Układ** w Ramce.
+- **Samoczynny powrót do Panoramy:** wyłączony (domyślnie), po 30 albo po 60 minutach bez dotyku.
 
 ## Ramka na zdjęcia
 

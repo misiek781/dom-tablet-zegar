@@ -16,4 +16,23 @@
     <string-array name="frame_order_values" translatable="false"><item>name</item><item>date</item><item>random</item></string-array>
     <string-array name="frame_interval_entries" translatable="false"><item>3 min</item><item>5 min</item><item>10 min</item><item>15 min</item><item>30 min</item></string-array>
     <string-array name="frame_interval_values" translatable="false"><item>3</item><item>5</item><item>10</item><item>15</item><item>30</item></string-array>
+    <string name="p_frame_layout">Frame section layout</string>
+    <string name="p_frame_auto_return">Return to Panorama by itself</string>
+    <string-array name="frame_layout_entries"><item>Automatic (two portrait photos side by side)</item><item>Always one photo</item></string-array>
+    <string-array name="frame_layout_values" translatable="false"><item>auto</item><item>single</item></string-array>
+    <string-array name="frame_auto_return_entries"><item>Off</item><item>After 30 min without touch</item><item>After 60 min without touch</item></string-array>
+    <string-array name="frame_auto_return_values" translatable="false"><item>0</item><item>30</item><item>60</item></string-array>
+    <string name="frame_show_back" translatable="false">‹ Panorama</string>
+    <string name="frame_show_back_desc">Back to Panorama</string>
+    <string name="frame_show_prev">Previous photo</string>
+    <string name="frame_show_next">Next photo</string>
+    <string name="frame_show_pause">Pause slideshow</string>
+    <string name="frame_show_resume">Resume slideshow</string>
+    <string name="frame_show_layout_auto">Layout: auto</string>
+    <string name="frame_show_layout_single">Layout: single</string>
+    <string name="frame_show_pick">Choose a photo folder</string>
+    <string name="frame_show_pick_detail">The frame shows photos from the folder chosen in the background settings.</string>
+    <string name="frame_show_no_access">The folder is unavailable. Choose it again in the background settings.</string>
+    <string name="frame_show_empty">The chosen folder has no photos that can be shown.</string>
+    <string name="frame_show_open_settings">Background settings</string>
 </resources>

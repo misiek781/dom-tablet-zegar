@@ -297,8 +297,11 @@ class SettingsFragment : PreferenceFragment(), SharedPreferences.OnSharedPrefere
         enable("bg_image_pick", true)
         val frame = bg == "frame"
         enable("frame_folder", PhotoFrame.isSupported())
-        enable("frame_interval", frame)
-        enable("frame_order", frame)
+        // Interwał i kolejność dotyczą też sekcji Ramka w Panoramie.
+        enable("frame_interval", frame || panorama)
+        enable("frame_order", frame || panorama)
+        enable("frame_layout", panorama)
+        enable("frame_auto_return", panorama)
         updateFrameFolderSummary(act)
         enable("icon_animated", prefs.iconSet == "meteocons")
         enable("bg_fit", img || frame)

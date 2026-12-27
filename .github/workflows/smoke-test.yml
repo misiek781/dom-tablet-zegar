@@ -108,6 +108,14 @@ jobs:
           path: smoke-logs/panorama/
           if-no-files-found: warn
 
+      - name: Upload Ramka screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ramka-zrzuty-api-${{ matrix.api-level }}
+          path: smoke-logs/ramka/
+          if-no-files-found: warn
+
       - name: Upload logcat
         if: always()
         uses: actions/upload-artifact@v4
