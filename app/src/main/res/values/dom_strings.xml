@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="panorama_home">Home</string>
+    <string name="section_current">%1$s, current section</string>
+    <string name="dom_edit">Edit</string>
+    <string name="dom_done">Done</string>
+    <string name="dom_add_widget">Add widget</string>
+    <string name="dom_empty">Add widgets from other apps, e.g. SmartThings or Hue. Touch and hold a widget to move, resize or remove it.</string>
+    <string name="dom_missing">This widget is unavailable: its app is no longer installed.</string>
+    <string name="dom_missing_named">The “%1$s” widget is unavailable: its app is no longer installed.</string>
+    <string name="dom_widget_unnamed">Widget</string>
+    <string name="dom_remove">Remove</string>
+    <string name="dom_remove_title">Remove widget?</string>
+    <string name="dom_remove_message">“%1$s” will disappear from the Home section. The app stays on the tablet.</string>
+    <string name="dom_move_left">Move left</string>
+    <string name="dom_move_right">Move right</string>
+    <string name="dom_size_label" translatable="false">%1$d×%2$d</string>
+    <string name="dom_resize">Change size (now %1$d×%2$d)</string>
+    <string name="dom_widget_size">Size: %1$d×%2$d</string>
+    <string name="dom_not_supported">This tablet does not support widgets.</string>
+    <string name="dom_add_failed">Could not add the widget.</string>
+    <string name="dom_configure_failed">Could not open the widget settings.</string>
+    <string name="dom_no_widgets">No app on this tablet offers widgets.</string>
+    <string name="dom_no_space">No free space. Remove or shrink another widget.</string>
+    <string name="p_dom_auto_return">Return from the Home section by itself</string>
+    <string-array name="dom_auto_return_entries"><item>Off</item><item>After 5 min without touch</item><item>After 10 min without touch</item><item>After 30 min without touch</item></string-array>
+    <string-array name="dom_auto_return_values" translatable="false"><item>0</item><item>5</item><item>10</item><item>30</item></string-array>
+</resources>

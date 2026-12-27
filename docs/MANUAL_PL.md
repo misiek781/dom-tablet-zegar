@@ -28,7 +28,8 @@ Styl wybierasz w **Ustawienia → Wygląd → Styl ekranu**. **Klasyczny** to do
 - **Zegar i data** po lewej. Dotknięcie odświeża pogodę po 10 sekundach, tak jak w stylu Klasycznym.
 - **Pogoda** po prawej: miejscowość, temperatura, opis, temperatura odczuwalna oraz 4 najbliższe godziny z szansą opadów.
 - **Pasek radia:** nazwa stacji i tytuł utworu. Dotknięcie tekstu otwiera panel radia, a okrągły przycisk zatrzymuje radio albo włącza ostatnio słuchaną stację.
-- **Pasek sekcji** na dole: **Pogoda** (ustawienia pogody), **Radio** (panel radia), **Ramka** (pełnoekranowy pokaz zdjęć, opis niżej), **Budzik** (budziki w aplikacji zegara), wybrane skróty aplikacji i **Pulpit**. Skróty i Pulpit wyłącza opcja **Pasek skrótów**.
+- **Pasek sekcji** na dole: **Pogoda** (ustawienia pogody), **Radio** (panel radia), **Ramka** (pełnoekranowy pokaz zdjęć, opis niżej), **Dom** (widżety innych aplikacji, opis niżej), **Budzik** (budziki w aplikacji zegara), wybrane skróty aplikacji i **Pulpit** (ikona siatki). Skróty i Pulpit wyłącza opcja **Pasek skrótów**.
+- Pasek sekcji jest **stale widoczny** także w Ramce i w Dom. Otwarta sekcja jest podświetlona na turkusowo; ponowne dotknięcie jej przycisku albo systemowy **Wstecz** wraca do Panoramy. Między Ramką a Dom można przechodzić wprost.
 - **Przytrzymanie palca** poza przyciskami otwiera ustawienia.
 
 Panorama nie pokazuje ostrzeżeń IMGW, kalendarza, kafelka „Teraz gra”, ciśnienia, nazwy Wi-Fi ani prognozy na kolejne dni. Edytor układu, kolory i czcionka dotyczą tylko stylu Klasycznego. Ich ustawienia zostają zapisane i wracają razem z nim.
@@ -47,7 +48,7 @@ Obie funkcje są w **Ustawienia → Pasek nawigacji i skróty** i są domyślnie
 
 - **Pokazuj pasek nawigacji** — paski systemowe są stale widoczne na zegarze i w edytorze układu. Po wyłączeniu zegar zajmuje cały ekran, a paski pojawiają się na chwilę po przesunięciu palcem od krawędzi.
 - **Pasek skrótów** — mały rząd ikon na dole ekranu. Zegar jest wtedy odrobinę niższy, żeby pasek niczego nie zasłaniał.
-  - **Pulpit** (ikona domku) otwiera ekran startowy tabletu. W trybie ekranu startowego (launcher) przycisk jest ukryty, bo wracałby do zegara.
+  - **Pulpit** (ikona siatki) otwiera ekran startowy tabletu. W trybie ekranu startowego (launcher) przycisk jest ukryty, bo wracałby do zegara.
   - **Skrót 1–4** — dotknij pozycji i wybierz aplikację z listy. **Usuń skrót** zwalnia miejsce.
   - Gdy wybrana aplikacja została odinstalowana, dotknięcie skrótu pokazuje komunikat.
 
@@ -121,6 +122,27 @@ W **Ustawienia → Tło** są dwie opcje sekcji Ramka (aktywne w stylu Panorama)
 
 - **Układ sekcji Ramka:** **Automatyczny** (domyślnie; dwa pionowe obok siebie, gdy się da) albo **Zawsze jedno zdjęcie**. To samo przełącza przycisk **Układ** w Ramce.
 - **Samoczynny powrót do Panoramy:** wyłączony (domyślnie), po 30 albo po 60 minutach bez dotyku.
+
+Zdjęcia, licznik, zegar i pasek radia Ramki kończą się nad stałym paskiem sekcji.
+
+### Sekcja Dom
+
+Przycisk **Dom** (ikona domku) w pasku sekcji Panoramy otwiera planszę z widżetami innych aplikacji, np. **SmartThings** albo **Hue**. Na górze jest mały zegar (dotknięcie wraca do Panoramy), pogoda i przycisk **Edytuj**. Radio gra dalej, a nocne przyciemnianie, jasność i ochrona przed wypalaniem działają jak w Panoramie. Skróty do aplikacji Hue i SmartThings zostają w pasku sekcji obok.
+
+Plansza ma 3 kolumny i 2 rzędy. Widżet zajmuje od 1 do 3 kolumn i 1 albo 2 rzędy.
+
+**Dodawanie widżetu:**
+
+1. Dotknij karty **Dodaj widżet** (z plusem).
+2. Wybierz widżet z listy. Lista jest pogrupowana po aplikacjach; przy widżecie jest jego podgląd i proponowany rozmiar.
+3. Przy pierwszym widżecie danej aplikacji Android pyta, czy DeskClock może tworzyć widżety i odczytywać ich dane. Zaznacz **Zawsze zezwalaj** (jeśli jest) i potwierdź **Utwórz** / **Zezwól**. Bez tej zgody widżetu nie da się dodać.
+4. Jeśli widżet ma własne ustawienia (np. SmartThings pyta o urządzenie lub scenę, Hue o pokój lub strefę), otworzą się teraz. Anulowanie przerywa dodawanie.
+
+**Edycja:** dotknij **Edytuj** albo przytrzymaj palec na widżecie. Na każdym widżecie pojawią się przyciski: przesuń w lewo, przesuń w prawo, **zmień rozmiar** (kolejno 1×1, 2×1, 2×2, 3×1, 3×2 – tylko te, które się mieszczą) i **usuń** (z pytaniem). W trybie edycji widżety nie reagują na dotyk. **Gotowe** kończy edycję. Układ zapisuje się od razu.
+
+Gdy aplikacja widżetu zostanie odinstalowana, na jego miejscu jest karta z komunikatem i przyciskiem **Usuń**.
+
+W **Ustawienia → Wygląd → Samoczynny powrót z sekcji Dom** wybierzesz: wyłączony, po 5, 10 (domyślnie) albo 30 minutach bez dotyku.
 
 ## Ramka na zdjęcia
 

@@ -4,6 +4,7 @@
 
     <PreferenceScreen android:key="screen_appearance" android:title="@string/screen_appearance" android:summary="@string/screen_appearance_sum">
         <ListPreference android:key="face_style" android:title="@string/p_face_style" android:entries="@array/face_style_entries" android:entryValues="@array/face_style_values" android:defaultValue="classic" android:summary="%s" />
+        <ListPreference android:key="dom_auto_return" android:title="@string/p_dom_auto_return" android:entries="@array/dom_auto_return_entries" android:entryValues="@array/dom_auto_return_values" android:defaultValue="10" android:summary="%s" />
         <ListPreference android:key="date_format" android:title="@string/p_date_format" android:entries="@array/date_format_entries" android:entryValues="@array/date_format_values" android:defaultValue="d MMM yyyy EEEE" android:summary="%s" />
         <ListPreference android:key="time_format" android:title="@string/p_time_format" android:entries="@array/time_format_entries" android:entryValues="@array/time_format_values" android:defaultValue="24" android:summary="%s" />
         <ListPreference android:key="landscape_mode" android:title="@string/p_landscape" android:entries="@array/landscape_entries" android:entryValues="@array/landscape_values" android:defaultValue="sensor" android:summary="%s" />

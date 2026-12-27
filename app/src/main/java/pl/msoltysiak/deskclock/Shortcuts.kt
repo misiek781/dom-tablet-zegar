@@ -111,7 +111,7 @@ class ShortcutBar(context: Context) : LinearLayout(context) {
         visibility = if (isShown(prefs)) View.VISIBLE else View.GONE
         if (!isShown(prefs)) return
         if (!prefs.launcherMode) {
-            addButton(context.resources.getDrawable(R.drawable.ic_shortcut_home), context.getString(R.string.shortcut_home)) {
+            addButton(context.resources.getDrawable(R.drawable.ic_shortcut_desktop), context.getString(R.string.shortcut_home)) {
                 Shortcuts.goHome(context)
             }
         }

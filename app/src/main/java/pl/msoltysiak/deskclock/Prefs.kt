@@ -79,6 +79,10 @@ class Prefs(context: Context) {
     val frameShowCurrent get() = str("frame_show_current", "")
     fun rememberFrameShow(id: String) { sp.edit().putString("frame_show_current", id).apply() }
     val dayIntensity get() = int("day_intensity", 65).coerceIn(0, 100)
+    // Sekcja Dom (widżety innych aplikacji w Panoramie): układ jako JSON i samoczynny powrót
+    val domWidgetsJson get() = str("dom_widgets", "")
+    fun setDomWidgetsJson(json: String) { sp.edit().putString("dom_widgets", json).apply() }
+    val domAutoReturnMinutes get() = str("dom_auto_return", "10").toIntOrNull()?.takeIf { it in DOM_AUTO_RETURN } ?: 10
 
     // Kalendarz
     val calEnabled get() = bool("cal_enabled", true)
@@ -202,6 +206,7 @@ class Prefs(context: Context) {
         val PANORAMA_BACKGROUNDS = listOf("landscape", "frame", "image")
         const val FRAME_LAYOUT_AUTO = "auto"
         const val FRAME_LAYOUT_SINGLE = "single"
+        val DOM_AUTO_RETURN = listOf(0, 5, 10, 30)
         val ALL_FX = setOf("rain", "snow", "sleet", "storm", "clouds", "sun", "fog", "stars")
     }
 }

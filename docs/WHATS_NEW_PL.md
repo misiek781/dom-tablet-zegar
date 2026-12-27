@@ -2,6 +2,10 @@
 
 ## 4.2.x — wersja na tablet domowy
 
+- **Sekcja Dom w Panoramie:** nowy przycisk **Dom** otwiera planszę 3×2 z widżetami innych aplikacji, np. SmartThings i Hue. Widżety dodaje się kartą **Dodaj widżet** (Android pyta raz o zgodę), a przyciskiem **Edytuj** lub przytrzymaniem można je przesuwać, zmieniać ich rozmiar i usuwać. Nowa opcja: **Samoczynny powrót z sekcji Dom** (**Ustawienia → Wygląd**, domyślnie po 10 minutach).
+- **Stały pasek sekcji:** pasek na dole Panoramy jest teraz widoczny także w Ramce i w Dom, a otwarta sekcja jest podświetlona. Ponowne dotknięcie jej przycisku lub **Wstecz** wraca do Panoramy. Ramka kończy się nad paskiem.
+- **Pulpit** ma nową ikonę siatki (także w pasku skrótów stylu Klasycznego), a ikona domku oznacza teraz sekcję **Dom**.
+- Ramka: większa ikona pogody przy zegarze.
 - **Sekcja Ramka w Panoramie:** przycisk **Ramka** otwiera teraz pełnoekranowy pokaz zdjęć z folderu ramki, z małym zegarem, pogodą i paskiem radia. Dwa zdjęcia pionowe stają obok siebie. Dotknięcie ekranu pokazuje przyciski (powrót, poprzednie, pauza, następne, układ), a przesunięcie palcem zmienia zdjęcie. Radio gra dalej. Nowe opcje: **Układ sekcji Ramka** i **Samoczynny powrót do Panoramy** (**Ustawienia → Tło**).
 - **Styl „Panorama”:** nowy wygląd ekranu z dużym zegarem, pogodą na 4 najbliższe godziny, paskiem radia i paskiem sekcji. Włączysz go w **Ustawienia → Wygląd → Styl ekranu**. Domyślny jest nadal **Klasyczny**.
 - **Tło „Krajobraz”:** góry, las i jezioro. Słońce, księżyc i kolory zmieniają się według wschodu i zachodu słońca w Twojej miejscowości.

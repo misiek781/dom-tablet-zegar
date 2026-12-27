@@ -34,6 +34,11 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
+        <!-- Lista widżetów do sekcji Dom (Android 11+): aplikacje z widżetem, także bez ikony w szufladzie.
+             Bez uprawnienia; zgodę na każdy widżet użytkownik daje w systemowym oknie. -->
+        <intent>
+            <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+        </intent>
     </queries>
 
     <application

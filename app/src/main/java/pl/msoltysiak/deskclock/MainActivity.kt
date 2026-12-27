@@ -59,6 +59,11 @@ class MainActivity : Activity() {
     private var panorama: PanoramaView? = null
     /** Sekcja Ramka (pełnoekranowy pokaz zdjęć); istnieje tylko, gdy jest otwarta. */
     private var frameShow: FrameShowView? = null
+    /** Sekcja Dom (widżety innych aplikacji); istnieje tylko, gdy jest otwarta. */
+    private var homeView: HomeWidgetsView? = null
+    /** Stały pasek sekcji stylu Panorama (jeden dla Panoramy, Ramki i Dom); w Klasycznym ukryty. */
+    private lateinit var sectionBar: SectionBar
+    private var homeWidgetsController: HomeWidgetsController? = null
     private var panoramaDate = SimpleDateFormat("EEEE, d MMMM", Locale.getDefault())
     private var panoramaTime = SimpleDateFormat("H:mm", Locale.getDefault())
     private lateinit var dimView: View
@@ -134,6 +139,7 @@ class MainActivity : Activity() {
         face = ClockFaceView(this)
         frontFx = EffectsView(this, front = true)
         shortcutBar = ShortcutBar(this)
+        sectionBar = SectionBar(this).apply { visibility = View.GONE }
         dimView = View(this).apply { setBackgroundColor(0xFF000000.toInt()); alpha = 0f }
         val mp = FrameLayout.LayoutParams.MATCH_PARENT
         root.addView(bgView, FrameLayout.LayoutParams(mp, mp))
@@ -142,13 +148,19 @@ class MainActivity : Activity() {
         root.addView(frontFx, FrameLayout.LayoutParams(mp, mp))
         // Pod dimView, więc tryb nocny przyciemnia pasek razem z tarczą.
         root.addView(shortcutBar, FrameLayout.LayoutParams(mp, 0, Gravity.BOTTOM))
+        // Nad Panoramą, Ramką i Dom, ale pod dimView: nocne przyciemnienie obejmuje też pasek.
+        root.addView(sectionBar, FrameLayout.LayoutParams(mp, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM))
         root.addView(dimView, FrameLayout.LayoutParams(mp, mp))
+        root.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
+            if (bottom - top != oldBottom - oldTop) handler.post { updateSectionMargins() }
+        }
         setContentView(root)
         radio = RadioCoordinator(this, face)
         radio.listener = { updatePanoramaRadio() }
 
         setupInsets()
         setupGestures()
+        if (savedInstanceState != null && prefs.panorama) homeWidgets().restore(savedInstanceState)
 
         brightness = BrightnessController(this, prefs) { overlay, dark -> onDimChanged(overlay, dark) }
 
@@ -200,13 +212,13 @@ class MainActivity : Activity() {
         radio.startForForeground(prefs.remoteRadioEnabled, prefs.remoteRadioPort)
         maybeAskPermission()
         registerCalendarObserver()
-        backFx.setRunning(frameShow == null)
-        frontFx.setRunning(frameShow == null)
-        frameShow?.let {
-            // Tło pod Ramką i tak jest zasłonięte, więc nie zmienia zdjęć.
-            bgView.pauseFrame()
-            it.start()
-        }
+        val covered = frameShow != null || homeView != null
+        backFx.setRunning(!covered)
+        frontFx.setRunning(!covered)
+        // Tło pod Ramką i Dom i tak jest zasłonięte, więc nie zmienia zdjęć.
+        if (covered) bgView.pauseFrame()
+        frameShow?.start()
+        homeView?.start()
         handler.removeCallbacks(tick)
         handler.post(tick)
         startNowPlaying()
@@ -221,14 +233,32 @@ class MainActivity : Activity() {
         frontFx.setRunning(false)
         bgView.pauseFrame()
         frameShow?.pause()
+        homeView?.pause()
         releaseWifiLock()
         super.onPause()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // Widżety sekcji Dom odświeżają się tylko wtedy, gdy aplikacja jest widoczna.
+        if (prefs.panorama) homeWidgets().startListening()
     }
 
     override fun onStop() {
         // Bez usługi działającej w tle: po zniknięciu głównego ekranu zawsze zapada cisza.
         if (::radio.isInitialized) radio.stopForBackground()
+        homeWidgetsController?.stopListening()
         super.onStop()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        homeWidgetsController?.save(outState)
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (homeWidgetsController?.onActivityResult(requestCode, resultCode) == true) return
+        super.onActivityResult(requestCode, resultCode, data)
     }
 
     override fun onDestroy() {
@@ -247,6 +277,10 @@ class MainActivity : Activity() {
     override fun onBackPressed() {
         if (frameShow != null) {
             closeFrame()
+            return
+        }
+        if (homeView != null) {
+            closeHome()
             return
         }
         if (prefs.launcherMode) return
@@ -525,6 +559,8 @@ class MainActivity : Activity() {
             face.shiftY = ((shiftIndex / 3) - 1) * m
             panorama?.setShift(face.shiftX, face.shiftY)
             frameShow?.setShift(face.shiftX, face.shiftY)
+            homeView?.setShift(face.shiftX, face.shiftY)
+            sectionBar.setShift(face.shiftX)
             face.invalidate()
         }
         if (previewActive && System.currentTimeMillis() > prefs.previewUntil) {
@@ -543,6 +579,7 @@ class MainActivity : Activity() {
                 face.invalidate()
                 panorama?.apply { time = "–:––"; ampm = ""; date = getString(R.string.waiting_for_time); invalidate() }
                 frameShow?.apply { time = "–:––"; ampm = ""; date = getString(R.string.waiting_for_time); invalidate() }
+                homeView?.apply { time = "–:––"; ampm = ""; refreshHeader() }
             }
             return
         }
@@ -564,6 +601,11 @@ class MainActivity : Activity() {
             ampm = face.ampmText
             date = panoramaDate.format(d)
             invalidate()
+        }
+        homeView?.apply {
+            time = panoramaTime.format(d)
+            ampm = face.ampmText
+            refreshHeader()
         }
         bgView.onMinute()
         updateWeatherTexts()
@@ -867,6 +909,8 @@ class MainActivity : Activity() {
     private fun configurePanorama(locale: Locale) {
         if (!prefs.panorama) {
             closeFrame()
+            closeHome()
+            sectionBar.visibility = View.GONE
             panorama?.let { root.removeView(it) }
             panorama = null
             face.visibility = View.VISIBLE
@@ -890,18 +934,24 @@ class MainActivity : Activity() {
             else -> prefs.cityName
         }
         view.setShift(face.shiftX, face.shiftY)
-        view.setSections(panoramaSections())
+        sectionBar.setSections(panoramaSections())
+        sectionBar.setShift(face.shiftX)
+        sectionBar.visibility = View.VISIBLE
         updatePanoramaRadio()
     }
 
     private fun panoramaSections(): List<PanoramaSection> {
         val out = ArrayList<PanoramaSection>()
         fun add(icon: Int, label: Int, action: () -> Unit) {
-            out += PanoramaSection(resources.getDrawable(icon), getString(label), action)
+            out += PanoramaSection(resources.getDrawable(icon), getString(label), action = action)
         }
         add(R.drawable.ic_panorama_weather, R.string.panorama_weather) { SettingsActivity.open(this, "screen_weather") }
         add(R.drawable.ic_panorama_radio, R.string.panorama_radio) { radio.openPanel() }
-        add(R.drawable.ic_panorama_frame, R.string.panorama_frame) { openFrame() }
+        // Ramka i Dom: podświetlone, gdy są otwarte; ponowne dotknięcie wraca do Panoramy.
+        out += PanoramaSection(resources.getDrawable(R.drawable.ic_panorama_frame), getString(R.string.panorama_frame),
+            SectionBar.FRAME, tintable = true) { if (frameShow != null) closeFrame() else openFrame() }
+        out += PanoramaSection(resources.getDrawable(R.drawable.ic_shortcut_home), getString(R.string.panorama_home),
+            SectionBar.HOME, tintable = true) { if (homeView != null) closeHome() else openHome() }
         add(R.drawable.ic_panorama_alarm, R.string.panorama_alarm) { Shortcuts.openAlarms(this) }
         if (prefs.shortcutsEnabled) {
             for (packageName in prefs.shortcuts) {
@@ -909,7 +959,7 @@ class MainActivity : Activity() {
                 val (icon, label) = Shortcuts.button(this, packageName)
                 out += PanoramaSection(icon, label) { Shortcuts.launch(this, packageName) }
             }
-            if (!prefs.launcherMode) add(R.drawable.ic_shortcut_home, R.string.shortcut_home) { Shortcuts.goHome(this) }
+            if (!prefs.launcherMode) add(R.drawable.ic_shortcut_desktop, R.string.shortcut_home) { Shortcuts.goHome(this) }
         }
         return out
     }
@@ -928,10 +978,11 @@ class MainActivity : Activity() {
      */
     private fun openFrame() {
         if (frameShow != null || panorama == null || isFinishing) return
+        closeHome(reveal = false)
         val view = FrameShowView(this)
         frameShow = view
-        val fill = FrameLayout.LayoutParams.MATCH_PARENT
-        root.addView(view, root.indexOfChild(dimView), FrameLayout.LayoutParams(fill, fill))
+        // Pod paskiem sekcji i kończy się nad nim.
+        root.addView(view, root.indexOfChild(sectionBar), aboveBar())
         view.onExit = { closeFrame() }
         view.onRadioText = { radio.openPanel() }
         view.onRadioButton = { radio.togglePlayback() }
@@ -939,12 +990,8 @@ class MainActivity : Activity() {
         view.onTouched = { applySystemBars() }
         view.setShift(face.shiftX, face.shiftY)
         panorama?.let { view.time = it.time; view.ampm = it.ampm; view.date = it.date }
-        // Zasłonięte widoki nie muszą się rysować ani dekodować zdjęć tła.
-        panorama?.visibility = View.GONE
-        bgView.pauseFrame()
-        bgView.visibility = View.INVISIBLE
-        backFx.setRunning(false)
-        frontFx.setRunning(false)
+        coverPanorama()
+        sectionBar.setActive(SectionBar.FRAME)
         lastMinuteKey = -1L
         updateClock()
         updatePanoramaWeather()
@@ -953,11 +1000,27 @@ class MainActivity : Activity() {
         Diag.log("Ramka: otwarta")
     }
 
-    private fun closeFrame() {
+    /** [reveal] = false przy przejściu wprost do innej sekcji: Panorama zostaje zasłonięta. */
+    private fun closeFrame(reveal: Boolean = true) {
         val view = frameShow ?: return
         frameShow = null
         view.release()
         root.removeView(view)
+        sectionBar.setActive(null)
+        if (reveal) revealPanorama()
+        Diag.log("Ramka: zamknięta")
+    }
+
+    /** Zasłonięte widoki nie muszą się rysować ani dekodować zdjęć tła. */
+    private fun coverPanorama() {
+        panorama?.visibility = View.GONE
+        bgView.pauseFrame()
+        bgView.visibility = View.INVISIBLE
+        backFx.setRunning(false)
+        frontFx.setRunning(false)
+    }
+
+    private fun revealPanorama() {
         panorama?.visibility = View.VISIBLE
         bgView.visibility = View.VISIBLE
         bgView.configure(prefs, weather)
@@ -965,7 +1028,96 @@ class MainActivity : Activity() {
         frontFx.setRunning(true)
         lastMinuteKey = -1L
         updateClock()
-        Diag.log("Ramka: zamknięta")
+    }
+
+    /** Ramka i Dom kończą się nad paskiem sekcji. */
+    private fun aboveBar(): FrameLayout.LayoutParams {
+        val fill = FrameLayout.LayoutParams.MATCH_PARENT
+        val height = if (root.height > 0) root.height else resources.displayMetrics.heightPixels
+        return FrameLayout.LayoutParams(fill, fill).apply { bottomMargin = SectionBar.heightFor(height) }
+    }
+
+    private fun updateSectionMargins() {
+        for (view in listOfNotNull<View>(frameShow, homeView)) {
+            val wanted = aboveBar().bottomMargin
+            val lp = view.layoutParams as FrameLayout.LayoutParams
+            if (lp.bottomMargin != wanted) {
+                lp.bottomMargin = wanted
+                view.layoutParams = lp
+            }
+        }
+    }
+
+    // ================================================================ sekcja Dom
+    private fun homeWidgets(): HomeWidgetsController = homeWidgetsController
+        ?: HomeWidgetsController(this).also {
+            homeWidgetsController = it
+            it.onAdded = { id, cols, rows -> onWidgetAdded(id, cols, rows) }
+        }
+
+    /** Plansza widżetów nad Panoramą, w tej samej aktywności (radio gra dalej). */
+    private fun openHome() {
+        if (homeView != null || panorama == null || isFinishing) return
+        closeFrame(reveal = false)
+        val controller = homeWidgets()
+        controller.startListening()
+        val view = HomeWidgetsView(this, controller)
+        homeView = view
+        root.addView(view, root.indexOfChild(sectionBar), aboveBar())
+        view.onExit = { closeHome() }
+        view.onAddWidget = { w, h -> pickWidget(w, h) }
+        view.onTouched = { applySystemBars() }
+        view.setShift(face.shiftX, face.shiftY)
+        coverPanorama()
+        sectionBar.setActive(SectionBar.HOME)
+        lastMinuteKey = -1L
+        updateClock()
+        updatePanoramaWeather()
+        view.start()
+        Diag.log("Dom: otwarta")
+    }
+
+    private fun closeHome(reveal: Boolean = true) {
+        val view = homeView ?: return
+        homeView = null
+        view.release()
+        root.removeView(view)
+        sectionBar.setActive(null)
+        if (reveal) revealPanorama()
+        Diag.log("Dom: zamknięta")
+    }
+
+    private fun pickWidget(cellW: Int, cellH: Int) {
+        val slots = homeView?.slots ?: HomeWidgetGrid.load(prefs)
+        if (HomeWidgetGrid.freeCells(slots).isEmpty()) {
+            android.widget.Toast.makeText(this, R.string.dom_no_space, android.widget.Toast.LENGTH_LONG).show()
+            return
+        }
+        val controller = homeWidgets()
+        HomeWidgetPicker.show(this, controller.providers(), cellW, cellH) { info, cols, rows ->
+            val current = homeView?.slots ?: HomeWidgetGrid.load(prefs)
+            val size = HomeWidgetGrid.fitNew(current, cols, rows)
+            if (size == null) {
+                android.widget.Toast.makeText(this, R.string.dom_no_space, android.widget.Toast.LENGTH_LONG).show()
+            } else {
+                controller.add(info, size.first, size.second)
+            }
+        }
+    }
+
+    private fun onWidgetAdded(id: Int, cols: Int, rows: Int) {
+        val controller = homeWidgets()
+        val label = controller.info(id)?.let { HomeWidgetsController.label(this, it) } ?: ""
+        val view = homeView
+        if (view != null) {
+            view.addWidget(id, cols, rows, label)
+            return
+        }
+        // Sekcja zamknięta w międzyczasie: widżet trafia od razu do zapisanego układu.
+        val current = HomeWidgetGrid.load(prefs)
+        val size = HomeWidgetGrid.fitNew(current, cols, rows)
+        if (size == null) controller.delete(id)
+        else HomeWidgetGrid.save(prefs, current + HomeWidgetSlot(id, size.first, size.second, label))
     }
 
     private fun updatePanoramaWeather() {
@@ -986,6 +1138,7 @@ class MainActivity : Activity() {
         view.weather = data
         view.invalidate()
         frameShow?.let { it.weather = data; it.invalidate() }
+        homeView?.let { it.weather = data; it.refreshHeader() }
     }
 
     private fun panoramaTemp(v: Double) = "${v.roundToInt()}°".replace('-', '\u2212')

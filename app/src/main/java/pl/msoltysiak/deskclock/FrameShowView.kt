@@ -200,7 +200,8 @@ object FrameDecoder {
 /**
  * Sekcja „Ramka” stylu Panorama: pełnoekranowy pokaz zdjęć z folderu ramki z małym zegarem,
  * pogodą i paskiem radia. Dwa kolejne zdjęcia pionowe stają obok siebie (układ automatyczny).
- * Wymiary są podane dla ekranu 1340×800, jak w [PanoramaView]. Metody publiczne wywoływać w wątku UI.
+ * Widok kończy się nad stałym paskiem sekcji ([SectionBar]), więc wymiary są podane dla obszaru
+ * 1340×716 (ekran 1340×800 bez paska o wysokości 84). Metody publiczne wywoływać w wątku UI.
  */
 class FrameShowView(context: Context) : android.view.ViewGroup(context) {
     var time = ""
@@ -928,11 +929,12 @@ class FrameShowView(context: Context) : android.view.ViewGroup(context) {
             style(text, 21f, HALF, Paint.Align.LEFT)
             c.drawText("|", x, rowBase, text)
             x += text.measureText("|") + 14 * s
-            val size = 28 * s
+            // Widoczna ikona 26 px przy tekście 21 px.
+            val size = 26 * s / ICON_ART
             val centre = rowBase - 21 * s * CAP / 2f
             box.set(x, centre - size / 2f, x + size, centre + size / 2f)
             icon.draw(c, data.kind, data.isDay, box, 255, 0f, false)
-            x += size + 8 * s
+            x += size + 4 * s
             style(bold, 21f, WHITE, Paint.Align.LEFT)
             c.drawText(data.temp, x, rowBase, bold)
         }
@@ -956,7 +958,8 @@ class FrameShowView(context: Context) : android.view.ViewGroup(context) {
         val dateText = fit(date, text, maxContent)
         val dateW = text.measureText(dateText)
         val data = weather
-        val iconSize = 28 * s
+        // Widoczna ikona 24 px przy tekście 19 px.
+        val iconSize = 24 * s / ICON_ART
         var description = ""
         var rowW = 0f
         if (data != null) {
@@ -964,13 +967,13 @@ class FrameShowView(context: Context) : android.view.ViewGroup(context) {
             val tempW = bold.measureText(data.temp)
             style(text, 17f, SOFT, Paint.Align.LEFT)
             description = fit(data.description, text, maxContent - iconSize - tempW - 18 * s)
-            rowW = iconSize + 8 * s + tempW + 10 * s + text.measureText(description)
+            rowW = iconSize + 4 * s + tempW + 10 * s + text.measureText(description)
         }
         val content = min(maxContent, max(timeW, max(dateW, rowW)))
         val clockCap = 88 * s * CAP
         val dateCap = 19 * s * CAP
         val cardW = content + 68 * s
-        val cardH = 18 * s + clockCap + 18 * s + dateCap + (if (data != null) 14 * s + iconSize else 0f) + 20 * s
+        val cardH = 18 * s + clockCap + 18 * s + dateCap + (if (data != null) 10 * s + iconSize else 0f) + 20 * s
         box.set(cx - cardW / 2f, h / 2f - cardH / 2f, cx + cardW / 2f, h / 2f + cardH / 2f)
         val radius = 24 * s
         fill.color = CARD_FILL
@@ -989,11 +992,11 @@ class FrameShowView(context: Context) : android.view.ViewGroup(context) {
         style(text, 19f, SOFT)
         c.drawText(dateText, cx, y, text)
         if (data != null) {
-            y += 14 * s
+            y += 10 * s
             var x = cx - rowW / 2f
             val rect = RectF(x, y, x + iconSize, y + iconSize)
             icon.draw(c, data.kind, data.isDay, rect, 255, 0f, false)
-            x += iconSize + 8 * s
+            x += iconSize + 4 * s
             val base = y + iconSize / 2f + 19 * s * CAP / 2f
             style(bold, 19f, WHITE, Paint.Align.LEFT)
             c.drawText(data.temp, x, base, bold)
@@ -1035,7 +1038,10 @@ class FrameShowView(context: Context) : android.view.ViewGroup(context) {
         @Volatile var testFolder: List<FramePhoto>? = null
 
         private const val DESIGN_W = 1340f
-        private const val DESIGN_H = 800f
+        /** Wysokość obszaru nad paskiem sekcji na ekranie 1340×800. */
+        private const val DESIGN_H = 716f
+        /** Rysunek Meteocons zajmuje około 3/4 pola ikony; pole jest więc większe od widocznej ikony. */
+        private const val ICON_ART = 0.75f
         private const val GAP = 6f
         private const val SWIPE = 90f
         private const val FADE_MS = 600L

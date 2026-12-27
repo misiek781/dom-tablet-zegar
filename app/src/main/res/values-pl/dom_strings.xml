@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="panorama_home">Dom</string>
+    <string name="section_current">%1$s, bieżąca sekcja</string>
+    <string name="dom_edit">Edytuj</string>
+    <string name="dom_done">Gotowe</string>
+    <string name="dom_add_widget">Dodaj widżet</string>
+    <string name="dom_empty">Dodaj widżety z innych aplikacji, np. SmartThings albo Hue. Przytrzymaj widżet, żeby go przesunąć, zmienić jego rozmiar lub usunąć.</string>
+    <string name="dom_missing">Ten widżet jest niedostępny: jego aplikacji nie ma już na tablecie.</string>
+    <string name="dom_missing_named">Widżet „%1$s” jest niedostępny: jego aplikacji nie ma już na tablecie.</string>
+    <string name="dom_widget_unnamed">Widżet</string>
+    <string name="dom_remove">Usuń</string>
+    <string name="dom_remove_title">Usunąć widżet?</string>
+    <string name="dom_remove_message">„%1$s” zniknie z sekcji Dom. Aplikacja zostaje na tablecie.</string>
+    <string name="dom_move_left">Przesuń w lewo</string>
+    <string name="dom_move_right">Przesuń w prawo</string>
+    <string name="dom_resize">Zmień rozmiar (teraz %1$d×%2$d)</string>
+    <string name="dom_widget_size">Rozmiar: %1$d×%2$d</string>
+    <string name="dom_not_supported">Ten tablet nie obsługuje widżetów.</string>
+    <string name="dom_add_failed">Nie udało się dodać widżetu.</string>
+    <string name="dom_configure_failed">Nie udało się otworzyć ustawień widżetu.</string>
+    <string name="dom_no_widgets">Żadna aplikacja na tablecie nie udostępnia widżetów.</string>
+    <string name="dom_no_space">Brak wolnego miejsca. Usuń lub zmniejsz inny widżet.</string>
+    <string name="p_dom_auto_return">Samoczynny powrót z sekcji Dom</string>
+    <string-array name="dom_auto_return_entries"><item>Wyłączony</item><item>Po 5 min bez dotyku</item><item>Po 10 min bez dotyku</item><item>Po 30 min bez dotyku</item></string-array>
+</resources>
