@@ -277,7 +277,7 @@ class HomeWidgetsView(context: Context, private val controller: HomeWidgetsContr
     val missingCount: Int get() = panelChildren().count { it is WidgetCard && it.missing }
     fun editButtons(index: Int): List<View> {
         val card = cards[slots.getOrNull(index)?.id ?: return emptyList()] ?: return emptyList()
-        return (0 until card.overlay.childCount).map { card.overlay.getChildAt(it) }.filter { it.visibility == View.VISIBLE }
+        return (0 until card.editBar.childCount).map { card.editBar.getChildAt(it) }.filter { it.visibility == View.VISIBLE }
     }
     fun cellOf(index: Int): HomeWidgetCell? = HomeWidgetGrid.place(slots)?.getOrNull(index)
 
@@ -499,11 +499,11 @@ class HomeWidgetsView(context: Context, private val controller: HomeWidgetsContr
     }
 
     // ================================================================ kafelek widżetu
-    private inner class WidgetCard(val id: Int) : FrameLayout(context) {
+    private inner class WidgetCard(val widgetId: Int) : FrameLayout(context) {
         var missing = false
             private set
         private var index = 0
-        private var slot = HomeWidgetSlot(id, 1, 1)
+        private var slot = HomeWidgetSlot(widgetId, 1, 1)
         private val frame = GradientDrawable().apply { setColor(CARD_FILL) }
         private val content = FrameLayout(context)
         private val missingText = TextView(context).apply {
@@ -527,7 +527,7 @@ class HomeWidgetsView(context: Context, private val controller: HomeWidgetsContr
             gravity = Gravity.CENTER_VERTICAL
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }
-        private val overlayFrame = GradientDrawable().apply { setColor(OVERLAY_FILL) }
+        private val editBarFrame = GradientDrawable().apply { setColor(OVERLAY_FILL) }
         private val moveLeft = iconButton(R.drawable.ic_frame_prev, R.string.dom_move_left) { moveWidget(index, -1) }
         private val moveRight = iconButton(R.drawable.ic_frame_next, R.string.dom_move_right) { moveWidget(index, 1) }
         private val resize = TextView(context).apply {
@@ -541,10 +541,10 @@ class HomeWidgetsView(context: Context, private val controller: HomeWidgetsContr
             setOnClickListener { cycleSize(index) }
         }
         private val remove = iconButton(R.drawable.ic_home_delete, R.string.dom_remove) { confirmRemove(slot) }
-        val overlay = LinearLayout(context).apply {
+        val editBar = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            background = overlayFrame
+            background = editBarFrame
             addView(moveLeft)
             addView(moveRight)
             addView(resize)
@@ -565,14 +565,14 @@ class HomeWidgetsView(context: Context, private val controller: HomeWidgetsContr
             if (Build.VERSION.SDK_INT >= 21) clipToOutline = true
             addView(content, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
             addView(nameText, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.START))
-            addView(overlay, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL))
+            addView(editBar, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL))
         }
 
         fun bind(position: Int, value: HomeWidgetSlot) {
             index = position
             slot = value
-            val info = controller.info(id)
-            val host = if (info == null) null else hostViews[id] ?: controller.createView(context, id, info)?.also { hostViews[id] = it }
+            val info = controller.info(widgetId)
+            val host = if (info == null) null else hostViews[widgetId] ?: controller.createView(context, widgetId, info)?.also { hostViews[widgetId] = it }
             missing = host == null
             val wanted: View = host ?: missingPanel
             if (content.childCount != 1 || content.getChildAt(0) !== wanted) {
@@ -586,7 +586,7 @@ class HomeWidgetsView(context: Context, private val controller: HomeWidgetsContr
             contentDescription = name
             nameText.text = name
             nameText.visibility = if (editing) View.VISIBLE else View.GONE
-            overlay.visibility = if (editing) View.VISIBLE else View.GONE
+            editBar.visibility = if (editing) View.VISIBLE else View.GONE
             missingRemove.visibility = if (editing) View.GONE else View.VISIBLE
             moveLeft.visibility = if (position > 0) View.VISIBLE else View.GONE
             moveRight.visibility = if (position < slots.size - 1) View.VISIBLE else View.GONE
@@ -611,10 +611,10 @@ class HomeWidgetsView(context: Context, private val controller: HomeWidgetsContr
             nameText.setTextSize(TypedValue.COMPLEX_UNIT_PX, 15 * s)
             nameText.setPadding(px(14), px(10), px(14), 0)
             nameText.setShadowLayer(8 * s, 0f, s, 0xCC000000.toInt())
-            overlayFrame.cornerRadius = 30 * s
-            overlayFrame.setStroke(line(), BORDER)
-            overlay.setPadding(px(6), px(6), px(6), px(6))
-            (overlay.layoutParams as LayoutParams).bottomMargin = px(10)
+            editBarFrame.cornerRadius = 30 * s
+            editBarFrame.setStroke(line(), BORDER)
+            editBar.setPadding(px(6), px(6), px(6), px(6))
+            (editBar.layoutParams as LayoutParams).bottomMargin = px(10)
             for (b in listOf(moveLeft, moveRight, remove)) {
                 b.layoutParams = LinearLayout.LayoutParams(px(48), px(48)).apply { leftMargin = px(2); rightMargin = px(2) }
                 b.setPadding(px(11), px(11), px(11), px(11))
@@ -646,9 +646,9 @@ class HomeWidgetsView(context: Context, private val controller: HomeWidgetsContr
             val h = ((height - content.paddingTop - content.paddingBottom) / density).roundToInt()
             if (w <= 0 || h <= 0) return
             val key = (w.toLong() shl 32) or h.toLong()
-            if (reported[id] == key) return
-            reported[id] = key
-            main.post { controller.updateSize(id, w, h) }
+            if (reported[widgetId] == key) return
+            reported[widgetId] = key
+            main.post { controller.updateSize(widgetId, w, h) }
         }
 
         override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
@@ -670,8 +670,8 @@ class HomeWidgetsView(context: Context, private val controller: HomeWidgetsContr
         override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
             if (longPressed) return true
             if (!editing) return false
-            if (overlay.visibility == View.VISIBLE && ev.x >= overlay.left && ev.x <= overlay.right &&
-                ev.y >= overlay.top && ev.y <= overlay.bottom) return false
+            if (editBar.visibility == View.VISIBLE && ev.x >= editBar.left && ev.x <= editBar.right &&
+                ev.y >= editBar.top && ev.y <= editBar.bottom) return false
             return true
         }
 
