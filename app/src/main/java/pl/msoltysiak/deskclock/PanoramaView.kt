@@ -35,11 +35,21 @@ class PanoramaWeather(
     val hours: List<PanoramaHour>
 )
 
-/** Przycisk paska sekcji. */
-class PanoramaSection(val icon: Drawable, val label: String, val action: () -> Unit)
+/**
+ * Przycisk paska sekcji ([SectionBar]). [id] mają sekcje, które można podświetlić (Ramka, Dom);
+ * [tintable] = własna ikona, którą wolno zabarwić przy podświetleniu.
+ */
+class PanoramaSection(
+    val icon: Drawable,
+    val label: String,
+    val id: String? = null,
+    val tintable: Boolean = false,
+    val action: () -> Unit
+)
 
 /**
- * Styl „Panorama”: zegar i data po lewej, pogoda po prawej, pasek radia i pasek sekcji na dole.
+ * Styl „Panorama”: zegar i data po lewej, pogoda po prawej, pasek radia na dole. Pasek sekcji jest
+ * osobnym widokiem ([SectionBar]) wspólnym dla Panoramy, Ramki i Dom.
  * Wymiary są podane dla ekranu 1340×800: położenie skaluje się osobno w poziomie i w pionie,
  * a pismo i ikony według mniejszej ze skal.
  */
@@ -103,12 +113,9 @@ class PanoramaView(context: Context) : ViewGroup(context) {
         addView(radioText)
         addView(radioButton)
     }
-    private val sectionRow = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
-
     init {
         setWillNotDraw(false)
         addView(radioBar)
-        addView(sectionRow)
         setRadio(context.getString(R.string.panorama_radio), false)
     }
 
@@ -118,39 +125,12 @@ class PanoramaView(context: Context) : ViewGroup(context) {
         radioButton.contentDescription = context.getString(if (playing) R.string.panorama_pause else R.string.panorama_play)
     }
 
-    fun setSections(sections: List<PanoramaSection>) {
-        sectionRow.removeAllViews()
-        for (section in sections) {
-            sectionRow.addView(LinearLayout(context).apply {
-                orientation = LinearLayout.VERTICAL
-                gravity = Gravity.CENTER
-                background = pressed()
-                contentDescription = section.label
-                isClickable = true
-                isFocusable = true
-                setOnClickListener { section.action() }
-                addView(ImageView(context).apply { setImageDrawable(section.icon) })
-                addView(TextView(context).apply {
-                    text = section.label
-                    typeface = PanoramaFonts.text(context)
-                    setTextColor(0xE6FFFFFF.toInt())
-                    setSingleLine()
-                    ellipsize = TextUtils.TruncateAt.END
-                    includeFontPadding = false
-                })
-            }, LinearLayout.LayoutParams(0, LayoutParams.MATCH_PARENT, 1f))
-        }
-        s = 0f // wymusza ponowne nadanie rozmiarów
-        requestLayout()
-    }
-
     /** Ochrona przed wypalaniem: przesuwa treść, a tła i przyciemnienie zostają na miejscu. */
     fun setShift(x: Float, y: Float) {
         shiftX = x
         shiftY = y
         radioBar.translationX = x
         radioBar.translationY = y
-        sectionRow.translationX = x
         invalidate()
     }
 
@@ -167,7 +147,6 @@ class PanoramaView(context: Context) : ViewGroup(context) {
         val scale = min(sx, sy)
         if (scale != s) { s = scale; applyScale() }
         radioBar.measure(exactly(700 * s), exactly(RADIO_HEIGHT * s))
-        sectionRow.measure(exactly(w.toFloat()), exactly(sectionHeight()))
     }
 
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
@@ -176,13 +155,10 @@ class PanoramaView(context: Context) : ViewGroup(context) {
         val left = (w - radioBar.measuredWidth) / 2
         val top = (630 * sy).toInt()
         radioBar.layout(left, top, left + radioBar.measuredWidth, top + radioBar.measuredHeight)
-        sectionRow.layout(0, h - sectionRow.measuredHeight, w, h)
         scrimShader = null
     }
 
     private fun exactly(size: Float) = MeasureSpec.makeMeasureSpec(size.roundToInt(), MeasureSpec.EXACTLY)
-
-    private fun sectionHeight() = 84 * sy
 
     private fun applyScale() {
         radioFrame.cornerRadius = RADIO_HEIGHT * s / 2f
@@ -198,13 +174,6 @@ class PanoramaView(context: Context) : ViewGroup(context) {
         radioButton.background = StateListDrawable().apply {
             addState(intArrayOf(android.R.attr.state_pressed), circle(0x66FFFFFF))
             addState(intArrayOf(), circle(0x2EFFFFFF))
-        }
-        for (i in 0 until sectionRow.childCount) {
-            val item = sectionRow.getChildAt(i) as LinearLayout
-            item.getChildAt(0).layoutParams = LinearLayout.LayoutParams(px(26), px(26))
-            (item.getChildAt(1) as TextView).setTextSize(TypedValue.COMPLEX_UNIT_PX, 15 * s)
-            item.getChildAt(1).layoutParams = LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT)
-                .apply { topMargin = px(7); leftMargin = px(4); rightMargin = px(4) }
         }
     }
 
@@ -228,8 +197,6 @@ class PanoramaView(context: Context) : ViewGroup(context) {
         val h = height.toFloat()
         if (w <= 0f || h <= 0f || s <= 0f) return
         drawScrim(c, w, h)
-        line.color = 0xC7040B1A.toInt()
-        c.drawRect(0f, h - sectionRow.height, w, h, line)
 
         c.save()
         c.translate(shiftX, shiftY)

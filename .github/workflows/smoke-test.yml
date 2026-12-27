@@ -116,6 +116,14 @@ jobs:
           path: smoke-logs/ramka/
           if-no-files-found: warn
 
+      - name: Upload Dom screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dom-zrzuty-api-${{ matrix.api-level }}
+          path: smoke-logs/dom/
+          if-no-files-found: warn
+
       - name: Upload logcat
         if: always()
         uses: actions/upload-artifact@v4

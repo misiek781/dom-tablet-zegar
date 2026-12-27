@@ -302,6 +302,7 @@ class SettingsFragment : PreferenceFragment(), SharedPreferences.OnSharedPrefere
         enable("frame_order", frame || panorama)
         enable("frame_layout", panorama)
         enable("frame_auto_return", panorama)
+        enable("dom_auto_return", panorama)
         updateFrameFolderSummary(act)
         enable("icon_animated", prefs.iconSet == "meteocons")
         enable("bg_fit", img || frame)

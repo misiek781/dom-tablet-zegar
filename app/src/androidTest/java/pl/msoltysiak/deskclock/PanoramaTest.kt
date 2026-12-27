@@ -106,11 +106,11 @@ class PanoramaTest {
 
     @Test
     fun paskiIPrzelaczanieStylu() {
-        assertEquals("4 sekcje i Pulpit", 5, sekcje())
+        assertEquals("5 sekcji i Pulpit", 6, sekcje())
         sp.edit().putString("shortcut_1", "pl.nie.ma.takiej.aplikacji").commit()
-        assertEquals("ze skrótem", 6, sekcje())
+        assertEquals("ze skrótem", 7, sekcje())
         sp.edit().putBoolean("launcher_mode", true).commit()
-        assertEquals("launcher: bez Pulpitu", 5, sekcje())
+        assertEquals("launcher: bez Pulpitu", 6, sekcje())
 
         uruchom(MainActivity::class.java)
         instrumentation.runOnMainSync {
@@ -210,8 +210,7 @@ class PanoramaTest {
         uruchom(MainActivity::class.java)
         var count = 0
         instrumentation.runOnMainSync {
-            val view = znajdz<PanoramaView>()!!
-            val row = view.getChildAt(1) as LinearLayout
+            val row = znajdz<SectionBar>()!!
             count = row.childCount
             val minimum = 44
             assertTrue("za małe przyciski: ${row.height} px", row.height >= minimum && row.getChildAt(0).width >= minimum)

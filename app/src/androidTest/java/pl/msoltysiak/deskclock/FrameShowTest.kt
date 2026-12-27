@@ -153,10 +153,8 @@ class FrameShowTest {
     private fun otworzRamke(): FrameShowView {
         uruchom()
         instrumentation.runOnMainSync {
-            val panorama = znajdz<PanoramaView>()!!
-            val sections = panorama.getChildAt(1) as LinearLayout
-            // Pogoda, Radio, Ramka, …
-            assertTrue(sections.getChildAt(2).performClick())
+            // Stały pasek sekcji: Pogoda, Radio, Ramka, Dom, …
+            assertTrue(znajdz<SectionBar>()!!.itemFor(SectionBar.FRAME)!!.performClick())
         }
         var frame: FrameShowView? = null
         instrumentation.runOnMainSync {
