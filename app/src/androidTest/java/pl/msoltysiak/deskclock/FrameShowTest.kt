@@ -99,12 +99,15 @@ class FrameShowTest {
         SystemClock.sleep(300)
         zrzut("ramka-przyciski")
         instrumentation.runOnMainSync {
+            // Wymiary są w pikselach projektu 1340×800 i skalują się z oknem (na API 37 okno bywa mniejsze niż ekran).
+            val scale = minOf(frame.width / 1340f, frame.height / 800f)
             val pill = szukaj(frame) { it is LinearLayout && it.visibility == View.VISIBLE && it.childCount == 7 } as LinearLayout
             for (i in 0 until pill.childCount) {
                 val child = pill.getChildAt(i)
                 if (child.isClickable) {
-                    // 44–46 px w projekcie 1340×800; z widocznym paskiem nawigacji skala jest nieco mniejsza.
-                    assertTrue("za mały przycisk: ${child.height} px", child.height >= 40)
+                    // 46 px w projekcie, wymaganie: co najmniej 44.
+                    assertTrue("za mały przycisk: ${child.height} px przy skali $scale (okno ${frame.width}×${frame.height})",
+                        child.height >= (44 * scale).toInt())
                     assertNotNull("brak opisu dla czytnika ekranu", child.contentDescription ?: (child as? android.widget.TextView)?.text)
                 }
             }
