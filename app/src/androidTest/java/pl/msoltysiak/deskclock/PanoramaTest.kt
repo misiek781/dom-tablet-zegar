@@ -189,11 +189,21 @@ class PanoramaTest {
         }
         // Czas na wczytanie ikon i pierwsze klatki efektów; pogoda z sieci przychodzi dopiero po 10 s.
         SystemClock.sleep(2500)
-        val shot = instrumentation.uiAutomation.takeScreenshot()
-        assertNotNull("brak zrzutu", shot)
+        // Na emulatorze z API 23 system zwraca pusty zrzut; wtedy okno aplikacji rysuje się do bitmapy (bez pasków systemowych).
+        val shot = instrumentation.uiAutomation.takeScreenshot() ?: narysujOkno()
         val dir = File(context.getExternalFilesDir(null), "panorama").apply { mkdirs() }
         FileOutputStream(File(dir, "$name.png")).use { shot.compress(Bitmap.CompressFormat.PNG, 100, it) }
         zamknij()
+    }
+
+    private fun narysujOkno(): Bitmap {
+        lateinit var bitmap: Bitmap
+        instrumentation.runOnMainSync {
+            val root = activity!!.window.decorView
+            bitmap = Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888)
+            root.draw(Canvas(bitmap))
+        }
+        return bitmap
     }
 
     private fun sekcje(): Int {
