@@ -28,11 +28,13 @@ Styl wybierasz w **Ustawienia → Wygląd → Styl ekranu**. **Klasyczny** to do
 - **Zegar i data** po lewej. Dotknięcie odświeża pogodę po 10 sekundach, tak jak w stylu Klasycznym.
 - **Pogoda** po prawej: miejscowość, temperatura, opis, temperatura odczuwalna oraz 4 najbliższe godziny z szansą opadów.
 - **Pasek radia:** nazwa stacji i tytuł utworu. Dotknięcie tekstu otwiera panel radia, a okrągły przycisk zatrzymuje radio albo włącza ostatnio słuchaną stację.
-- **Pasek sekcji** na dole: **Pogoda** (ustawienia pogody), **Radio** (panel radia), **Ramka** (pełnoekranowy pokaz zdjęć, opis niżej), **Dom** (widżety innych aplikacji, opis niżej), **Budzik** (budziki w aplikacji zegara), wybrane skróty aplikacji i **Pulpit** (ikona siatki). Skróty i Pulpit wyłącza opcja **Pasek skrótów**.
-- Pasek sekcji jest **stale widoczny** także w Ramce i w Dom. Otwarta sekcja jest podświetlona na turkusowo; ponowne dotknięcie jej przycisku albo systemowy **Wstecz** wraca do Panoramy. Między Ramką a Dom można przechodzić wprost.
+- **Pasek sekcji** na dole: **Pogoda** (pełna prognoza, opis niżej), **Radio** (panel radia), **Ramka** (pełnoekranowy pokaz zdjęć, opis niżej), **Dom** (widżety innych aplikacji, opis niżej), **Budzik** (budziki w aplikacji zegara), wybrane skróty aplikacji i **Pulpit** (ikona siatki). Opcja **Pasek skrótów** wyłącza tylko skróty aplikacji; **Pulpit** jest zawsze (poza trybem ekranu startowego).
+- Jeśli skróty nigdy nie były ustawiane (np. po przeniesieniu tabletu na inny profil użytkownika), a na tablecie są aplikacje **Hue** i **SmartThings**, Panorama sama wpisuje je jako **Skrót 1** i **Skrót 2**. Skrót wybrany albo usunięty w ustawieniach nie jest zmieniany.
+- Gdy pozycji jest dużo, podpisy w pasku są nieco mniejsze, żeby się nie ucinały. Przy więcej niż 10 pozycjach pasek można przesuwać palcem w bok.
+- Pasek sekcji jest **stale widoczny** także w Pogodzie, Ramce i Dom. Otwarta sekcja jest podświetlona na turkusowo; ponowne dotknięcie jej przycisku albo systemowy **Wstecz** wraca do Panoramy. Między sekcjami można przechodzić wprost.
 - **Przytrzymanie palca** poza przyciskami otwiera ustawienia.
 
-Panorama nie pokazuje ostrzeżeń IMGW, kalendarza, kafelka „Teraz gra”, ciśnienia, nazwy Wi-Fi ani prognozy na kolejne dni. Edytor układu, kolory i czcionka dotyczą tylko stylu Klasycznego. Ich ustawienia zostają zapisane i wracają razem z nim.
+Główny ekran Panoramy nie pokazuje ostrzeżeń IMGW, kalendarza, kafelka „Teraz gra”, ciśnienia, nazwy Wi-Fi ani prognozy na kolejne dni; ostrzeżenia, ciśnienie i prognozę na 5 dni ma sekcja **Pogoda**. Edytor układu, kolory i czcionka dotyczą tylko stylu Klasycznego. Ich ustawienia zostają zapisane i wracają razem z nim.
 
 ### Tło Panoramy
 
@@ -142,7 +144,20 @@ Plansza ma 3 kolumny i 2 rzędy. Widżet zajmuje od 1 do 3 kolumn i 1 albo 2 rz�
 
 Gdy aplikacja widżetu zostanie odinstalowana, na jego miejscu jest karta z komunikatem i przyciskiem **Usuń**.
 
-W **Ustawienia → Wygląd → Samoczynny powrót z sekcji Dom** wybierzesz: wyłączony, po 5, 10 (domyślnie) albo 30 minutach bez dotyku.
+W **Ustawienia → Wygląd → Samoczynny powrót z sekcji Dom i Pogoda** wybierzesz: wyłączony, po 5, 10 (domyślnie) albo 30 minutach bez dotyku.
+
+### Sekcja Pogoda
+
+Przycisk **Pogoda** w pasku sekcji Panoramy otwiera pełną prognozę (wcześniej otwierał ustawienia pogody). Radio gra dalej, a nocne przyciemnianie, jasność i ochrona przed wypalaniem działają jak w Panoramie.
+
+- **Nagłówek:** miejscowość, mały zegar (dotknięcie wraca do Panoramy), godzina ostatniej **Aktualizacji** (żółta, gdy dane są starsze niż pół godziny) i przycisk **⚙ Ustawienia pogody**.
+- **Teraz:** duża ikona, temperatura, najwyższa i najniższa dziś, opis, temperatura odczuwalna, ciśnienie z trendem z ostatnich 3 godzin, wiatr (km/h i kierunek, z którego wieje) oraz wschód i zachód słońca.
+- **Najbliższe godziny:** 24 godziny z ikoną (dzień/noc), temperaturą i szansą opadów. Pasek przesuwa się palcem w bok; o północy zamiast godziny jest nazwa nowego dnia.
+- **Kolejne dni:** dziś i 4 kolejne dni z ikoną, temperaturą najwyższą i najniższą oraz sumą deszczu (mm) albo śniegu (cm), jeśli ma padać.
+- **Ostrzeżenie IMGW:** gdy jest aktywne, nad kartą dni pojawia się wąski pasek z trójkątem. Dotknięcie pokazuje szczegóły, tak jak w stylu Klasycznym.
+- Bez danych pogody sekcja pokazuje **Czekam na dane pogody…** i przycisk **Ustawienia pogody**.
+
+Wiatr i sumy opadów pojawią się po pierwszym pobraniu pogody nową wersją (do 15 minut).
 
 ## Ramka na zdjęcia
 

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Sekcja Pogoda stylu Panorama. -->
+    <string name="weather_now">Teraz</string>
+    <string name="weather_hours">Najbliższe godziny</string>
+    <string name="weather_days">Kolejne dni</string>
+    <string name="weather_updated">Aktualizacja %1$s</string>
+    <string name="weather_settings">Ustawienia pogody</string>
+    <string name="weather_today">Dziś</string>
+    <string name="weather_tomorrow">Jutro</string>
+    <string name="weather_pressure">Ciśnienie</string>
+    <string name="weather_wind">Wiatr</string>
+    <string name="weather_sun">Słońce</string>
+    <string name="weather_wind_value">%1$d km/h %2$s</string>
+    <string name="weather_rain_mm">%1$s mm</string>
+    <string name="weather_snow_cm">%1$s cm śniegu</string>
+    <string name="weather_rain_chance">Szansa opadów %1$d%%</string>
+    <string name="weather_warning_desc">Ostrzeżenie: %1$s. Dotknij, aby zobaczyć szczegóły.</string>
+    <string-array name="wind_directions"><item>pn.</item><item>pn.-wsch.</item><item>wsch.</item><item>pd.-wsch.</item><item>pd.</item><item>pd.-zach.</item><item>zach.</item><item>pn.-zach.</item></string-array>
+</resources>

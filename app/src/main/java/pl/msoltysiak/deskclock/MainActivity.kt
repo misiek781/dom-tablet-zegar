@@ -61,6 +61,8 @@ class MainActivity : Activity() {
     private var frameShow: FrameShowView? = null
     /** Sekcja Dom (widżety innych aplikacji); istnieje tylko, gdy jest otwarta. */
     private var homeView: HomeWidgetsView? = null
+    /** Sekcja Pogoda (pełna prognoza); istnieje tylko, gdy jest otwarta. */
+    private var weatherView: WeatherSectionView? = null
     /** Stały pasek sekcji stylu Panorama (jeden dla Panoramy, Ramki i Dom); w Klasycznym ukryty. */
     private lateinit var sectionBar: SectionBar
     private var homeWidgetsController: HomeWidgetsController? = null
@@ -212,13 +214,14 @@ class MainActivity : Activity() {
         radio.startForForeground(prefs.remoteRadioEnabled, prefs.remoteRadioPort)
         maybeAskPermission()
         registerCalendarObserver()
-        val covered = frameShow != null || homeView != null
+        val covered = frameShow != null || homeView != null || weatherView != null
         backFx.setRunning(!covered)
         frontFx.setRunning(!covered)
         // Tło pod Ramką i Dom i tak jest zasłonięte, więc nie zmienia zdjęć.
         if (covered) bgView.pauseFrame()
         frameShow?.start()
         homeView?.start()
+        weatherView?.start()
         handler.removeCallbacks(tick)
         handler.post(tick)
         startNowPlaying()
@@ -234,6 +237,7 @@ class MainActivity : Activity() {
         bgView.pauseFrame()
         frameShow?.pause()
         homeView?.pause()
+        weatherView?.pause()
         releaseWifiLock()
         super.onPause()
     }
@@ -281,6 +285,10 @@ class MainActivity : Activity() {
         }
         if (homeView != null) {
             closeHome()
+            return
+        }
+        if (weatherView != null) {
+            closeWeather()
             return
         }
         if (prefs.launcherMode) return
@@ -560,6 +568,7 @@ class MainActivity : Activity() {
             panorama?.setShift(face.shiftX, face.shiftY)
             frameShow?.setShift(face.shiftX, face.shiftY)
             homeView?.setShift(face.shiftX, face.shiftY)
+            weatherView?.setShift(face.shiftX, face.shiftY)
             sectionBar.setShift(face.shiftX)
             face.invalidate()
         }
@@ -580,6 +589,7 @@ class MainActivity : Activity() {
                 panorama?.apply { time = "–:––"; ampm = ""; date = getString(R.string.waiting_for_time); invalidate() }
                 frameShow?.apply { time = "–:––"; ampm = ""; date = getString(R.string.waiting_for_time); invalidate() }
                 homeView?.apply { time = "–:––"; ampm = ""; refreshHeader() }
+                weatherView?.apply { time = "–:––"; ampm = ""; refreshHeader() }
             }
             return
         }
@@ -603,6 +613,11 @@ class MainActivity : Activity() {
             invalidate()
         }
         homeView?.apply {
+            time = panoramaTime.format(d)
+            ampm = face.ampmText
+            refreshHeader()
+        }
+        weatherView?.apply {
             time = panoramaTime.format(d)
             ampm = face.ampmText
             refreshHeader()
@@ -685,6 +700,7 @@ class MainActivity : Activity() {
             face.warningText = selectedLine
             face.warningColor = warningColor(selected?.level ?: 1)
             face.invalidate()
+            weatherView?.setWarning(selectedLine, face.warningColor)
         }
     }
 
@@ -910,6 +926,7 @@ class MainActivity : Activity() {
         if (!prefs.panorama) {
             closeFrame()
             closeHome()
+            closeWeather()
             sectionBar.visibility = View.GONE
             panorama?.let { root.removeView(it) }
             panorama = null
@@ -934,6 +951,10 @@ class MainActivity : Activity() {
             else -> prefs.cityName
         }
         view.setShift(face.shiftX, face.shiftY)
+        weatherView?.let { it.location = view.location; it.hourFormat = panoramaTime; it.iconAnimated = prefs.iconAnimated }
+        // Hue i SmartThings jako domyślne skróty, jeśli sloty nigdy nie były ustawiane (np. nowy profil).
+        val defaults = Shortcuts.applyDefaults(prefs) { Shortcuts.isInstalled(this, it) }
+        if (defaults.isNotEmpty()) Diag.log("Skróty: domyślnie ${defaults.joinToString()}")
         sectionBar.setSections(panoramaSections())
         sectionBar.setShift(face.shiftX)
         sectionBar.visibility = View.VISIBLE
@@ -945,9 +966,10 @@ class MainActivity : Activity() {
         fun add(icon: Int, label: Int, action: () -> Unit) {
             out += PanoramaSection(resources.getDrawable(icon), getString(label), action = action)
         }
-        add(R.drawable.ic_panorama_weather, R.string.panorama_weather) { SettingsActivity.open(this, "screen_weather") }
+        // Pogoda, Ramka i Dom: podświetlone, gdy są otwarte; ponowne dotknięcie wraca do Panoramy.
+        out += PanoramaSection(resources.getDrawable(R.drawable.ic_panorama_weather), getString(R.string.panorama_weather),
+            SectionBar.WEATHER, tintable = true) { if (weatherView != null) closeWeather() else openWeather() }
         add(R.drawable.ic_panorama_radio, R.string.panorama_radio) { radio.openPanel() }
-        // Ramka i Dom: podświetlone, gdy są otwarte; ponowne dotknięcie wraca do Panoramy.
         out += PanoramaSection(resources.getDrawable(R.drawable.ic_panorama_frame), getString(R.string.panorama_frame),
             SectionBar.FRAME, tintable = true) { if (frameShow != null) closeFrame() else openFrame() }
         out += PanoramaSection(resources.getDrawable(R.drawable.ic_shortcut_home), getString(R.string.panorama_home),
@@ -959,8 +981,9 @@ class MainActivity : Activity() {
                 val (icon, label) = Shortcuts.button(this, packageName)
                 out += PanoramaSection(icon, label) { Shortcuts.launch(this, packageName) }
             }
-            if (!prefs.launcherMode) add(R.drawable.ic_shortcut_desktop, R.string.shortcut_home) { Shortcuts.goHome(this) }
         }
+        // Pulpit zawsze (poza trybem launchera): to jedyne wyjście z Panoramy do ekranu startowego tabletu.
+        if (!prefs.launcherMode) add(R.drawable.ic_shortcut_desktop, R.string.shortcut_home) { Shortcuts.goHome(this) }
         return out
     }
 
@@ -979,6 +1002,7 @@ class MainActivity : Activity() {
     private fun openFrame() {
         if (frameShow != null || panorama == null || isFinishing) return
         closeHome(reveal = false)
+        closeWeather(reveal = false)
         val view = FrameShowView(this)
         frameShow = view
         // Pod paskiem sekcji i kończy się nad nim.
@@ -1038,7 +1062,7 @@ class MainActivity : Activity() {
     }
 
     private fun updateSectionMargins() {
-        for (view in listOfNotNull<View>(frameShow, homeView)) {
+        for (view in listOfNotNull<View>(frameShow, homeView, weatherView)) {
             val wanted = aboveBar().bottomMargin
             val lp = view.layoutParams as FrameLayout.LayoutParams
             if (lp.bottomMargin != wanted) {
@@ -1059,6 +1083,7 @@ class MainActivity : Activity() {
     private fun openHome() {
         if (homeView != null || panorama == null || isFinishing) return
         closeFrame(reveal = false)
+        closeWeather(reveal = false)
         val controller = homeWidgets()
         controller.startListening()
         val view = HomeWidgetsView(this, controller)
@@ -1085,6 +1110,43 @@ class MainActivity : Activity() {
         sectionBar.setActive(null)
         if (reveal) revealPanorama()
         Diag.log("Dom: zamknięta")
+    }
+
+    // ================================================================ sekcja Pogoda
+    /** Pełna prognoza nad Panoramą, w tej samej aktywności (radio gra dalej). */
+    private fun openWeather() {
+        if (weatherView != null || panorama == null || isFinishing) return
+        closeFrame(reveal = false)
+        closeHome(reveal = false)
+        val view = WeatherSectionView(this)
+        weatherView = view
+        root.addView(view, root.indexOfChild(sectionBar), aboveBar())
+        view.onExit = { closeWeather() }
+        view.onOpenSettings = { SettingsActivity.open(this, "screen_weather") }
+        view.onWarning = { currentWarning?.let { showWarningDetails(it) } }
+        view.onTouched = { applySystemBars() }
+        view.location = panorama?.location ?: ""
+        view.hourFormat = panoramaTime
+        view.iconAnimated = prefs.iconAnimated
+        view.setShift(face.shiftX, face.shiftY)
+        coverPanorama()
+        sectionBar.setActive(SectionBar.WEATHER)
+        lastMinuteKey = -1L
+        updateClock()
+        updatePanoramaWeather()
+        updateWarningDisplay(force = true)
+        view.start()
+        Diag.log("Pogoda: otwarta")
+    }
+
+    private fun closeWeather(reveal: Boolean = true) {
+        val view = weatherView ?: return
+        weatherView = null
+        view.release()
+        root.removeView(view)
+        sectionBar.setActive(null)
+        if (reveal) revealPanorama()
+        Diag.log("Pogoda: zamknięta")
     }
 
     private fun pickWidget(cellW: Int, cellH: Int) {
@@ -1139,6 +1201,7 @@ class MainActivity : Activity() {
         view.invalidate()
         frameShow?.let { it.weather = data; it.invalidate() }
         homeView?.let { it.weather = data; it.refreshHeader() }
+        weatherView?.setWeather(weather, now)
     }
 
     private fun panoramaTemp(v: Double) = "${v.roundToInt()}°".replace('-', '\u2212')

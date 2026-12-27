@@ -2,6 +2,8 @@
 
 ## 4.2.x — wersja na tablet domowy
 
+- **Sekcja Pogoda w Panoramie:** przycisk **Pogoda** otwiera teraz pełną prognozę zamiast ustawień: warunki teraz (z ciśnieniem, wiatrem, wschodem i zachodem słońca), 24 najbliższe godziny, 5 dni z sumą opadów oraz ostrzeżenie IMGW ze szczegółami po dotknięciu. Ustawienia pogody są pod przyciskiem **⚙** w nagłówku sekcji. Pasek sekcji zostaje widoczny, a Pogoda jest w nim podświetlona.
+- **Pasek sekcji:** **Pulpit** jest widoczny zawsze, także przy wyłączonym pasku skrótów. Gdy skróty nigdy nie były ustawiane (np. na nowym profilu użytkownika), a na tablecie są **Hue** i **SmartThings**, trafiają same do skrótów 1 i 2. Przy wielu pozycjach podpisy są mniejsze zamiast uciętych.
 - **Sekcja Dom w Panoramie:** nowy przycisk **Dom** otwiera planszę 3×2 z widżetami innych aplikacji, np. SmartThings i Hue. Widżety dodaje się kartą **Dodaj widżet** (Android pyta raz o zgodę), a przyciskiem **Edytuj** lub przytrzymaniem można je przesuwać, zmieniać ich rozmiar i usuwać. Nowa opcja: **Samoczynny powrót z sekcji Dom** (**Ustawienia → Wygląd**, domyślnie po 10 minutach).
 - **Stały pasek sekcji:** pasek na dole Panoramy jest teraz widoczny także w Ramce i w Dom, a otwarta sekcja jest podświetlona. Ponowne dotknięcie jej przycisku lub **Wstecz** wraca do Panoramy. Ramka kończy się nad paskiem.
 - **Pulpit** ma nową ikonę siatki (także w pasku skrótów stylu Klasycznego), a ikona domku oznacza teraz sekcję **Dom**.

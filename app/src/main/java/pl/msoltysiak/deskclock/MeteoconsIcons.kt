@@ -7,6 +7,7 @@ import android.graphics.Color
 import android.graphics.LightingColorFilter
 import android.graphics.Paint
 import android.graphics.RectF
+import android.content.res.Resources
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -149,26 +150,7 @@ class MeteoconsIcons(private val view: View, private val small: Boolean = false)
         frameAt = 0L
     }
 
-    private fun iconFor(kind: WeatherKind, isDay: Boolean): Icon = when (kind) {
-        WeatherKind.CLEAR -> if (isDay) Icon(R.drawable.weather_meteocons_clear_day, R.raw.weather_meteocons_clear_day)
-            else Icon(R.drawable.weather_meteocons_clear_night, R.raw.weather_meteocons_clear_night)
-        WeatherKind.PARTLY -> if (isDay) Icon(R.drawable.weather_meteocons_partly_day, R.raw.weather_meteocons_partly_day)
-            else Icon(R.drawable.weather_meteocons_partly_night, R.raw.weather_meteocons_partly_night)
-        WeatherKind.CLOUDY -> if (isDay) Icon(R.drawable.weather_meteocons_cloudy_day, R.raw.weather_meteocons_cloudy_day)
-            else Icon(R.drawable.weather_meteocons_cloudy_night, R.raw.weather_meteocons_cloudy_night)
-        WeatherKind.FOG -> if (isDay) Icon(R.drawable.weather_meteocons_fog_day, R.raw.weather_meteocons_fog_day)
-            else Icon(R.drawable.weather_meteocons_fog_night, R.raw.weather_meteocons_fog_night)
-        WeatherKind.DRIZZLE -> if (isDay) Icon(R.drawable.weather_meteocons_drizzle_day, R.raw.weather_meteocons_drizzle_day)
-            else Icon(R.drawable.weather_meteocons_drizzle_night, R.raw.weather_meteocons_drizzle_night)
-        WeatherKind.RAIN -> if (isDay) Icon(R.drawable.weather_meteocons_rain_day, R.raw.weather_meteocons_rain_day)
-            else Icon(R.drawable.weather_meteocons_rain_night, R.raw.weather_meteocons_rain_night)
-        WeatherKind.SLEET -> if (isDay) Icon(R.drawable.weather_meteocons_sleet_day, R.raw.weather_meteocons_sleet_day)
-            else Icon(R.drawable.weather_meteocons_sleet_night, R.raw.weather_meteocons_sleet_night)
-        WeatherKind.SNOW -> if (isDay) Icon(R.drawable.weather_meteocons_snow_day, R.raw.weather_meteocons_snow_day)
-            else Icon(R.drawable.weather_meteocons_snow_night, R.raw.weather_meteocons_snow_night)
-        WeatherKind.STORM -> if (isDay) Icon(R.drawable.weather_meteocons_storm_day, R.raw.weather_meteocons_storm_day)
-            else Icon(R.drawable.weather_meteocons_storm_night, R.raw.weather_meteocons_storm_night)
-    }
+    private fun iconFor(kind: WeatherKind, isDay: Boolean): Icon = iconOf(kind, isDay)
 
     companion object {
         /** Około 15 klatek na sekundę: płynnie, a stary tablet nadąża. */
@@ -179,6 +161,46 @@ class MeteoconsIcons(private val view: View, private val small: Boolean = false)
         private val MAIN = Handler(Looper.getMainLooper())
         private val LOADER: ExecutorService = Executors.newSingleThreadExecutor { task ->
             Thread(task, "DeskClock-meteocons").apply { isDaemon = true; priority = Thread.MIN_PRIORITY }
+        }
+        private val SMALL = HashMap<Long, Bitmap>()
+
+        /**
+         * Statyczna ikona pomniejszona przy odczycie (np. 128 px zamiast 512 px) i wspólna dla wszystkich
+         * widoków: kilkadziesiąt małych ikon prognozy zajmuje wtedy kilkaset kB zamiast dziesiątek MB.
+         * Tylko w wątku UI.
+         */
+        fun smallImage(resources: Resources, kind: WeatherKind, isDay: Boolean, side: Int): Bitmap? {
+            val id = iconOf(kind, isDay).image
+            var sample = 1
+            while (sample < 8 && MAX_SIDE / (sample * 2) >= side) sample *= 2
+            val key = (id.toLong() shl 8) or sample.toLong()
+            SMALL[key]?.let { return it }
+            val bitmap = try {
+                BitmapFactory.decodeResource(resources, id, BitmapFactory.Options().apply { inSampleSize = sample })
+            } catch (_: Throwable) { null } ?: return null
+            SMALL[key] = bitmap
+            return bitmap
+        }
+
+        private fun iconOf(kind: WeatherKind, isDay: Boolean): Icon = when (kind) {
+            WeatherKind.CLEAR -> if (isDay) Icon(R.drawable.weather_meteocons_clear_day, R.raw.weather_meteocons_clear_day)
+                else Icon(R.drawable.weather_meteocons_clear_night, R.raw.weather_meteocons_clear_night)
+            WeatherKind.PARTLY -> if (isDay) Icon(R.drawable.weather_meteocons_partly_day, R.raw.weather_meteocons_partly_day)
+                else Icon(R.drawable.weather_meteocons_partly_night, R.raw.weather_meteocons_partly_night)
+            WeatherKind.CLOUDY -> if (isDay) Icon(R.drawable.weather_meteocons_cloudy_day, R.raw.weather_meteocons_cloudy_day)
+                else Icon(R.drawable.weather_meteocons_cloudy_night, R.raw.weather_meteocons_cloudy_night)
+            WeatherKind.FOG -> if (isDay) Icon(R.drawable.weather_meteocons_fog_day, R.raw.weather_meteocons_fog_day)
+                else Icon(R.drawable.weather_meteocons_fog_night, R.raw.weather_meteocons_fog_night)
+            WeatherKind.DRIZZLE -> if (isDay) Icon(R.drawable.weather_meteocons_drizzle_day, R.raw.weather_meteocons_drizzle_day)
+                else Icon(R.drawable.weather_meteocons_drizzle_night, R.raw.weather_meteocons_drizzle_night)
+            WeatherKind.RAIN -> if (isDay) Icon(R.drawable.weather_meteocons_rain_day, R.raw.weather_meteocons_rain_day)
+                else Icon(R.drawable.weather_meteocons_rain_night, R.raw.weather_meteocons_rain_night)
+            WeatherKind.SLEET -> if (isDay) Icon(R.drawable.weather_meteocons_sleet_day, R.raw.weather_meteocons_sleet_day)
+                else Icon(R.drawable.weather_meteocons_sleet_night, R.raw.weather_meteocons_sleet_night)
+            WeatherKind.SNOW -> if (isDay) Icon(R.drawable.weather_meteocons_snow_day, R.raw.weather_meteocons_snow_day)
+                else Icon(R.drawable.weather_meteocons_snow_night, R.raw.weather_meteocons_snow_night)
+            WeatherKind.STORM -> if (isDay) Icon(R.drawable.weather_meteocons_storm_day, R.raw.weather_meteocons_storm_day)
+                else Icon(R.drawable.weather_meteocons_storm_night, R.raw.weather_meteocons_storm_night)
         }
     }
 }
