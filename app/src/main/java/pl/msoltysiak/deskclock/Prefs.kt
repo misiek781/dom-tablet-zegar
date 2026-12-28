@@ -151,6 +151,10 @@ class Prefs(context: Context) {
     val luxDark get() = int("lux_dark", 5)
     val luxBright get() = int("lux_bright", 300)
 
+    // Urodziny z kontaktów (styl Panorama). Same dane kontaktów nigdy nie trafiają do ustawień.
+    val birthdaysEnabled get() = bool("birthday_enabled", false)
+    val birthdayDays get() = str("birthday_days", "7").toIntOrNull()?.coerceIn(0, 14) ?: 7
+
     // Paski systemowe i pasek skrótów (nazwy pakietów; pusty = brak skrótu)
     val showSystemBars get() = bool("show_system_bars", true)
     val shortcutsEnabled get() = bool("shortcuts_enabled", true)

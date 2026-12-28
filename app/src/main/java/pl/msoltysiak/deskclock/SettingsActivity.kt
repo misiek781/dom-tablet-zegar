@@ -64,6 +64,9 @@ class SettingsFragment : PreferenceFragment(), SharedPreferences.OnSharedPrefere
         private const val REQ_FRAME_FOLDER = 8
         private const val REQ_PERM_LOC = 2
         private const val REQ_PERM_CAL = 3
+        private const val REQ_PERM_CONTACTS = 4
+        /** Czy prośba o dostęp do kontaktów była już pokazana (do rozpoznania trwałej odmowy). */
+        private const val KEY_CONTACTS_ASKED = "birthday_perm_asked"
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -90,6 +93,8 @@ class SettingsFragment : PreferenceFragment(), SharedPreferences.OnSharedPrefere
                 .setPositiveButton(R.string.close, null).show()
         }
         click("sensor_info") { showDiagnostics() }
+        click("birthday_permission") { onBirthdayPermissionClick() }
+        click("birthday_preview") { showBirthdayPreview() }
 
         openRequestedScreen()
     }
@@ -123,6 +128,7 @@ class SettingsFragment : PreferenceFragment(), SharedPreferences.OnSharedPrefere
             "loc_mode" -> if (prefs.locMode == "auto") askLocationPermission()
             "show_wifi" -> if (prefs.showWifi) askLocationPermission()
             "cal_enabled" -> if (prefs.calEnabled) askCalendarPermission()
+            "birthday_enabled" -> if (prefs.birthdaysEnabled) askContactsPermission()
             "remote_radio_port" -> prefs.rememberRemoteRadioPort(null)
             "imgw_province" -> {
                 prefs.sp.edit().remove("imgw_county").remove("imgw_municipality").remove("warning_cache").apply()
@@ -152,6 +158,77 @@ class SettingsFragment : PreferenceFragment(), SharedPreferences.OnSharedPrefere
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         updateSummaries()
+    }
+
+    // ---------------------------------------------------------------- urodziny
+    /** Prośba o READ_CONTACTS tylko po włączeniu funkcji (nigdy przy starcie aplikacji). */
+    private fun askContactsPermission() {
+        if (Build.VERSION.SDK_INT < 23 || BirthdayReader.hasPermission(activity)) return
+        prefs.sp.edit().putBoolean(KEY_CONTACTS_ASKED, true).apply()
+        requestPermissions(arrayOf(Manifest.permission.READ_CONTACTS), REQ_PERM_CONTACTS)
+    }
+
+    /** Po trwałej odmowie system nie pokaże już okna – zostaje ekran informacji o aplikacji. */
+    private fun contactsBlocked(): Boolean = Build.VERSION.SDK_INT >= 23 &&
+        !BirthdayReader.hasPermission(activity) &&
+        prefs.sp.getBoolean(KEY_CONTACTS_ASKED, false) &&
+        !shouldShowRequestPermissionRationale(Manifest.permission.READ_CONTACTS)
+
+    private fun onBirthdayPermissionClick() {
+        val act = activity ?: return
+        when {
+            BirthdayReader.hasPermission(act) -> Toast.makeText(act, R.string.birthday_perm_granted, Toast.LENGTH_SHORT).show()
+            contactsBlocked() -> openAppInfo()
+            else -> askContactsPermission()
+        }
+    }
+
+    private fun openAppInfo() {
+        val act = activity ?: return
+        try {
+            startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                .setData(Uri.fromParts("package", act.packageName, null)))
+        } catch (e: Exception) {
+            Diag.log("Urodziny: nie udało się otworzyć informacji o aplikacji")
+        }
+    }
+
+    private fun updateBirthdaySummaries(act: Activity) {
+        val pref = findPreference("birthday_permission") ?: return
+        val granted = BirthdayReader.hasPermission(act)
+        pref.title = getString(if (granted) R.string.p_birthday_permission_granted else R.string.p_birthday_permission)
+        pref.summary = getString(when {
+            granted -> R.string.birthday_perm_granted
+            contactsBlocked() -> R.string.birthday_perm_blocked
+            else -> R.string.birthday_perm_missing
+        })
+        enable("birthday_days", prefs.birthdaysEnabled)
+        enable("birthday_preview", prefs.birthdaysEnabled)
+    }
+
+    /** Lista urodzin w ciągu 366 dni – do sprawdzenia, czy kontakty się zsynchronizowały. Nic nie zapisuje. */
+    private fun showBirthdayPreview() {
+        val act = activity ?: return
+        if (!BirthdayReader.hasPermission(act) && BirthdayReader.testEntries == null) {
+            Toast.makeText(act, R.string.birthday_preview_no_perm, Toast.LENGTH_SHORT).show()
+            onBirthdayPermissionClick()
+            return
+        }
+        Thread {
+            val read = try { BirthdayReader.read(act.applicationContext) } catch (e: Exception) { BirthdayRead(emptyList(), 0) }
+            BirthdayReader.logResult(read)
+            val list = Birthdays.upcoming(read.entries, TimeSource.now(), 366)
+            act.runOnUiThread {
+                if (!isAdded) return@runOnUiThread
+                val lines = ArrayList<String>()
+                if (list.isEmpty()) lines += getString(R.string.birthday_preview_empty)
+                else list.forEach { lines += Birthdays.listLine(act, it) }
+                if (read.skipped > 0) lines += "\n" + getString(R.string.birthday_preview_skipped, read.skipped)
+                AlertDialog.Builder(act).setTitle(R.string.birthday_preview_title)
+                    .setMessage(lines.joinToString("\n"))
+                    .setPositiveButton(R.string.close, null).show()
+            }
+        }.start()
     }
 
     private fun applyLauncherMode() {
@@ -326,6 +403,8 @@ class SettingsFragment : PreferenceFragment(), SharedPreferences.OnSharedPrefere
         // ikona / obrys
         enable("outline_color", (prefs.outlineWidth) > 0)
         enable("wifi_reconnect_minutes", prefs.wifiReconnectEnabled)
+
+        updateBirthdaySummaries(act)
 
         // kalendarz
         enable("cal_select", prefs.calEnabled)

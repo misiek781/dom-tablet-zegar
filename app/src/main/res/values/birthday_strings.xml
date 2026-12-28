@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Kafelek urodzin (styl Panorama). Ikona tortu jest rysowana obok tekstu. -->
+    <string name="birthday_label">birthday</string>
+    <string name="birthday_label_age">%1$s birthday</string>
+    <string name="birthday_in_days">%1$s · %2$s in %3$d days</string>
+    <string name="birthday_tomorrow">%1$s · %2$s tomorrow</string>
+    <string name="birthday_today_age">%1$s turns %2$d today!</string>
+    <string name="birthday_today">Birthday today: %1$s!</string>
+    <string name="birthday_more">" +%1$d"</string>
+    <string name="birthday_short_days">%1$s · in %2$d days</string>
+    <string name="birthday_short_tomorrow">%1$s · tomorrow</string>
+    <string name="birthday_short_today">%1$s · today</string>
+    <string name="birthday_when_today">today</string>
+    <string name="birthday_when_tomorrow">tomorrow</string>
+    <string name="birthday_when_days">in %1$d days</string>
+    <string name="birthday_list_title">Upcoming birthdays</string>
+    <string name="birthday_list_line">%1$s — %2$s · %3$s · %4$s</string>
+    <plurals name="birthday_years">
+        <item quantity="one">year</item>
+        <item quantity="other">years</item>
+    </plurals>
+
+    <!-- Ustawienia -->
+    <string name="screen_birthdays">Birthdays</string>
+    <string name="screen_birthdays_sum">Birthdays from Google Contacts in the Panorama style</string>
+    <string name="p_birthday_enabled">Show birthdays from contacts</string>
+    <string name="p_birthday_enabled_sum">A tile under the date in Panorama and in the Frame, Home and Weather sections</string>
+    <string name="p_birthday_days">Days in advance</string>
+    <string name="p_birthday_permission">Allow access to contacts</string>
+    <string name="p_birthday_permission_granted">Access to contacts</string>
+    <string name="birthday_perm_granted">Granted: the clock can read first names and birthdays.</string>
+    <string name="birthday_perm_missing">No access: birthdays are not shown. Tap to allow.</string>
+    <string name="birthday_perm_blocked">Access was denied permanently. Tap to open App info → Permissions → Contacts and allow it there.</string>
+    <string name="birthday_perm_off">Turn on “Show birthdays from contacts” first.</string>
+    <string name="p_birthday_preview">Show preview</string>
+    <string name="p_birthday_preview_sum">Birthdays found in the next 366 days – to check that contacts are synced</string>
+    <string name="p_birthday_info_title">What the clock reads</string>
+    <string name="p_birthday_info">The clock reads only the first name and the birthday from the contacts of the Google account signed in on this tablet. Add people at contacts.google.com.</string>
+    <string name="birthday_preview_title">Birthdays found</string>
+    <string name="birthday_preview_empty">No birthdays found. Check that the Google account contacts are synced on this tablet (Settings → Accounts) and that the people have a birthday set.</string>
+    <string name="birthday_preview_skipped">Skipped dates in an unknown format: %1$d</string>
+    <string name="birthday_preview_no_perm">The clock has no access to contacts.</string>
+</resources>

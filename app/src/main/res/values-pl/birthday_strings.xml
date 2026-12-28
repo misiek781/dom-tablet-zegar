@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Imiona bez odmiany (decyzja użytkownika). -->
+    <string name="birthday_label">urodziny</string>
+    <string name="birthday_label_age">%1$s. urodziny</string>
+    <string name="birthday_in_days">%1$s · %2$s za %3$d dni</string>
+    <string name="birthday_tomorrow">%1$s · %2$s jutro</string>
+    <string name="birthday_today_age">Dziś %1$s kończy %2$d %3$s!</string>
+    <string name="birthday_today">Dziś urodziny: %1$s!</string>
+    <string name="birthday_more">" +%1$d"</string>
+    <string name="birthday_short_days">%1$s · za %2$d dni</string>
+    <string name="birthday_short_tomorrow">%1$s · jutro</string>
+    <string name="birthday_short_today">%1$s · dziś</string>
+    <string name="birthday_when_today">dziś</string>
+    <string name="birthday_when_tomorrow">jutro</string>
+    <string name="birthday_when_days">za %1$d dni</string>
+    <string name="birthday_list_title">Nadchodzące urodziny</string>
+    <string name="birthday_list_line">%1$s — %2$s · %3$s · %4$s</string>
+    <plurals name="birthday_years">
+        <item quantity="one">rok</item>
+        <item quantity="few">lata</item>
+        <item quantity="many">lat</item>
+        <item quantity="other">lat</item>
+    </plurals>
+
+    <!-- Ustawienia -->
+    <string name="screen_birthdays">Urodziny</string>
+    <string name="screen_birthdays_sum">Urodziny z Kontaktów Google w stylu Panorama</string>
+    <string name="p_birthday_enabled">Pokazuj urodziny z kontaktów</string>
+    <string name="p_birthday_enabled_sum">Kafelek pod datą w Panoramie oraz w sekcjach Ramka, Dom i Pogoda</string>
+    <string name="p_birthday_days">Ile dni wcześniej</string>
+    <string name="p_birthday_permission">Zezwól na dostęp do kontaktów</string>
+    <string name="p_birthday_permission_granted">Dostęp do kontaktów</string>
+    <string name="birthday_perm_granted">Przyznany: zegar może czytać imiona i daty urodzin.</string>
+    <string name="birthday_perm_missing">Brak dostępu: urodziny się nie pokazują. Dotknij, aby zezwolić.</string>
+    <string name="birthday_perm_blocked">Dostęp został trwale odrzucony. Dotknij, aby otworzyć Informacje o aplikacji → Uprawnienia → Kontakty i tam zezwolić.</string>
+    <string name="birthday_perm_off">Najpierw włącz „Pokazuj urodziny z kontaktów”.</string>
+    <string name="p_birthday_preview">Pokaż podgląd</string>
+    <string name="p_birthday_preview_sum">Urodziny wykryte w ciągu 366 dni – do sprawdzenia, czy kontakty się zsynchronizowały</string>
+    <string name="p_birthday_info_title">Co czyta zegar</string>
+    <string name="p_birthday_info">Zegar czyta tylko imię i datę urodzin z kontaktów konta Google zalogowanego na tym tablecie. Dodawaj osoby na contacts.google.com.</string>
+    <string name="birthday_preview_title">Wykryte urodziny</string>
+    <string name="birthday_preview_empty">Nie znaleziono urodzin. Sprawdź, czy kontakty konta Google są zsynchronizowane na tym tablecie (Ustawienia → Konta) i czy osoby mają wpisaną datę urodzin.</string>
+    <string name="birthday_preview_skipped">Pominięte daty w nieznanym formacie: %1$d</string>
+    <string name="birthday_preview_no_perm">Zegar nie ma dostępu do kontaktów.</string>
+</resources>

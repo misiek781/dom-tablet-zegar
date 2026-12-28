@@ -35,4 +35,5 @@
     <string-array name="face_style_values" translatable="false"><item>classic</item><item>panorama</item></string-array>
     <!-- W kolejności WeatherKind -->
     <string-array name="weather_kinds"><item>Bezchmurnie</item><item>Częściowe zachmurzenie</item><item>Pochmurno</item><item>Mgła</item><item>Mżawka</item><item>Deszcz</item><item>Deszcz ze śniegiem</item><item>Śnieg</item><item>Burza</item></string-array>
+    <string-array name="birthday_days_entries"><item>Tylko w dniu urodzin</item><item>1 dzień</item><item>2 dni</item><item>3 dni</item><item>4 dni</item><item>5 dni</item><item>6 dni</item><item>7 dni</item><item>8 dni</item><item>9 dni</item><item>10 dni</item><item>11 dni</item><item>12 dni</item><item>13 dni</item><item>14 dni</item></string-array>
 </resources>

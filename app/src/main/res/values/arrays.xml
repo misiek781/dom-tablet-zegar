@@ -35,4 +35,6 @@
     <string-array name="face_style_values" translatable="false"><item>classic</item><item>panorama</item></string-array>
     <!-- W kolejności WeatherKind -->
     <string-array name="weather_kinds"><item>Clear</item><item>Partly cloudy</item><item>Cloudy</item><item>Fog</item><item>Drizzle</item><item>Rain</item><item>Sleet</item><item>Snow</item><item>Thunderstorm</item></string-array>
+    <string-array name="birthday_days_entries"><item>Only on the day</item><item>1 day</item><item>2 days</item><item>3 days</item><item>4 days</item><item>5 days</item><item>6 days</item><item>7 days</item><item>8 days</item><item>9 days</item><item>10 days</item><item>11 days</item><item>12 days</item><item>13 days</item><item>14 days</item></string-array>
+    <string-array name="birthday_days_values" translatable="false"><item>0</item><item>1</item><item>2</item><item>3</item><item>4</item><item>5</item><item>6</item><item>7</item><item>8</item><item>9</item><item>10</item><item>11</item><item>12</item><item>13</item><item>14</item></string-array>
 </resources>

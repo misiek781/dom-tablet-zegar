@@ -159,6 +159,28 @@ Przycisk **Pogoda** w pasku sekcji Panoramy otwiera pełną prognozę (wcześnie
 
 Wiatr i sumy opadów pojawią się po pierwszym pobraniu pogody nową wersją (do 15 minut).
 
+### Urodziny z kontaktów
+
+W stylu Panorama zegar może przypominać o urodzinach osób z Kontaktów Google konta zalogowanego na tablecie. Funkcja jest domyślnie wyłączona.
+
+1. Dodaj osobę z datą urodzin na **contacts.google.com** (albo w aplikacji Kontakty na telefonie z tym samym kontem). Rok jest opcjonalny.
+2. Na tablecie otwórz **Ustawienia → Urodziny** i włącz **Pokazuj urodziny z kontaktów**.
+3. Android zapyta o dostęp do kontaktów – wybierz **Zezwól**. Po wcześniejszej trwałej odmowie przycisk **Zezwól na dostęp do kontaktów** otworzy **Informacje o aplikacji** – tam **Uprawnienia → Kontakty → Zezwól**.
+4. **Pokaż podgląd** wyświetla urodziny wykryte w ciągu najbliższego roku. Pusta lista zwykle oznacza, że kontakty jeszcze się nie zsynchronizowały (**Ustawienia tabletu → Konta**).
+
+**Ile dni wcześniej** (0–14, domyślnie 7) określa, od kiedy widać zapowiedź; 0 = tylko w dniu urodzin.
+
+Gdzie widać urodziny:
+
+- **Panorama:** pigułka z tortem pod datą, np. „Michalina · 12. urodziny za 5 dni”, „… jutro”, a w dniu urodzin wyróżniona: „Dziś Michalina kończy 12 lat!”. Bez roku w kontakcie: „Michalina · urodziny za 5 dni” i „Dziś urodziny: Michalina!”. Gdy jest kilka osób, widać najbliższą i „+1”, „+2”; dotknięcie pigułki pokazuje listę wszystkich.
+- **Ramka:** dodatkowy wiersz pod datą przy zegarze (w obu układach).
+- **Dom i Pogoda:** tort z krótkim tekstem w nagłówku (przy braku miejsca sam tort); dotknięcie pokazuje listę.
+- Styl Klasyczny: bez zmian.
+
+Urodziny 29 lutego w roku nieprzestępnym są pokazywane 28 lutego. Imiona są pokazywane bez odmiany. Kafelek odświeża się po starcie, po powrocie z ustawień, o północy i po zmianie kontaktów (najwyżej raz na minutę).
+
+**Prywatność:** zegar czyta tylko imię i datę urodzin, trzyma je wyłącznie w pamięci i nigdzie ich nie wysyła ani nie zapisuje (także w dzienniku diagnostyki – tam trafia tylko liczba wczytanych urodzin). Bez dostępu do kontaktów kafelek się po prostu nie pokazuje.
+
 ## Ramka na zdjęcia
 
 Tłem zegara może być pokaz zdjęć z jednego folderu na tablecie. Ustawisz go w **Ustawienia → Tło**.

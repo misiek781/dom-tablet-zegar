@@ -49,6 +49,11 @@ class WeatherSectionDay(val name: String, val date: String, val forecast: DayFor
 class WeatherSectionView(context: Context) : ViewGroup(context) {
     var time = ""
     var ampm = ""
+    /** Urodziny z kontaktów: tort z krótkim tekstem obok zegara w nagłówku. */
+    var birthday: BirthdayBadge? = null
+        set(value) { field = value; birthdayChip.set(value) }
+    /** Dotknięcie tortu w nagłówku: lista nadchodzących urodzin. */
+    var onBirthdays: () -> Unit = {}
     var location = ""
         set(value) { field = value; locationText.text = value }
     /** Format godzin w pasku prognozy (24- albo 12-godzinny, jak w Panoramie). */
@@ -120,6 +125,7 @@ class WeatherSectionView(context: Context) : ViewGroup(context) {
         isFocusable = true
         setOnClickListener { onOpenSettings() }
     }
+    val birthdayChip = BirthdayChip(context).apply { setOnClickListener { onBirthdays() } }
     private val infoRow = LinearLayout(context).apply {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
@@ -180,7 +186,7 @@ class WeatherSectionView(context: Context) : ViewGroup(context) {
         addView(emptySettings)
     }
 
-    private val content: List<View> get() = listOf(titleRow, infoRow, nowCard, hoursCard, warningBar, daysCard, emptyPanel)
+    private val content: List<View> get() = listOf(titleRow, infoRow, birthdayChip, nowCard, hoursCard, warningBar, daysCard, emptyPanel)
 
     init {
         setWillNotDraw(false)
@@ -300,6 +306,10 @@ class WeatherSectionView(context: Context) : ViewGroup(context) {
         infoRow.measure(MeasureSpec.makeMeasureSpec(inner / 2, MeasureSpec.AT_MOST), exactly(48 * s))
         titleRow.measure(MeasureSpec.makeMeasureSpec(max(0, inner - infoRow.measuredWidth - px(24)), MeasureSpec.AT_MOST),
             exactly(48 * s))
+        // Tort urodzin w miejscu, które zostaje między tytułem a godziną aktualizacji (bez tekstu, gdy brakuje miejsca).
+        birthdayChip.setScale(s)
+        birthdayChip.measure(MeasureSpec.makeMeasureSpec(max(0, inner - titleRow.measuredWidth - infoRow.measuredWidth - px(40)),
+            MeasureSpec.AT_MOST), exactly(48 * s))
         val nowW = (inner * NOW_SHARE).roundToInt()
         val gap = x(GAP)
         val rowH = y(ROW1_HEIGHT)
@@ -322,6 +332,8 @@ class WeatherSectionView(context: Context) : ViewGroup(context) {
         val headerTop = y(HEADER_TOP)
         titleRow.layout(side, headerTop, side + titleRow.measuredWidth, headerTop + titleRow.measuredHeight)
         infoRow.layout(w - side - infoRow.measuredWidth, headerTop, w - side, headerTop + infoRow.measuredHeight)
+        val chipRight = w - side - infoRow.measuredWidth - px(8)
+        birthdayChip.layout(chipRight - birthdayChip.measuredWidth, headerTop, chipRight, headerTop + birthdayChip.measuredHeight)
         val top = y(ROW1_TOP)
         nowCard.layout(side, top, side + nowCard.measuredWidth, top + nowCard.measuredHeight)
         val hoursLeft = side + nowCard.measuredWidth + x(GAP)

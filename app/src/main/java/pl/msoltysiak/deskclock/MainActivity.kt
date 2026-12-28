@@ -19,6 +19,7 @@ import android.os.Process
 import android.os.SystemClock
 import android.graphics.Typeface
 import android.provider.CalendarContract
+import android.provider.ContactsContract
 import android.view.Gravity
 import android.view.GestureDetector
 import android.view.MotionEvent
@@ -82,6 +83,22 @@ class MainActivity : Activity() {
         }
     }
 
+    /** Urodziny z kontaktów: tylko w pamięci, nigdy w ustawieniach ani w dzienniku. */
+    private var birthdayEntries: List<BirthdayEntry> = emptyList()
+    private var birthdayBadge: BirthdayBadge? = null
+    private var birthdayDayKey = -1
+    private var birthdayLoading = false
+    private var birthdayPending = false
+    private var birthdayReadAt = 0L
+    private var birthdayLogged = ""
+    private var birthdayObserverRegistered = false
+    private val birthdayObserver = object : ContentObserver(handler) {
+        override fun onChange(selfChange: Boolean) {
+            refreshBirthdays(force = false)
+        }
+    }
+    private val birthdayRetry = Runnable { refreshBirthdays(force = false) }
+
     private var weather: WeatherData? = null
     private var warnings: List<WeatherWarning> = emptyList()
     private var currentWarning: WeatherWarning? = null
@@ -121,6 +138,8 @@ class MainActivity : Activity() {
         /** Przyciemnienie Panoramy, gdy tłem jest zdjęcie. */
         private const val PHOTO_SCRIM = 0.40f
         private const val WEATHER_INTERVAL_MS = 15L * 60L * 1000L
+        /** Zmiany w kontaktach czytamy najwyżej raz na minutę. */
+        private const val BIRTHDAY_MIN_INTERVAL_MS = 60_000L
 
         /** Ustaw false, aby jutrzejszy komunikat kończył się na „Jutro …; 80%”. */
         private const val SHOW_START_TIME_FOR_TOMORROW = true
@@ -214,6 +233,9 @@ class MainActivity : Activity() {
         radio.startForForeground(prefs.remoteRadioEnabled, prefs.remoteRadioPort)
         maybeAskPermission()
         registerCalendarObserver()
+        // Po starcie i po powrocie z ustawień (np. po włączeniu funkcji i przyznaniu dostępu).
+        registerBirthdayObserver()
+        refreshBirthdays(force = true)
         val covered = frameShow != null || homeView != null || weatherView != null
         backFx.setRunning(!covered)
         frontFx.setRunning(!covered)
@@ -231,6 +253,8 @@ class MainActivity : Activity() {
         NowPlaying.stop()
         handler.removeCallbacks(tick)
         unregisterCalendarObserver()
+        unregisterBirthdayObserver()
+        handler.removeCallbacks(birthdayRetry)
         brightness.stop()
         backFx.setRunning(false)
         frontFx.setRunning(false)
@@ -357,7 +381,8 @@ class MainActivity : Activity() {
 
             override fun onSingleTapUp(e: MotionEvent): Boolean {
                 panorama?.let {
-                    if (it.isClock(e.x, e.y)) restartRefreshCycle()
+                    if (it.isBirthday(e.x, e.y)) showBirthdays()
+                    else if (it.isClock(e.x, e.y)) restartRefreshCycle()
                     applySystemBars()
                     return true
                 }
@@ -624,6 +649,110 @@ class MainActivity : Activity() {
         }
         bgView.onMinute()
         updateWeatherTexts()
+        // Nowy dzień (północ albo zmiana strefy czasu): urodziny od nowa, z ponownym odczytem kontaktów.
+        val cal = Calendar.getInstance().apply { timeInMillis = now }
+        val dayKey = cal.get(Calendar.YEAR) * 1000 + cal.get(Calendar.DAY_OF_YEAR)
+        if (dayKey != birthdayDayKey) {
+            val first = birthdayDayKey == -1
+            birthdayDayKey = dayKey
+            if (!first) refreshBirthdays(force = true) else applyBirthdays()
+        }
+    }
+
+    // ================================================================ urodziny
+    private fun birthdaysWanted() = panorama != null && BirthdayReader.available(this, prefs)
+
+    private fun registerBirthdayObserver() {
+        if (birthdayObserverRegistered || !birthdaysWanted() || BirthdayReader.testEntries != null) return
+        try {
+            contentResolver.registerContentObserver(ContactsContract.AUTHORITY_URI, true, birthdayObserver)
+            birthdayObserverRegistered = true
+        } catch (e: Exception) {
+            Diag.log("Urodziny – nie udało się włączyć obserwatora: ${e.javaClass.simpleName}")
+        }
+    }
+
+    private fun unregisterBirthdayObserver() {
+        if (!birthdayObserverRegistered) return
+        try {
+            contentResolver.unregisterContentObserver(birthdayObserver)
+        } catch (_: Exception) {
+        } finally {
+            birthdayObserverRegistered = false
+        }
+    }
+
+    /**
+     * Odczyt kontaktów w tle. [force] = start, powrót z ustawień, nowy dzień; zmiany w kontaktach
+     * (obserwator) najwyżej raz na minutę.
+     */
+    private fun refreshBirthdays(force: Boolean) {
+        handler.removeCallbacks(birthdayRetry)
+        if (!birthdaysWanted()) {
+            birthdayEntries = emptyList()
+            birthdayPending = false
+            unregisterBirthdayObserver()
+            applyBirthdays()
+            return
+        }
+        if (birthdayLoading) {
+            birthdayPending = true
+            return
+        }
+        val since = SystemClock.elapsedRealtime() - birthdayReadAt
+        if (!force && birthdayReadAt != 0L && since < BIRTHDAY_MIN_INTERVAL_MS) {
+            handler.postDelayed(birthdayRetry, BIRTHDAY_MIN_INTERVAL_MS - since)
+            return
+        }
+        birthdayPending = false
+        birthdayLoading = true
+        birthdayReadAt = SystemClock.elapsedRealtime()
+        val ctx = applicationContext
+        try {
+            calExecutor.execute {
+                val read = try { BirthdayReader.read(ctx) } catch (e: Exception) { BirthdayRead(emptyList(), 0) }
+                handler.post {
+                    birthdayLoading = false
+                    if (isFinishing) return@post
+                    birthdayEntries = read.entries
+                    val summary = "${read.entries.size}|${read.skipped}"
+                    if (summary != birthdayLogged) {
+                        birthdayLogged = summary
+                        BirthdayReader.logResult(read)
+                    }
+                    applyBirthdays()
+                    if (birthdayPending) refreshBirthdays(force = false)
+                }
+            }
+        } catch (e: Exception) {
+            birthdayLoading = false
+        }
+    }
+
+    /** Liczy kafelek z danych w pamięci (bez odczytu kontaktów) i przekazuje go widokom Panoramy. */
+    private fun applyBirthdays() {
+        val badge = if (birthdaysWanted() && TimeSource.valid()) {
+            Birthdays.badge(this, Birthdays.upcoming(birthdayEntries, TimeSource.now(), prefs.birthdayDays))
+        } else null
+        birthdayBadge = badge
+        panorama?.let { it.birthday = badge; it.invalidate() }
+        frameShow?.let { it.birthday = badge; it.invalidate() }
+        homeView?.birthday = badge
+        weatherView?.birthday = badge
+    }
+
+    /** Proste okno z listą wszystkich nadchodzących urodzin z kafelka. */
+    private fun showBirthdays() {
+        val list = birthdayBadge?.all.orEmpty()
+        if (list.isEmpty() || isFinishing) return
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(R.string.birthday_list_title)
+            .setMessage(list.joinToString("\n") { Birthdays.listLine(this, it) })
+            .setPositiveButton(R.string.close, null)
+            .create()
+        dialog.setCanceledOnTouchOutside(true)
+        dialog.show()
+        handler.postDelayed({ if (!isFinishing && dialog.isShowing) dialog.dismiss() }, 30_000L)
     }
 
     // ================================================================ kalendarz
@@ -1014,6 +1143,7 @@ class MainActivity : Activity() {
         view.onTouched = { applySystemBars() }
         view.setShift(face.shiftX, face.shiftY)
         panorama?.let { view.time = it.time; view.ampm = it.ampm; view.date = it.date }
+        view.birthday = birthdayBadge
         coverPanorama()
         sectionBar.setActive(SectionBar.FRAME)
         lastMinuteKey = -1L
@@ -1092,6 +1222,8 @@ class MainActivity : Activity() {
         view.onExit = { closeHome() }
         view.onAddWidget = { w, h -> pickWidget(w, h) }
         view.onTouched = { applySystemBars() }
+        view.birthday = birthdayBadge
+        view.onBirthdays = { showBirthdays() }
         view.setShift(face.shiftX, face.shiftY)
         coverPanorama()
         sectionBar.setActive(SectionBar.HOME)
@@ -1125,6 +1257,8 @@ class MainActivity : Activity() {
         view.onOpenSettings = { SettingsActivity.open(this, "screen_weather") }
         view.onWarning = { currentWarning?.let { showWarningDetails(it) } }
         view.onTouched = { applySystemBars() }
+        view.birthday = birthdayBadge
+        view.onBirthdays = { showBirthdays() }
         view.location = panorama?.location ?: ""
         view.hourFormat = panoramaTime
         view.iconAnimated = prefs.iconAnimated

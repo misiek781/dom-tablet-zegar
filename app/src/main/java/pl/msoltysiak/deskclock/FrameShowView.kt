@@ -208,6 +208,8 @@ class FrameShowView(context: Context) : android.view.ViewGroup(context) {
     var ampm = ""
     var date = ""
     var weather: PanoramaWeather? = null
+    /** Najbliższe urodziny z kontaktów (dodatkowy wiersz przy zegarze); null = bez wiersza. */
+    var birthday: BirthdayBadge? = null
 
     var onExit: () -> Unit = {}
     var onRadioText: () -> Unit = {}
@@ -262,6 +264,7 @@ class FrameShowView(context: Context) : android.view.ViewGroup(context) {
     private var bottomShader: Shader? = null
     private var pairTopShader: Shader? = null
     private var pairBottomShader: Shader? = null
+    private val birthdayArt by lazy { BirthdayArt(context) }
     private val box = RectF()
     private val dst = RectF()
     private val icon = MeteoconsIcons(this, small = true)
@@ -917,8 +920,12 @@ class FrameShowView(context: Context) : android.view.ViewGroup(context) {
     /** Układ „Jedno zdjęcie”: zegar, data i pogoda w lewym dolnym rogu. */
     private fun drawCorner(c: Canvas, w: Float, h: Float) {
         val left = 48 * sx
-        val rowBase = h - 44 * sy - 21 * s * DESCENT
+        val bottomBase = h - 44 * sy - 21 * s * DESCENT
         val limit = w - left - 40 * sx - radioBar.width - 28 * s
+        val badge = birthday
+        // Wiersz urodzin pod datą; zegar i data podnoszą się o jego wysokość.
+        val rowBase = if (badge != null) bottomBase - 17 * s * CAP - 14 * s else bottomBase
+        if (badge != null) birthdayArt.drawRow(c, badge, left, bottomBase, limit, s, SOFT)
         style(text, 21f, SOFT, Paint.Align.LEFT)
         var x = left
         val dateText = fit(date, text, limit * 0.75f)
@@ -969,11 +976,14 @@ class FrameShowView(context: Context) : android.view.ViewGroup(context) {
             description = fit(data.description, text, maxContent - iconSize - tempW - 18 * s)
             rowW = iconSize + 4 * s + tempW + 10 * s + text.measureText(description)
         }
-        val content = min(maxContent, max(timeW, max(dateW, rowW)))
+        val badge = birthday
+        val birthdayW = badge?.let { birthdayArt.rowWidth(it, s) } ?: 0f
+        val content = min(maxContent, max(max(timeW, birthdayW), max(dateW, rowW)))
         val clockCap = 88 * s * CAP
         val dateCap = 19 * s * CAP
+        val birthdayH = if (badge != null) 14 * s + 17 * s * CAP else 0f
         val cardW = content + 68 * s
-        val cardH = 18 * s + clockCap + 18 * s + dateCap + (if (data != null) 10 * s + iconSize else 0f) + 20 * s
+        val cardH = 18 * s + clockCap + 18 * s + dateCap + (if (data != null) 10 * s + iconSize else 0f) + birthdayH + 20 * s
         box.set(cx - cardW / 2f, h / 2f - cardH / 2f, cx + cardW / 2f, h / 2f + cardH / 2f)
         val radius = 24 * s
         fill.color = CARD_FILL
@@ -1003,6 +1013,12 @@ class FrameShowView(context: Context) : android.view.ViewGroup(context) {
             x += bold.measureText(data.temp) + 10 * s
             style(text, 17f, SOFT, Paint.Align.LEFT)
             c.drawText(description, x, base, text)
+            y += iconSize
+        }
+        if (badge != null) {
+            y += birthdayH
+            val lineW = min(birthdayW, content)
+            birthdayArt.drawRow(c, badge, cx - lineW / 2f, y, content, s, SOFT)
         }
     }
 

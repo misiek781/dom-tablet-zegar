@@ -42,6 +42,11 @@ import kotlin.math.roundToInt
 class HomeWidgetsView(context: Context, private val controller: HomeWidgetsController) : ViewGroup(context) {
     var time = ""
     var ampm = ""
+    /** Urodziny z kontaktów: tort z krótkim tekstem obok zegara w nagłówku. */
+    var birthday: BirthdayBadge? = null
+        set(value) { field = value; birthdayChip.set(value) }
+    /** Dotknięcie tortu w nagłówku: lista nadchodzących urodzin. */
+    var onBirthdays: () -> Unit = {}
     var weather: PanoramaWeather? = null
 
     var onExit: () -> Unit = {}
@@ -133,6 +138,7 @@ class HomeWidgetsView(context: Context, private val controller: HomeWidgetsContr
         isFocusable = true
         setOnClickListener { setEditing(!editing) }
     }
+    val birthdayChip = BirthdayChip(context).apply { setOnClickListener { onBirthdays() } }
     private val infoRow = LinearLayout(context).apply {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
@@ -152,6 +158,7 @@ class HomeWidgetsView(context: Context, private val controller: HomeWidgetsContr
         setWillNotDraw(false)
         addView(titleRow)
         addView(infoRow)
+        addView(birthdayChip)
         addView(panel)
         load()
         updateEditButton()
@@ -181,7 +188,7 @@ class HomeWidgetsView(context: Context, private val controller: HomeWidgetsContr
 
     /** Ochrona przed wypalaniem: przesuwa nagłówek i planszę; tło zostaje. */
     fun setShift(x: Float, y: Float) {
-        for (v in listOf(titleRow, infoRow, panel)) {
+        for (v in listOf(titleRow, infoRow, birthdayChip, panel)) {
             v.translationX = x
             v.translationY = y
         }
@@ -358,6 +365,10 @@ class HomeWidgetsView(context: Context, private val controller: HomeWidgetsContr
         titleRow.measure(MeasureSpec.makeMeasureSpec(w / 2, MeasureSpec.AT_MOST), exactly(48 * s))
         infoRow.measure(MeasureSpec.makeMeasureSpec(max(0, w - 2 * side - titleRow.measuredWidth - px(24)), MeasureSpec.AT_MOST),
             exactly(48 * s))
+        // Tort urodzin w miejscu, które zostaje między tytułem a zegarem (bez tekstu, gdy brakuje miejsca).
+        birthdayChip.setScale(s)
+        birthdayChip.measure(MeasureSpec.makeMeasureSpec(max(0, w - 2 * side - titleRow.measuredWidth - infoRow.measuredWidth - px(40)),
+            MeasureSpec.AT_MOST), exactly(48 * s))
         val top = (96 * sy).roundToInt()
         val bottom = h - (16 * sy).roundToInt()
         panel.measure(MeasureSpec.makeMeasureSpec(max(0, w - 2 * side), MeasureSpec.EXACTLY),
@@ -370,6 +381,8 @@ class HomeWidgetsView(context: Context, private val controller: HomeWidgetsContr
         val headerTop = (26 * sy).roundToInt()
         titleRow.layout(side, headerTop, side + titleRow.measuredWidth, headerTop + titleRow.measuredHeight)
         infoRow.layout(w - side - infoRow.measuredWidth, headerTop, w - side, headerTop + infoRow.measuredHeight)
+        val chipRight = w - side - infoRow.measuredWidth - px(8)
+        birthdayChip.layout(chipRight - birthdayChip.measuredWidth, headerTop, chipRight, headerTop + birthdayChip.measuredHeight)
         val top = (96 * sy).roundToInt()
         panel.layout(side, top, side + panel.measuredWidth, top + panel.measuredHeight)
     }
