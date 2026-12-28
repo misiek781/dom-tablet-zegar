@@ -97,6 +97,15 @@
         <pl.msoltysiak.deskclock.SeekBarPreference android:key="calendar_font_percent" android:title="@string/p_calendar_font_percent" android:defaultValue="78" app:minValue="40" app:maxValue="100" app:unitSuffix="%" />
     </PreferenceScreen>
 
+    <!-- Urodziny z kontaktów (styl Panorama). Dostęp do kontaktów jest potrzebny dopiero po włączeniu. -->
+    <PreferenceScreen android:key="screen_birthdays" android:title="@string/screen_birthdays" android:summary="@string/screen_birthdays_sum">
+        <CheckBoxPreference android:key="birthday_enabled" android:title="@string/p_birthday_enabled" android:summary="@string/p_birthday_enabled_sum" android:defaultValue="false" />
+        <ListPreference android:key="birthday_days" android:title="@string/p_birthday_days" android:entries="@array/birthday_days_entries" android:entryValues="@array/birthday_days_values" android:defaultValue="7" android:summary="%s" />
+        <Preference android:key="birthday_permission" android:title="@string/p_birthday_permission" />
+        <Preference android:key="birthday_preview" android:title="@string/p_birthday_preview" android:summary="@string/p_birthday_preview_sum" />
+        <Preference android:key="birthday_info" android:title="@string/p_birthday_info_title" android:summary="@string/p_birthday_info" android:selectable="false" />
+    </PreferenceScreen>
+
     <PreferenceScreen android:key="screen_imgw" android:title="@string/screen_imgw" android:summary="@string/screen_imgw_sum">
         <!-- TYMCZASOWE DLA TESTÓW: przed dystrybucją stabilną zmienić true na false,
              usunąć domyślne kody 14/1465/1465048 i pozostawić URL do świadomego wpisania. -->

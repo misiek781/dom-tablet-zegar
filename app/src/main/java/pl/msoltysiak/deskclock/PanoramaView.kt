@@ -59,6 +59,8 @@ class PanoramaView(context: Context) : ViewGroup(context) {
     var date = ""
     var location = ""
     var weather: PanoramaWeather? = null
+    /** Najbliższe urodziny z kontaktów (pigułka pod datą); null = bez pigułki. */
+    var birthday: BirthdayBadge? = null
     var iconAnimated = true
     /** Siła przyciemnienia u góry ekranu. */
     var scrim = 0.34f
@@ -82,6 +84,9 @@ class PanoramaView(context: Context) : ViewGroup(context) {
     private var scrimShader: Shader? = null
     private val pin = context.resources.getDrawable(R.drawable.ic_panorama_pin)
     private val box = RectF()
+    private val birthdayArt = BirthdayArt(context)
+    /** Obrys pigułki urodzin (bez przesunięcia przeciw wypalaniu); pusty, gdy jej nie ma. */
+    private val birthdayBox = RectF()
     private val mainIcon = MeteoconsIcons(this)
     private val hourIcons = List(HOURS) { MeteoconsIcons(this, small = true) }
     private val nextIconFrame = Runnable { invalidate() }
@@ -136,6 +141,18 @@ class PanoramaView(context: Context) : ViewGroup(context) {
 
     /** Lewa część bloku informacji, czyli cyfry i data. */
     fun isClock(x: Float, y: Float) = x < width * SPLIT && y in BLOCK_TOP * sy..(BLOCK_TOP + BLOCK_HEIGHT) * sy
+
+    /** Pigułka urodzin (z zapasem do 48 px wysokości, żeby łatwo było trafić palcem). */
+    fun isBirthday(x: Float, y: Float): Boolean {
+        if (birthday == null || birthdayBox.isEmpty) return false
+        val extra = max(0f, (48 * s - birthdayBox.height()) / 2f)
+        return x - shiftX in birthdayBox.left - extra..birthdayBox.right + extra &&
+            y - shiftY in birthdayBox.top - extra..birthdayBox.bottom + extra
+    }
+
+    /** Obrys pigułki urodzin na ekranie (do testów); null, gdy jej nie ma. */
+    val birthdayBounds: RectF? get() = if (birthday == null || birthdayBox.isEmpty) null
+        else RectF(birthdayBox).apply { offset(shiftX, shiftY) }
 
     override fun onMeasure(widthSpec: Int, heightSpec: Int) {
         val w = MeasureSpec.getSize(widthSpec)
@@ -219,7 +236,10 @@ class PanoramaView(context: Context) : ViewGroup(context) {
 
     private fun scrimColor(alpha: Float) = ((alpha * 255).roundToInt() shl 24) or 0x040C1C
 
-    /** Cyfry i data jako jedna grupa wyśrodkowana w pionie. */
+    /**
+     * Cyfry i data (i pigułka urodzin) jako jedna grupa wyśrodkowana w pionie. Z pigułką blok zegara
+     * podnosi się o połowę jej wysokości, więc nie zbliża się do paska radia.
+     */
     private fun drawClock(c: Canvas, cx: Float, cy: Float, width: Float) {
         style(display, 200f, WHITE)
         val limit = width * 0.92f
@@ -228,7 +248,10 @@ class PanoramaView(context: Context) : ViewGroup(context) {
         val capHeight = display.textSize * CAP
         val gap = 52 * s
         val dateCap = 30 * s * CAP
-        val top = cy - (capHeight + gap + dateCap) / 2f
+        val badge = birthday
+        val pillGap = 26 * s
+        val pill = if (badge != null) pillGap + BirthdayArt.PILL_H * s else 0f
+        val top = cy - (capHeight + gap + dateCap + pill) / 2f
         c.drawText(time, cx, top + capHeight, display)
         if (ampm.isNotEmpty()) {
             style(text, 30f, SOFT, Paint.Align.LEFT)
@@ -236,6 +259,11 @@ class PanoramaView(context: Context) : ViewGroup(context) {
         }
         style(text, 30f, WHITE)
         c.drawText(fit(date, text, limit), cx, top + capHeight + gap + dateCap, text)
+        if (badge != null) {
+            birthdayArt.drawPill(c, badge, cx, top + capHeight + gap + dateCap + pillGap, limit, s, birthdayBox)
+        } else {
+            birthdayBox.setEmpty()
+        }
     }
 
     private fun drawWeather(c: Canvas, cx: Float, cy: Float, width: Float) {
